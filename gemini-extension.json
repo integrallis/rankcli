@@ -1,0 +1,11 @@
+{
+  "name": "rankcli",
+  "version": "0.0.58",
+  "description": "Technical SEO & AI-search (GEO) audit for websites and build outputs: 280+ checks, live bot-class crawler access (Googlebot, OAI-SearchBot, Claude-SearchBot, PerplexityBot), CI regression gates, and framework-aware fixes.",
+  "mcpServers": {
+    "rankcli": {
+      "command": "npx",
+      "args": ["-y", "@rankcli/mcp-server"]
+    }
+  }
+}

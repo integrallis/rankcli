@@ -1,0 +1,44 @@
+{
+  "name": "RankCLI Agency Weekly White-Label Client Reports to Slack",
+  "nodes": [
+    {
+      "name": "Every Monday 8am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300],
+      "parameters": {
+        "rule": { "interval": [{ "field": "weeks", "triggerAtDay": [1], "triggerAtHour": 8 }] }
+      }
+    },
+    {
+      "name": "Client Portfolio",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [460, 300],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "name": "clientName", "value": "Acme Corp", "type": "string" },
+            { "name": "url", "value": "https://acme.example", "type": "string" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Generate White-Label Report",
+      "type": "n8n-nodes-rankcli.rankcli",
+      "typeVersion": 1,
+      "position": [700, 300],
+      "parameters": {
+        "operation": "rankcli_client_report",
+        "url": "={{$json.url}}",
+        "clientName": "={{$json.clientName}}",
+        "expiryDays": 30
+      }
+    }
+  ],
+  "connections": {
+    "Every Monday 8am": { "main": [[{ "node": "Client Portfolio", "type": "main", "index": 0 }]] },
+    "Client Portfolio": { "main": [[{ "node": "Generate White-Label Report", "type": "main", "index": 0 }]] }
+  }
+}

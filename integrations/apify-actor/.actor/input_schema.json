@@ -1,0 +1,23 @@
+{
+  "title": "RankCLI SEO & AI-Search Audit Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "urls": {
+      "title": "URLs to Audit",
+      "type": "array",
+      "description": "List of website URLs to audit (e.g., https://example.com)",
+      "editor": "stringList",
+      "prefill": ["https://rankcli.dev"]
+    },
+    "maxPages": {
+      "title": "Max Pages per Site",
+      "type": "integer",
+      "description": "Maximum pages to crawl per URL (1 to 50)",
+      "default": 5,
+      "minimum": 1,
+      "maximum": 50
+    }
+  },
+  "required": ["urls"]
+}

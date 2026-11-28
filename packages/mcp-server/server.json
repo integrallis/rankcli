@@ -1,18 +1,28 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.integrallis/rankcli-mcp-server",
-  "description": "Free, local SEO + GEO audits for AI assistants - no signup, nothing leaves your machine.",
+  "description": "Technical SEO + AI-search (GEO) audits, live crawler-access checks, multi-page cloud crawls, site monitoring, and white-label client reports.",
   "title": "RankCLI",
-  "version": "0.0.6",
+  "version": "0.0.31",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@rankcli/mcp-server",
-      "version": "0.0.6",
+      "version": "0.0.31",
       "transport": {
         "type": "stdio"
       }
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.rankcli.dev/mcp/free"
+    },
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.rankcli.dev/mcp"
     }
   ],
   "repository": {
@@ -23,8 +33,8 @@
   "websiteUrl": "https://rankcli.dev",
   "_meta": {
     "io.modelcontextprotocol.registry/publisher-provided": {
-      "tool": "manual",
-      "version": "0.0.6"
+      "tool": "github-actions",
+      "version": "0.0.31"
     }
   }
 }

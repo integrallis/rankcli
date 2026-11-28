@@ -1,0 +1,37 @@
+name: Deploy Apify Actor
+
+# Automatically deploys integrations/apify-actor to Apify Store whenever the actor changes
+# on main or on a new release. Requires APIFY_TOKEN repository secret (skipped cleanly if unset).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'integrations/apify-actor/**'
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check APIFY_TOKEN
+        id: check
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+        run: |
+          if [ -z "$APIFY_TOKEN" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "APIFY_TOKEN secret not configured; skipping Apify Store push."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Push Actor to Apify Platform
+        if: steps.check.outputs.configured == 'true'
+        uses: apify/push-actor-action@v1
+        with:
+          token: ${{ secrets.APIFY_TOKEN }}
+          directory: integrations/apify-actor

@@ -1,0 +1,10 @@
+name: netlify-plugin-rankcli
+inputs:
+  - name: url
+    description: Canonical site URL used for canonical/sitemap validation (defaults to Netlify URL or DEPLOY_PRIME_URL).
+  - name: maxPages
+    description: Maximum number of built pages to audit (default 25).
+    default: 25
+  - name: failOn
+    description: Optional CI gate rules in RankCLI syntax, e.g. "error,score<80". Leave empty to report without failing the deploy.
+    default: ""

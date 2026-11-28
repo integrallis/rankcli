@@ -10,6 +10,17 @@ npx @rankcli/cli audit --url https://your-site.dev
 
 No account. Nothing leaves your machine except the requests to your own site.
 
+## Install in your coding agent or IDE (10 seconds)
+
+* **Claude Code / Cursor / Codex / Cline skills:** `npx skills add integrallis/rankcli`
+* **Claude Code / Cursor / Antigravity / Windsurf MCP (local, free):** `npx -y @rankcli/mcp-server`
+* **ChatGPT / Claude.ai / Remote MCP (OAuth 2.1 — monitoring, cloud crawls, white-label reports):** `https://mcp.rankcli.dev/mcp` (or unauthenticated stateless: `https://mcp.rankcli.dev/mcp/free`)
+* **Gemini CLI:** `gemini extensions install https://github.com/integrallis/rankcli`
+* **VS Code / Antigravity / Cursor / Windsurf Extension:** `Integrallis.rankcli-vscode`
+
+> **Copy-paste prompt for any coding agent:**
+> *"Install the RankCLI skills (`npx skills add integrallis/rankcli`), audit our built site with `npx @rankcli/cli audit --dir dist --url https://yoursite.com -o llm`, and fix every error-level SEO or AI-crawler finding."*
+
 ## What is in this repository
 
 | Package | What it is | Install |

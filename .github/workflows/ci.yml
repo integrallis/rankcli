@@ -140,3 +140,25 @@ jobs:
         run: pnpm build
       - name: Test
         run: pnpm test
+
+  integrations:
+    name: Integrations (Netlify, n8n, manifests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Validate JSON manifests
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('gemini-extension.json','utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('.claude-plugin/plugin.json','utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('.claude-plugin/marketplace.json','utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('packages/mcp-server/server.json','utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('integrations/apify-actor/.actor/actor.json','utf8'))"
+      - name: Test netlify-plugin-rankcli
+        working-directory: integrations/netlify-plugin-rankcli
+        run: npm test
+      - name: Test n8n-nodes-rankcli
+        working-directory: integrations/n8n-nodes-rankcli
+        run: npm test
