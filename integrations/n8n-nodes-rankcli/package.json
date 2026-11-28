@@ -22,18 +22,19 @@
     "white-label",
     "rankcli"
   ],
-  "main": "dist/nodes/Rankcli/Rankcli.node.js",
+  "main": "nodes/Rankcli/Rankcli.node.js",
   "n8n": {
     "n8nNodesApiVersion": 1,
     "credentials": [
-      "dist/credentials/RankcliApi.credentials.js"
+      "credentials/RankcliApi.credentials.js"
     ],
     "nodes": [
-      "dist/nodes/Rankcli/Rankcli.node.js"
+      "nodes/Rankcli/Rankcli.node.js"
     ]
   },
   "files": [
-    "dist",
+    "credentials",
+    "nodes",
     "workflows",
     "README.md"
   ],

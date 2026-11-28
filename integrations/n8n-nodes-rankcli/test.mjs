@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { Rankcli } = require('./dist/nodes/Rankcli/Rankcli.node.js');
-const { RankcliApi } = require('./dist/credentials/RankcliApi.credentials.js');
+const { Rankcli } = require('./nodes/Rankcli/Rankcli.node.js');
+const { RankcliApi } = require('./credentials/RankcliApi.credentials.js');
 
 test('n8n node and credentials expose expected metadata', () => {
   const node = new Rankcli();
