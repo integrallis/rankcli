@@ -144,7 +144,7 @@ jobs:
 
       # The official MCP registry (registry.modelcontextprotocol.io) is separate from npm.
       - name: Sync server.json version
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.publish)
         working-directory: packages/mcp-server
         run: |
           VERSION=$(node -p "require('./package.json').version")
@@ -152,13 +152,13 @@ jobs:
           mv server.tmp.json server.json
 
       - name: Install mcp-publisher
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.publish)
         working-directory: packages/mcp-server
         run: |
           curl -L "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/').tar.gz" | tar xz mcp-publisher
 
       - name: Publish to MCP Registry
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.publish)
         working-directory: packages/mcp-server
         run: |
           # The registry validates the package against npm, and a version published seconds
