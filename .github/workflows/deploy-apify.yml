@@ -34,4 +34,4 @@ jobs:
         uses: apify/push-actor-action@v1
         with:
           token: ${{ secrets.APIFY_TOKEN }}
-          directory: integrations/apify-actor
+          working-directory: integrations/apify-actor
