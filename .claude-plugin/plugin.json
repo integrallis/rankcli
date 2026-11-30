@@ -1,0 +1,14 @@
+{
+  "name": "rankcli",
+  "version": "0.0.58",
+  "description": "Technical SEO and AI-search (GEO) audits, live crawler-access checks, CI regression gates, and framework-aware code fixes.",
+  "author": {
+    "name": "Integrallis Software",
+    "url": "https://rankcli.dev"
+  },
+  "homepage": "https://rankcli.dev",
+  "repository": "https://github.com/integrallis/rankcli",
+  "license": "FSL-1.1-MIT",
+  "keywords": ["seo", "geo", "ai-search", "audit", "ci-cd", "technical-seo", "mcp"],
+  "mcpServers": "./.mcp.json"
+}

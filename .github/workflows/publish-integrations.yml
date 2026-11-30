@@ -1,0 +1,68 @@
+name: Publish integrations (Netlify & n8n)
+
+# Publishes netlify-plugin-rankcli and n8n-nodes-rankcli to npm via OIDC Trusted Publishing
+# (with cryptographic provenance, required by n8n Cloud verification).
+# Link each package once on npmjs.com:
+#   npx npm@latest trust github netlify-plugin-rankcli --repo integrallis/rankcli --file publish-integrations.yml --allow-publish
+#   npx npm@latest trust github n8n-nodes-rankcli --repo integrallis/rankcli --file publish-integrations.yml --allow-publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Which integration package
+        type: choice
+        options:
+          - all
+          - netlify-plugin-rankcli
+          - n8n-nodes-rankcli
+        default: all
+      mode:
+        description: publish (OIDC Trusted Publishing) or dry-run
+        type: choice
+        options:
+          - publish
+          - dry-run
+        default: publish
+
+jobs:
+  publish:
+    name: ${{ inputs.mode }} ${{ inputs.package }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Update npm (Trusted Publishing needs npm >= 11.5.1)
+        run: npm install -g npm@latest && npm --version
+
+      - name: Test and publish
+        env:
+          PACKAGE: ${{ inputs.package }}
+          DRY_RUN: ${{ inputs.mode == 'dry-run' }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ "$PACKAGE" = all ]; then
+            NAMES="netlify-plugin-rankcli n8n-nodes-rankcli"
+          else
+            NAMES="$PACKAGE"
+          fi
+          for name in $NAMES; do
+            dir="integrations/$name"
+            echo "::group::$name"
+            (cd "$dir" && npm test)
+            if [ "$DRY_RUN" = true ]; then
+              (cd "$dir" && npm pack --dry-run)
+            else
+              (cd "$dir" && ../../.github/scripts/npm-publish.sh "$name")
+            fi
+            echo "::endgroup::"
+          done

@@ -1,0 +1,9 @@
+{
+  "actorSpecification": 1,
+  "name": "rankcli-seo-geo-audit",
+  "title": "RankCLI Technical SEO & AI-Search (GEO) Auditor",
+  "description": "Audit websites across 280+ technical SEO checks and live AI-search crawler checks (Googlebot, OAI-SearchBot, Claude-SearchBot, PerplexityBot). Outputs structured JSON issues, scores, and remediation instructions.",
+  "version": "0.1",
+  "dockerfile": "../Dockerfile",
+  "input": "./input_schema.json"
+}

@@ -200,10 +200,12 @@ jobs:
           git fetch origin main
           git worktree add /tmp/version-bump origin/main
           sed -i "s|\"version\": \"[^\"]*\"|\"version\": \"$VERSION\"|" /tmp/version-bump/packages/cli/package.json
+          sed -i "s|\"version\": \"[^\"]*\"|\"version\": \"$VERSION\"|" /tmp/version-bump/gemini-extension.json
+          sed -i "s|\"version\": \"[^\"]*\"|\"version\": \"$VERSION\"|" /tmp/version-bump/.claude-plugin/plugin.json
           cd /tmp/version-bump
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add packages/cli/package.json
+          git add packages/cli/package.json gemini-extension.json .claude-plugin/plugin.json
           git diff --staged --quiet && echo "No changes to commit" && exit 0
           git commit -m "chore(cli): bump published version to $VERSION"
           git push origin HEAD:main

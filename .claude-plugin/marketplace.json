@@ -1,0 +1,14 @@
+{
+  "name": "rankcli",
+  "owner": {
+    "name": "Integrallis Software",
+    "url": "https://rankcli.dev"
+  },
+  "plugins": [
+    {
+      "name": "rankcli",
+      "source": "./",
+      "description": "Technical SEO and AI-search (GEO) audits, live crawler-access checks, CI regression gates, and framework-aware fixes."
+    }
+  ]
+}

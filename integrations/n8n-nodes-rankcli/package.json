@@ -1,0 +1,47 @@
+{
+  "name": "n8n-nodes-rankcli",
+  "version": "0.1.0",
+  "description": "n8n community node for RankCLI: automated technical SEO & AI-search audits, multi-page cloud crawls, site monitoring, and white-label agency client report links.",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "homepage": "https://rankcli.dev/for-agencies",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/integrallis/rankcli.git",
+    "directory": "integrations/n8n-nodes-rankcli"
+  },
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "seo",
+    "geo",
+    "ai-search",
+    "agency",
+    "white-label",
+    "rankcli"
+  ],
+  "main": "nodes/Rankcli/Rankcli.node.js",
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "credentials/RankcliApi.credentials.js"
+    ],
+    "nodes": [
+      "nodes/Rankcli/Rankcli.node.js"
+    ]
+  },
+  "files": [
+    "credentials",
+    "nodes",
+    "workflows",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test.mjs"
+  }
+}
