@@ -3,13 +3,25 @@
   "name": "io.github.integrallis/rankcli-mcp-server",
   "description": "280+ technical SEO & AI-crawler audits, cloud crawls, monitoring, and white-label client reports.",
   "title": "RankCLI",
-  "version": "0.0.31",
+  "icons": [
+    {
+      "src": "https://rankcli.dev/favicon-512x512.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    },
+    {
+      "src": "https://rankcli.dev/logo.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"]
+    }
+  ],
+  "version": "0.0.33",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@rankcli/mcp-server",
-      "version": "0.0.31",
+      "version": "0.0.33",
       "transport": {
         "type": "stdio"
       }
