@@ -1,5 +1,7 @@
 # RankCLI
 
+[![mcptry](https://mcptry.com/badge/io.github.integrallis/rankcli-mcp-server)](https://mcptry.com/servers/io.github.integrallis/rankcli-mcp-server)
+
 **Ship code, get ranked.** The SEO and AI-search audit that runs where your code runs: in the
 terminal, in CI, and inside your AI assistant. 280+ technical SEO and AI-readiness checks, a
 non-zero exit code when something regresses, and fixes that land as code.
