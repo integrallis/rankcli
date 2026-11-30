@@ -1,0 +1,73 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "title": "Audited URL",
+        "description": "Target website URL audited by RankCLI."
+      },
+      "domain": {
+        "type": "string",
+        "title": "Domain",
+        "description": "Resolved domain name of the audited website."
+      },
+      "score": {
+        "type": "number",
+        "title": "Overall SEO Score",
+        "description": "Overall technical SEO and AI-readiness score (0-100)."
+      },
+      "pagesAudited": {
+        "type": "integer",
+        "title": "Pages Audited",
+        "description": "Total number of pages crawled and audited."
+      },
+      "healthScore": {
+        "type": "object",
+        "title": "Health Scores by Category",
+        "description": "Breakdown across crawlability, indexability, onPage, content, links, performance, security, aiReadiness, social, localSeo, and accessibility."
+      },
+      "summary": {
+        "type": "object",
+        "title": "Issue Summary",
+        "description": "Counts of errors, warnings, notices, and passed checks."
+      },
+      "criticalIssues": {
+        "type": "array",
+        "title": "Critical Issues",
+        "description": "List of critical technical SEO errors found during the audit."
+      },
+      "warnings": {
+        "type": "array",
+        "title": "Warnings",
+        "description": "List of SEO warnings found during the audit."
+      },
+      "poweredBy": {
+        "type": "string",
+        "title": "Powered By",
+        "description": "RankCLI reference link."
+      }
+    },
+    "required": ["url"]
+  },
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "description": "Summary of technical SEO scores and issue counts per audited website.",
+      "transformation": {
+        "fields": ["url", "domain", "score", "pagesAudited", "summary"]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "url": { "label": "URL", "format": "link" },
+          "domain": { "label": "Domain", "format": "text" },
+          "score": { "label": "Score (0-100)", "format": "number" },
+          "pagesAudited": { "label": "Pages", "format": "number" },
+          "summary": { "label": "Summary", "format": "object" }
+        }
+      }
+    }
+  }
+}

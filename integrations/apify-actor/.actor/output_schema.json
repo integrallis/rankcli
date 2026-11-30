@@ -1,0 +1,20 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "RankCLI SEO & GEO Audit Output",
+  "description": "Structured technical SEO scores, category health breakdown, critical issues, and warnings for each audited website.",
+  "type": "object",
+  "properties": {
+    "overview": {
+      "type": "string",
+      "title": "Audit Overview",
+      "description": "Table of audited URLs with overall SEO scores, pages audited, and error/warning counts.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+    },
+    "fullResults": {
+      "type": "string",
+      "title": "Full Audit JSON Results",
+      "description": "Complete structured JSON dataset including health scores by category, critical issues, and warnings.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}
