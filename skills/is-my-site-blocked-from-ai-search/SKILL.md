@@ -1,6 +1,6 @@
 ---
 name: is-my-site-blocked-from-ai-search
-description: Find out whether ChatGPT, Claude, Perplexity and Google can read a site, by bot class, and fix the block: a robots.txt rule, a CDN or WAF refusing the crawler, a challenge page, metadata served only to Googlebot. Use when asked why a site is not cited by ChatGPT, Perplexity or Claude, whether AI crawlers are blocked, what a Cloudflare AI-bot setting did, or to check robots.txt for AI search.
+description: "Find out whether ChatGPT, Claude, Perplexity and Google can read a site, by bot class, and fix the block: a robots.txt rule, a CDN or WAF refusing the crawler, a challenge page, metadata served only to Googlebot. Use when asked why a site is not cited by ChatGPT, Perplexity or Claude, whether AI crawlers are blocked, what a Cloudflare AI-bot setting did, or to check robots.txt for AI search."
 ---
 
 # Is my site blocked from AI search?
