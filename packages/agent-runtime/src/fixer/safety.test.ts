@@ -194,5 +194,53 @@ describe('invented content', () => {
       expect(codesOf(null, page({ '@type': 'WebSite', name: 'Acme', url: 'https://acme.io' }))).not.toContain('invented_business_fact');
     });
   });
+
+  describe('broken auto-fix PR regressions (rankcli.dev #68 and #70)', () => {
+    const HELMET_SHELL = `<!DOCTYPE html>
+<html>
+  <head>
+    <!-- Fallback title only. Don't add those tags here: Helmet owns per-page metadata. -->
+    <title>RankCLI</title>
+    <link rel="preload" href="/fonts/MonaSansVF-latin.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body><div id="root"></div><footer style="border-top: 1px solid #27272a;"></footer></body>
+</html>`;
+
+    it('blocks per-page tags, missing assets, SearchAction, Google Fonts, placeholder CSS, and broken hex colors (PR #70)', () => {
+      const broken = HELMET_SHELL
+        .replace(
+          '<title>RankCLI</title>',
+          `<title>RankCLI</title>
+    <meta name="description" content="Static desc" />
+    <meta property="og:title" content="Static OG" />
+    <meta property="twitter:image" content="https://rankcli.dev/twitter-image.png" />
+    <script type="application/ld+json">{"@type":"WebSite","potentialAction":{"@type":"SearchAction","target":"https://rankcli.dev/search?q={q}"}}</script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter&display=swap" />
+    <style>/* Critical CSS would go here if identified */</style>`
+        )
+        .replace('#27272a', '#272727a');
+
+      const found = assessReplacement('packages/saas/index.html', HELMET_SHELL, broken, {
+        hasPerPageHeadManager: true,
+        repoFiles: ['packages/saas/public/og-image.png', 'packages/saas/public/fonts/MonaSansVF-latin.woff2'],
+        appRoot: 'packages/saas/',
+        servedRoot: 'packages/saas/public/',
+        siteOrigin: 'https://rankcli.dev',
+      }).map((c) => c.code);
+
+      expect(found).toContain('per_page_meta_in_shared_shell');
+      expect(found).toContain('missing_local_asset');
+      expect(found).toContain('invented_search_action');
+      expect(found).toContain('unrequested_external_fonts');
+      expect(found).toContain('placeholder_style');
+      expect(found).toContain('invalid_hex_color');
+    });
+
+    it('blocks destructive global img aspect-ratio CSS (PR #68)', () => {
+      const broken = HELMET_SHELL.replace('</head>', '<style>img { aspect-ratio: 16/9; width: 100%; }</style></head>');
+      const found = assessReplacement('packages/saas/index.html', HELMET_SHELL, broken).map((c) => c.code);
+      expect(found).toContain('destructive_global_css');
+    });
+  });
 });
 

@@ -27,8 +27,28 @@ export interface ReplacementConcern {
     | 'lastmod_moved_backwards'
     | 'placeholder_content'
     | 'invented_business_fact'
-    | 'canonical_in_shared_shell';
+    | 'canonical_in_shared_shell'
+    | 'per_page_meta_in_shared_shell'
+    | 'missing_local_asset'
+    | 'invented_search_action'
+    | 'destructive_global_css'
+    | 'placeholder_style'
+    | 'unrequested_external_fonts'
+    | 'invalid_hex_color';
   detail: string;
+}
+
+export interface AssessReplacementOptions {
+  /** True when the project manages per-page <head> tags in code (Helmet, Next, Nuxt, etc.). */
+  hasPerPageHeadManager?: boolean;
+  /** Repository file paths used to verify newly referenced local assets actually exist. */
+  repoFiles?: string[];
+  /** App root prefix (e.g. 'packages/saas/' or ''). */
+  appRoot?: string;
+  /** Served static root prefix (e.g. 'packages/saas/public/' or ''). */
+  servedRoot?: string;
+  /** Site origin (e.g. 'https://rankcli.dev') to check same-origin absolute asset URLs. */
+  siteOrigin?: string;
 }
 
 const HTML_EXT = /\.html?$/i;
@@ -199,10 +219,94 @@ function isSharedShell(html: string): boolean {
   return /<div[^>]+id=["'](root|app|__next|__nuxt)["']/i.test(html);
 }
 
+function extractHead(html: string): string {
+  const start = html.search(/<head\b/i);
+  const end = html.search(/<\/head>/i);
+  return start >= 0 && end > start ? html.slice(start, end) : html;
+}
+
+function findPerPageHeadTags(html: string): string[] {
+  const head = extractHead(html);
+  const found = new Set<string>();
+  for (const m of head.matchAll(/<meta\b[^>]+(?:name|property)=["']([^"']+)["'][^>]*>/gi)) {
+    const key = m[1].trim().toLowerCase();
+    if (key === 'description' || key.startsWith('og:') || key.startsWith('twitter:')) found.add(key);
+  }
+  if (/<script\b[^>]+type=["']application\/ld\+json["']/i.test(head)) found.add('application/ld+json');
+  return [...found].sort();
+}
+
+const LOCAL_ASSET_EXT = /\.(?:png|jpe?g|webp|avif|gif|svg|ico|woff2?|ttf|otf|css|js|mjs|webmanifest|mp4)$/i;
+
+function extractLocalAssetPaths(html: string, siteOrigin?: string): Set<string> {
+  const found = new Set<string>();
+  const originEscaped = siteOrigin
+    ? siteOrigin.replace(/\/$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    : null;
+  const checkRaw = (raw: string) => {
+    const trimmed = raw.trim().split(/[?#]/)[0];
+    if (!trimmed) return;
+    let relPath: string | null = null;
+    if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+      relPath = trimmed;
+    } else if (originEscaped) {
+      const m = trimmed.match(new RegExp(`^${originEscaped}(\\/.+)$`, 'i'));
+      if (m) relPath = m[1];
+    }
+    if (!relPath || relPath.startsWith('/src/') || relPath.startsWith('/assets/')) return;
+    if (LOCAL_ASSET_EXT.test(relPath)) found.add(relPath);
+  };
+  for (const m of html.matchAll(/(?:href|src|content)\s*=\s*["']([^"']+)["']/gi)) checkRaw(m[1]);
+  for (const m of html.matchAll(/"(?:logo|image|url|contentUrl|thumbnailUrl)"\s*:\s*"([^"]+)"/gi)) checkRaw(m[1]);
+  return found;
+}
+
+function hasSearchAction(html: string): boolean {
+  for (const m of html.matchAll(/<script\b[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+    if (/"@type"\s*:\s*"SearchAction"/i.test(m[1])) return true;
+  }
+  return false;
+}
+
+function hasSelfHostedFontPreload(html: string): boolean {
+  return /<link\b[^>]+rel=["']preload["'][^>]+as=["']font["']|<link\b[^>]+as=["']font["'][^>]+rel=["']preload["']/i.test(html);
+}
+
+function hasGoogleFontsStylesheet(html: string): boolean {
+  return /<link\b[^>]+href=["']https?:\/\/fonts\.googleapis\.com\/css/i.test(html);
+}
+
+function findDestructiveGlobalCss(html: string): string | null {
+  for (const m of html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) {
+    if (/(?:^|[},;\s])img\s*\{[^}]*aspect-ratio\s*:/i.test(m[1])) {
+      return 'global `img { aspect-ratio: ... }` rule distorts logos, icons, and avatars';
+    }
+  }
+  return null;
+}
+
+function findPlaceholderStyle(html: string): string | null {
+  for (const m of html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) {
+    const css = m[1].trim();
+    if (!css.replace(/\/\*[\s\S]*?\*\//g, '').trim()) return 'empty or comment-only <style> block';
+    if (/would go here|placeholder|todo/i.test(css)) return 'placeholder comment inside <style> block';
+  }
+  return null;
+}
+
+function findInvalidHexColors(text: string): Set<string> {
+  const bad = new Set<string>();
+  for (const m of text.matchAll(/(?:color|background|border[^:;]*|fill|stroke)\s*:[^;}"']*#([0-9a-fA-F]{5}|[0-9a-fA-F]{7})\b/gi)) {
+    bad.add(`#${m[1]}`);
+  }
+  return bad;
+}
+
 export function assessReplacement(
   path: string,
   original: string | null,
-  replacement: string
+  replacement: string,
+  options: AssessReplacementOptions = {}
 ): ReplacementConcern[] {
   const concerns: ReplacementConcern[] = [];
   const add = (code: ReplacementConcern['code'], detail: string) => concerns.push({ code, detail });
@@ -223,7 +327,7 @@ export function assessReplacement(
   // A canonical in a file that serves every route tells search engines every page is a
   // duplicate of one URL. A generated PR proposed exactly this for rankcli.dev's index.html,
   // whose own comment says not to, and merging it would have deindexed the site.
-  if (/\.html?$/i.test(path) && isSharedShell(replacement)) {
+  if (HTML_EXT.test(path) && isSharedShell(replacement)) {
     const addsCanonical =
       /<link[^>]+rel=["']canonical["']/i.test(replacement) &&
       !(original && /<link[^>]+rel=["']canonical["']/i.test(original));
@@ -232,6 +336,72 @@ export function assessReplacement(
         'canonical_in_shared_shell',
         `${path} mounts a single-page app, so a canonical here applies to every route`
       );
+    }
+
+    const originalHeadWarning =
+      original !== null &&
+      /<!--[\s\S]*?(?:react-helmet|helmet|don't add those tags|do not add (?:meta|og|canonical)|per-page)[\s\S]*?-->/i.test(
+        extractHead(original)
+      );
+    if (options.hasPerPageHeadManager || originalHeadWarning) {
+      const beforeTags = new Set(original ? findPerPageHeadTags(original) : []);
+      const addedTags = findPerPageHeadTags(replacement).filter((t) => !beforeTags.has(t));
+      if (addedTags.length > 0) {
+        add(
+          'per_page_meta_in_shared_shell',
+          `adds per-page head tag(s) (${addedTags.join(', ')}) to shared SPA shell ${path}`
+        );
+      }
+    }
+  }
+
+  if (HTML_EXT.test(path)) {
+    if (options.repoFiles && options.repoFiles.length > 0) {
+      const repoSet = new Set(options.repoFiles);
+      const beforeAssets = original ? extractLocalAssetPaths(original, options.siteOrigin) : new Set<string>();
+      const afterAssets = extractLocalAssetPaths(replacement, options.siteOrigin);
+      const servedRoot = options.servedRoot ?? '';
+      const appRoot = options.appRoot ?? '';
+      const missingAssets: string[] = [];
+      for (const rel of afterAssets) {
+        if (beforeAssets.has(rel)) continue;
+        const trimmed = rel.replace(/^\//, '');
+        if (![ `${servedRoot}${trimmed}`, `${appRoot}${trimmed}`, trimmed ].some((c) => repoSet.has(c))) {
+          missingAssets.push(rel);
+        }
+      }
+      if (missingAssets.length > 0) {
+        add('missing_local_asset', `references local asset(s) absent from repository: ${missingAssets.join(', ')}`);
+      }
+    }
+
+    if (hasSearchAction(replacement) && !(original && hasSearchAction(original))) {
+      add('invented_search_action', 'adds a JSON-LD SearchAction without verifying a working search route exists');
+    }
+
+    const badCss = findDestructiveGlobalCss(replacement);
+    if (badCss && !(original && findDestructiveGlobalCss(original))) {
+      add('destructive_global_css', badCss);
+    }
+
+    const placeholderCss = findPlaceholderStyle(replacement);
+    if (placeholderCss && !(original && findPlaceholderStyle(original))) {
+      add('placeholder_style', placeholderCss);
+    }
+
+    if (
+      original &&
+      hasSelfHostedFontPreload(original) &&
+      !hasGoogleFontsStylesheet(original) &&
+      hasGoogleFontsStylesheet(replacement)
+    ) {
+      add('unrequested_external_fonts', 'adds a render-blocking fonts.googleapis.com stylesheet even though fonts are self-hosted');
+    }
+
+    const beforeHex = original ? findInvalidHexColors(original) : new Set<string>();
+    const addedBadHex = [...findInvalidHexColors(replacement)].filter((h) => !beforeHex.has(h));
+    if (addedBadHex.length > 0) {
+      add('invalid_hex_color', `introduces malformed CSS hex color(s): ${addedBadHex.join(', ')}`);
     }
   }
 
