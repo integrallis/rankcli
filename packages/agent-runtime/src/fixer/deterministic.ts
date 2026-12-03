@@ -39,6 +39,12 @@ export interface DeterministicFixInput {
   pages?: string[];
   /** Meta description already on the page, if any. Never invented when absent. */
   description?: string | null;
+  /**
+   * True when the app manages per-page <head> tags in code (e.g. react-helmet-async,
+   * next/head, @unhead/*, vue-meta). Prevents splicing static JSON-LD into the shared
+   * index.html shell where it would duplicate per-page structured data.
+   */
+  hasPerPageHeadManager?: boolean;
 }
 
 export interface DeterministicFile {
@@ -179,6 +185,7 @@ export function buildDeterministicFixes(input: DeterministicFixInput): Determini
   // carries JSON-LD: merging someone's structured data is a judgement call, not a template.
   const indexHtml = input.existing.indexHtml;
   if (
+    !input.hasPerPageHeadManager &&
     has(...SCHEMA_CODES) &&
     indexHtml &&
     !indexHtml.includes('application/ld+json') &&

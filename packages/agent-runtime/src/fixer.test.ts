@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { generateFixes } from './fixer.js';
+import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
+import { generateFixes, applyFixes, detectPerPageHeadManager } from './fixer.js';
+import { buildDeterministicFixes } from './fixer/deterministic.js';
 import type { SEOIssue } from './types.js';
 
 function issue(code: string, message: string): SEOIssue {
@@ -26,5 +30,76 @@ describe('generateFixes', () => {
     expect(codes).toEqual([...new Set(codes)]);
     expect(codes.filter((c) => c === 'MISSING_OG_TAGS')).toHaveLength(1);
     expect(codes.filter((c) => c === 'MISSING_VIEWPORT')).toHaveLength(1);
+  });
+
+  it('refuses to splice static per-page tags into index.html when react-helmet-async is installed (rankcli #31)', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'rankcli-fixer-helmet-'));
+    try {
+      const originalHtml = '<!doctype html><html><head><title>App</title></head><body><div id="root"></div></body></html>';
+      writeFileSync(join(dir, 'index.html'), originalHtml, 'utf-8');
+      writeFileSync(
+        join(dir, 'package.json'),
+        JSON.stringify({ name: 'spa', dependencies: { react: '^18.3.0', 'react-helmet-async': '^2.0.5' } }),
+        'utf-8',
+      );
+      writeFileSync(join(dir, 'vite.config.ts'), 'export default {};', 'utf-8');
+
+      const detection = detectPerPageHeadManager(dir, { name: 'Vite', metaPattern: 'html-head' }, originalHtml);
+      expect(detection.managed).toBe(true);
+      expect(detection.manager).toBe('react-helmet-async');
+
+      const fixes = await generateFixes(
+        [
+          issue('OG_IMAGE_MISSING', 'Missing og:image'),
+          issue('TWITTER_CARD_MISSING', 'Missing twitter:card'),
+          issue('META_DESC_MISSING', 'Missing description'),
+          issue('CANONICAL_MISSING', 'Missing canonical'),
+          issue('SCHEMA_MISSING', 'Missing schema'),
+        ],
+        { cwd: dir, url: 'https://example.com' },
+      );
+
+      expect(fixes.every((f) => f.skipped === true)).toBe(true);
+
+      const { applied, skipped } = await applyFixes(fixes, { cwd: dir });
+      expect(applied).toHaveLength(0);
+      expect(skipped).toHaveLength(5);
+      expect(readFileSync(join(dir, 'index.html'), 'utf-8')).toBe(originalHtml);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('still splices static tags into index.html for a plain HTML/Vite site without a head manager', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'rankcli-fixer-plain-'));
+    try {
+      const originalHtml = '<!doctype html><html><head><title>Plain</title></head><body></body></html>';
+      writeFileSync(join(dir, 'index.html'), originalHtml, 'utf-8');
+      writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'plain', dependencies: {} }), 'utf-8');
+
+      const fixes = await generateFixes([issue('OG_IMAGE_MISSING', 'Missing og:image')], {
+        cwd: dir,
+        url: 'https://example.com',
+        framework: { name: 'Static HTML', metaPattern: 'html-head' },
+      });
+
+      expect(fixes).toHaveLength(1);
+      expect(fixes[0]?.skipped).toBeUndefined();
+      expect(fixes[0]?.file).toBe('index.html');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('skips splicing JSON-LD into index.html in buildDeterministicFixes when hasPerPageHeadManager is true', () => {
+    const result = buildDeterministicFixes({
+      siteUrl: 'https://example.com',
+      siteName: 'Example',
+      appRoot: '',
+      issueCodes: ['SCHEMA_MISSING'],
+      existing: { indexHtml: '<html><head><title>App</title></head><body></body></html>' },
+      hasPerPageHeadManager: true,
+    });
+    expect(result.files).toHaveLength(0);
   });
 });

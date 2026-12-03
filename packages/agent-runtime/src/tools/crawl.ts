@@ -32,34 +32,90 @@ export async function crawlUrl(params: { url: string }): Promise<ToolResult> {
 }
 
 export async function extractMeta(params: { html: string; url: string }): Promise<ToolResult> {
-  const { html, url } = params;
+  const { html } = params;
 
   try {
     const $ = cheerio.load(html);
 
+    const collectMeta = (selector: string): string[] => {
+      const vals: string[] = [];
+      $(selector).each((_, el) => {
+        const content = $(el).attr('content');
+        if (content !== undefined) vals.push(content.trim());
+      });
+      return vals;
+    };
+
+    const descriptions = collectMeta('meta[name="description"]');
+    const canonicalUrls: string[] = [];
+    $('link[rel="canonical"]').each((_, el) => {
+      const href = $(el).attr('href');
+      if (href !== undefined) canonicalUrls.push(href.trim());
+    });
+
+    const ogTitles = collectMeta('meta[property="og:title"], meta[name="og:title"]');
+    const ogDescriptions = collectMeta('meta[property="og:description"], meta[name="og:description"]');
+    const ogImages = collectMeta('meta[property="og:image"], meta[name="og:image"]');
+    const ogUrls = collectMeta('meta[property="og:url"], meta[name="og:url"]');
+    const ogTypes = collectMeta('meta[property="og:type"], meta[name="og:type"]');
+    const ogSiteNames = collectMeta('meta[property="og:site_name"], meta[name="og:site_name"]');
+
+    const twCards = collectMeta('meta[name="twitter:card"], meta[property="twitter:card"]');
+    const twTitles = collectMeta('meta[name="twitter:title"], meta[property="twitter:title"]');
+    const twDescriptions = collectMeta('meta[name="twitter:description"], meta[property="twitter:description"]');
+    const twImages = collectMeta('meta[name="twitter:image"], meta[property="twitter:image"]');
+    const twSites = collectMeta('meta[name="twitter:site"], meta[property="twitter:site"]');
+
+    const allValues: Record<string, string[]> = {
+      description: descriptions,
+      canonical: canonicalUrls,
+      'og:title': ogTitles,
+      'og:description': ogDescriptions,
+      'og:image': ogImages,
+      'og:url': ogUrls,
+      'og:type': ogTypes,
+      'og:site_name': ogSiteNames,
+      'twitter:card': twCards,
+      'twitter:title': twTitles,
+      'twitter:description': twDescriptions,
+      'twitter:image': twImages,
+      'twitter:site': twSites,
+    };
+
+    const duplicates: Record<string, string[]> = {};
+    for (const [key, vals] of Object.entries(allValues)) {
+      if (vals.length > 1) {
+        duplicates[key] = vals;
+      }
+    }
+
     const meta: MetaData = {
-      title: $('title').text().trim() || undefined,
-      description: $('meta[name="description"]').attr('content')?.trim(),
-      canonical: $('link[rel="canonical"]').attr('href'),
+      title: $('title').first().text().trim() || undefined,
+      description: descriptions[0],
+      canonical: canonicalUrls[0],
+      canonicalUrls,
       robots: $('meta[name="robots"]').attr('content'),
       viewport: $('meta[name="viewport"]').attr('content'),
       charset: $('meta[charset]').attr('charset') || $('meta[http-equiv="Content-Type"]').attr('content'),
       openGraph: {
-        title: $('meta[property="og:title"]').attr('content'),
-        description: $('meta[property="og:description"]').attr('content'),
-        image: $('meta[property="og:image"]').attr('content'),
-        url: $('meta[property="og:url"]').attr('content'),
-        type: $('meta[property="og:type"]').attr('content'),
-        siteName: $('meta[property="og:site_name"]').attr('content'),
+        title: ogTitles[0],
+        description: ogDescriptions[0],
+        image: ogImages[0],
+        images: ogImages,
+        url: ogUrls[0],
+        type: ogTypes[0],
+        siteName: ogSiteNames[0],
       },
       twitter: {
-        card: $('meta[name="twitter:card"]').attr('content'),
-        title: $('meta[name="twitter:title"]').attr('content'),
-        description: $('meta[name="twitter:description"]').attr('content'),
-        image: $('meta[name="twitter:image"]').attr('content'),
-        site: $('meta[name="twitter:site"]').attr('content'),
+        card: twCards[0],
+        title: twTitles[0],
+        description: twDescriptions[0],
+        image: twImages[0],
+        site: twSites[0],
       },
       other: {},
+      allValues,
+      duplicates,
     };
 
     // Extract other meta tags

@@ -59,6 +59,8 @@ export interface MetaData {
   title?: string;
   description?: string;
   canonical?: string;
+  /** Every <link rel="canonical"> href found in document order. */
+  canonicalUrls?: string[];
   robots?: string;
   viewport?: string;
   charset?: string;
@@ -66,6 +68,8 @@ export interface MetaData {
     title?: string;
     description?: string;
     image?: string;
+    /** All og:image URLs found in document order (OGP allows multiple; first is preferred). */
+    images?: string[];
     url?: string;
     type?: string;
     siteName?: string;
@@ -78,6 +82,10 @@ export interface MetaData {
     site?: string;
   };
   other: Record<string, string>;
+  /** All values for tracked meta/link tags in document order, preserving duplicates. */
+  allValues?: Record<string, string[]>;
+  /** Subset of allValues whose count > 1 (single-valued tags appearing multiple times). */
+  duplicates?: Record<string, string[]>;
 }
 
 export interface HeadingStructure {

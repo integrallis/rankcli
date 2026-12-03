@@ -11,11 +11,11 @@ import { analyzeLinks } from './checks/links.js';
 import { analyzeImages } from './checks/images.js';
 import { analyzePerformance, fetchCoreWebVitals } from './checks/performance.js';
 import { analyzeSecurity, checkCertificate } from './checks/security.js';
-import { analyzeStructuredData, suggestSchemaTypes } from './checks/structured-data.js';
+import { analyzeStructuredData, suggestSchemaTypes, checkSearchActionTargets } from './checks/structured-data.js';
 import { analyzeMobile, checkMobileResources } from './checks/mobile.js';
 // Advanced checks
 import { analyzeHreflang } from './checks/hreflang.js';
-import { analyzeSocialMeta } from './checks/social-meta.js';
+import { analyzeSocialMeta, checkSocialImages } from './checks/social-meta.js';
 import { detectSoft404 } from './checks/soft-404.js';
 import { analyzeAnchorText } from './checks/anchor-text.js';
 import { analyzeCanonicalAdvanced } from './checks/canonical-advanced.js';
@@ -35,7 +35,7 @@ import { detectTechnologies } from './checks/tech-detection.js';
 import { analyzeKeywords } from './checks/keyword-analysis.js';
 import { runAdditionalChecks } from './checks/additional-checks.js';
 // Advanced checks from SEO research
-import { analyzeResourceHints } from './checks/resource-hints.js';
+import { analyzeResourceHints, checkPreloadTargets } from './checks/resource-hints.js';
 import { analyzeIndexNow } from './checks/indexnow.js';
 import { analyzeSiteMaturity } from './checks/site-maturity.js';
 // New checks from Technical SEO for Developers & Best SEO Strategies 2025
@@ -447,6 +447,9 @@ export async function runFullAudit(options: AuditOptions): Promise<AuditReport> 
   // ===== CORE ASYNC CHECKS (all tiers) =====
   asyncChecks.push(safeAsync('Links', () => analyzeLinks(html, url, checkBrokenLinks)));
   asyncChecks.push(safeAsync('Images', () => analyzeImages(html, url, checkBrokenLinks)));
+  asyncChecks.push(safeAsync('Social Images', () => checkSocialImages(html, url)));
+  asyncChecks.push(safeAsync('Preload Targets', () => checkPreloadTargets(html, url)));
+  asyncChecks.push(safeAsync('SearchAction Targets', () => checkSearchActionTargets(html, url)));
   asyncChecks.push(performancePromise);
   asyncChecks.push(safeAsync('Security', () => analyzeSecurity(html, url, headers)));
   if (!staticBuild) {

@@ -8,6 +8,8 @@ export interface OnPageData {
   description?: string;
   descriptionLength: number;
   canonical?: string;
+  /** Every <link rel="canonical"> href found in document order. */
+  canonicalUrls?: string[];
   h1s: string[];
   headings: { level: number; text: string }[];
   wordCount: number;
@@ -146,7 +148,14 @@ export function analyzeOnPage(
   // Extract data
   const title = $('title').text().trim();
   const description = $('meta[name="description"]').attr('content')?.trim();
-  const canonical = $('link[rel="canonical"]').attr('href');
+  const canonicalUrls: string[] = [];
+  $('link[rel]').each((_, el) => {
+    const relTokens = ($(el).attr('rel') || '').toLowerCase().split(/\s+/);
+    if (relTokens.includes('canonical')) {
+      canonicalUrls.push(($(el).attr('href') || '').trim());
+    }
+  });
+  const canonical = canonicalUrls[0] || undefined;
   const metaRobots = $('meta[name="robots"]').attr('content');
 
   const { metaValues: robotsMetaValues, metaNoindex, xRobotsTag: headerLookup, headerNoindex, hasNoindex } =
@@ -179,6 +188,7 @@ export function analyzeOnPage(
     description,
     descriptionLength: description?.length || 0,
     canonical,
+    canonicalUrls,
     h1s,
     headings,
     wordCount,
@@ -241,12 +251,12 @@ export function analyzeOnPage(
   }
 
   // Check for multiple canonicals
-  const canonicalCount = $('link[rel="canonical"]').length;
-  if (canonicalCount > 1) {
+  if (canonicalUrls.length > 1) {
     issues.push({
       ...ISSUE_DEFINITIONS.MULTIPLE_CANONICALS,
+      description: `Found ${canonicalUrls.length} <link rel="canonical"> tags in document order (${canonicalUrls.map(c => c || '(empty)').join(', ')}). Search engines may ignore all canonical hints when more than one is declared.`,
       affectedUrls: [url],
-      details: { count: canonicalCount },
+      details: { count: canonicalUrls.length, canonicals: canonicalUrls },
     });
   }
 

@@ -19,6 +19,80 @@ export interface GeneratedFix extends Fix {
   skipReason?: string;
 }
 
+const PER_PAGE_HEAD_PACKAGES = [
+  'react-helmet-async',
+  'react-helmet',
+  '@unhead/react',
+  '@unhead/vue',
+  '@unhead/solid-js',
+  '@unhead/svelte',
+  '@vueuse/head',
+  'vue-meta',
+  'next',
+  'nuxt',
+  'astro',
+  '@sveltejs/kit',
+  '@remix-run/react',
+  '@tanstack/react-start',
+  'gatsby',
+  'solid-meta',
+  '@solidjs/meta',
+];
+
+/**
+ * Detect whether a project manages per-page <head> metadata in application code
+ * (either via a framework with non-html-head metadata APIs, or a head-manager
+ * library like react-helmet-async in a Vite/CRA SPA). Splicing static per-page
+ * tags (description, canonical, og:*, twitter:*, JSON-LD) into a shared
+ * index.html shell causes every inner route to emit duplicated tags, and social
+ * crawlers honor only the first tag in document order.
+ */
+export function detectPerPageHeadManager(
+  cwd: string,
+  framework: FrameworkInfo,
+  htmlContent: string = '',
+): { managed: boolean; manager?: string; reason?: string } {
+  if (framework.metaPattern !== 'html-head') {
+    return {
+      managed: true,
+      manager: framework.name,
+      reason: `${framework.name} manages per-page metadata via ${framework.metaPattern}; do not splice static per-page tags into index.html`,
+    };
+  }
+
+  try {
+    const pkgPath = join(cwd, 'package.json');
+    if (existsSync(pkgPath)) {
+      const pkg = JSON.parse(readFileSync(pkgPath, 'utf-8')) as {
+        dependencies?: Record<string, string>;
+        devDependencies?: Record<string, string>;
+      };
+      const allDeps = { ...pkg.dependencies, ...pkg.devDependencies };
+      for (const dep of PER_PAGE_HEAD_PACKAGES) {
+        if (dep in allDeps) {
+          return {
+            managed: true,
+            manager: dep,
+            reason: `Project uses ${dep} for per-page <head> management; splicing static tags into index.html would duplicate tags on every route`,
+          };
+        }
+      }
+    }
+  } catch {
+    // Unreadable package.json; fall through to HTML marker check
+  }
+
+  if (/data-rh=["']true["']|data-react-helmet|data-head-ssr/i.test(htmlContent)) {
+    return {
+      managed: true,
+      manager: 'runtime-head-manager',
+      reason: 'HTML already contains runtime head-manager markers (data-rh / data-react-helmet); update the per-page head component instead of index.html',
+    };
+  }
+
+  return { managed: false };
+}
+
 // Generate fixes for SEO issues based on framework
 export async function generateFixes(
   issues: SEOIssue[],
@@ -45,6 +119,7 @@ export async function generateFixes(
   const htmlEntry = await findHtmlEntry({ cwd });
   const htmlPath = htmlEntry.success ? (htmlEntry.data as { path: string; content: string }).path : 'index.html';
   const htmlContent = htmlEntry.success ? (htmlEntry.data as { path: string; content: string }).content : '';
+  const headManager = detectPerPageHeadManager(cwd, framework, htmlContent);
 
   for (const issue of issues) {
     const fix = await generateFixForIssue(issue, {
@@ -53,6 +128,7 @@ export async function generateFixes(
       framework,
       htmlPath,
       htmlContent,
+      headManager,
     });
 
     if (fix && !seenFixCodes.has(fix.issue.code)) {
@@ -70,6 +146,7 @@ interface FixContext {
   framework: FrameworkInfo;
   htmlPath: string;
   htmlContent: string;
+  headManager: { managed: boolean; manager?: string; reason?: string };
 }
 
 async function generateFixForIssue(
@@ -244,8 +321,20 @@ function generateTitleFix(context: FixContext, siteName: string): GeneratedFix {
 }
 
 function generateMetaDescFix(context: FixContext, siteName: string): GeneratedFix {
-  const { htmlPath, htmlContent, framework } = context;
+  const { htmlPath, htmlContent, framework, headManager } = context;
   const description = `${siteName} - A brief, compelling description of your product or service. Include key features and benefits.`;
+
+  if (headManager.managed) {
+    return {
+      issue: { code: 'MISSING_META_DESC', message: 'Missing meta description', severity: 'critical' },
+      file: htmlPath,
+      before: null,
+      after: `<meta name="description" content="${description}" />`,
+      explanation: `Add meta description in your per-page ${headManager.manager || framework.name} head component instead of ${htmlPath}`,
+      skipped: true,
+      skipReason: headManager.reason,
+    };
+  }
 
   if (framework.metaPattern === 'html-head') {
     const metaTag = `<meta name="description" content="${description}" />`;
@@ -275,12 +364,26 @@ function generateMetaDescFix(context: FixContext, siteName: string): GeneratedFi
     before: null,
     after: `<meta name="description" content="${description}" />`,
     explanation: `Add meta description using ${framework.name} patterns`,
+    skipped: true,
+    skipReason: `Requires framework-specific head update for ${framework.name}`,
   };
 }
 
 function generateCanonicalFix(context: FixContext, url: string): GeneratedFix {
-  const { htmlPath, htmlContent, framework } = context;
+  const { htmlPath, htmlContent, framework, headManager } = context;
   const canonicalTag = `<link rel="canonical" href="${url}" />`;
+
+  if (headManager.managed) {
+    return {
+      issue: { code: 'MISSING_CANONICAL', message: 'No canonical URL specified', severity: 'warning' },
+      file: htmlPath,
+      before: null,
+      after: canonicalTag,
+      explanation: `Set per-page canonical URLs in your ${headManager.manager || framework.name} head component instead of ${htmlPath}`,
+      skipped: true,
+      skipReason: headManager.reason,
+    };
+  }
 
   // Check if canonical already exists
   if (htmlContent.includes('rel="canonical"') || htmlContent.includes("rel='canonical'")) {
@@ -311,6 +414,8 @@ function generateCanonicalFix(context: FixContext, url: string): GeneratedFix {
     before: null,
     after: canonicalTag,
     explanation: `Add canonical URL using ${framework.name} patterns`,
+    skipped: true,
+    skipReason: `Requires framework-specific head update for ${framework.name}`,
   };
 }
 
@@ -338,7 +443,26 @@ function generateViewportFix(context: FixContext): GeneratedFix {
 }
 
 function generateOGFix(context: FixContext, siteName: string, url: string): GeneratedFix {
-  const { htmlPath, htmlContent } = context;
+  const { htmlPath, htmlContent, framework, headManager } = context;
+
+  if (headManager.managed) {
+    const fwFix = getFrameworkSpecificFix(framework, {
+      siteName,
+      siteUrl: url,
+      title: `${siteName} - Your tagline here`,
+      description: `${siteName} - A compelling description of your product or service.`,
+      image: `${url.replace(/\/$/, '')}/og-image.png`,
+    });
+    return {
+      issue: { code: 'MISSING_OG_TAGS', message: 'Missing Open Graph tags', severity: 'warning' },
+      file: fwFix.file,
+      before: null,
+      after: fwFix.code,
+      explanation: `Add Open Graph tags in your per-page ${headManager.manager || framework.name} head component instead of splicing static tags into ${htmlPath}`,
+      skipped: true,
+      skipReason: headManager.reason,
+    };
+  }
 
   // Check which OG tags are missing
   const missingTags: string[] = [];
@@ -373,7 +497,27 @@ function generateOGFix(context: FixContext, siteName: string, url: string): Gene
 }
 
 function generateTwitterFix(context: FixContext, siteName: string): GeneratedFix {
-  const { htmlPath } = context;
+  const { htmlPath, framework, headManager, url } = context;
+
+  if (headManager.managed) {
+    const fullUrl = url || 'https://example.com';
+    const fwFix = getFrameworkSpecificFix(framework, {
+      siteName,
+      siteUrl: fullUrl,
+      title: `${siteName} - Your tagline here`,
+      description: `${siteName} - A compelling description of your product or service.`,
+      image: `${fullUrl.replace(/\/$/, '')}/og-image.png`,
+    });
+    return {
+      issue: { code: 'MISSING_TWITTER_CARD', message: 'Missing Twitter Card meta tags', severity: 'info' },
+      file: fwFix.file,
+      before: null,
+      after: fwFix.code,
+      explanation: `Add Twitter Card tags in your per-page ${headManager.manager || framework.name} head component instead of splicing static tags into ${htmlPath}`,
+      skipped: true,
+      skipReason: headManager.reason,
+    };
+  }
 
   const twitterTags = `<!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -391,7 +535,7 @@ function generateTwitterFix(context: FixContext, siteName: string): GeneratedFix
 }
 
 function generateSchemaFix(context: FixContext, siteName: string, url: string): GeneratedFix {
-  const { htmlPath, htmlContent } = context;
+  const { htmlPath, htmlContent, framework, headManager } = context;
 
   // Shared with the deterministic fixer via pageSchemaGraph so both paths emit the same
   // thing (rankcli #20). The Organization matters: NO_ORGANIZATION_SCHEMA and
@@ -419,6 +563,18 @@ function generateSchemaFix(context: FixContext, siteName: string, url: string): 
   const schemaScript = `<script type="application/ld+json">
 ${JSON.stringify(graph, null, 2)}
     </script>`;
+
+  if (headManager.managed) {
+    return {
+      issue: { code: 'MISSING_SCHEMA', message: 'No JSON-LD structured data found', severity: 'warning' },
+      file: htmlPath,
+      before: null,
+      after: schemaScript,
+      explanation: `Emit ${types} JSON-LD from your per-page ${headManager.manager || framework.name} head component instead of splicing static JSON-LD into ${htmlPath}`,
+      skipped: true,
+      skipReason: headManager.reason,
+    };
+  }
 
   return {
     issue: { code: 'MISSING_SCHEMA', message: 'No JSON-LD structured data found', severity: 'warning' },

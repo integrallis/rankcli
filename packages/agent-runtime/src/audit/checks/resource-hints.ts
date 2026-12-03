@@ -5,6 +5,7 @@
 import * as cheerio from 'cheerio';
 import { httpGet } from '../../utils/http.js';
 import type { AuditIssue } from '../types.js';
+import { ISSUE_DEFINITIONS } from '../types.js';
 
 export interface ResourceHint {
   type: 'dns-prefetch' | 'preconnect' | 'prefetch' | 'preload' | 'modulepreload';
@@ -418,4 +419,124 @@ export function analyzeResourceHints(
       http2Push: false,
     },
   };
+}
+
+export interface PreloadProbeResult {
+  href: string;
+  resolvedUrl: string;
+  as?: string;
+  status?: number;
+  contentType?: string;
+  ok: boolean;
+  reason?: string;
+}
+
+export interface PreloadCheckOptions {
+  fetchFn?: typeof fetch;
+  timeoutMs?: number;
+}
+
+/**
+ * Verify that <link rel="preload"> targets actually exist and do not answer
+ * with HTTP errors or an SPA HTML fallback for non-document assets.
+ */
+export async function checkPreloadTargets(
+  html: string,
+  pageUrl: string,
+  options: PreloadCheckOptions = {},
+): Promise<{ issues: AuditIssue[]; data: { checked: PreloadProbeResult[] } }> {
+  const fetchFn = options.fetchFn ?? fetch;
+  const timeoutMs = options.timeoutMs ?? 8000;
+  const preloads = extractResourceHints(html).filter(h => h.type === 'preload');
+
+  const candidates: Array<{ href: string; resolvedUrl: string; as?: string }> = [];
+  const seen = new Set<string>();
+  for (const hint of preloads) {
+    let resolved: URL;
+    try {
+      resolved = new URL(hint.href, pageUrl);
+    } catch {
+      continue;
+    }
+    if (resolved.protocol !== 'http:' && resolved.protocol !== 'https:') continue;
+    if (seen.has(resolved.href)) continue;
+    seen.add(resolved.href);
+    candidates.push({ href: hint.href, resolvedUrl: resolved.href, as: hint.as });
+    if (candidates.length >= 10) break;
+  }
+
+  if (candidates.length === 0) {
+    return { issues: [], data: { checked: [] } };
+  }
+
+  const checked = await Promise.all(
+    candidates.map(async (cand): Promise<PreloadProbeResult> => {
+      try {
+        let res = await fetchFn(cand.resolvedUrl, {
+          method: 'HEAD',
+          headers: { 'User-Agent': 'RankCLI-Bot/1.0 (+https://rankcli.dev)' },
+          redirect: 'follow',
+          signal: AbortSignal.timeout(timeoutMs),
+        });
+        if (res.status === 405 || res.status === 501) {
+          res = await fetchFn(cand.resolvedUrl, {
+            method: 'GET',
+            headers: { 'User-Agent': 'RankCLI-Bot/1.0 (+https://rankcli.dev)' },
+            redirect: 'follow',
+            signal: AbortSignal.timeout(timeoutMs),
+          });
+          await res.body?.cancel().catch(() => {});
+        }
+
+        const contentType = (res.headers.get('content-type') || '').toLowerCase();
+        if (res.status >= 400) {
+          return {
+            ...cand,
+            status: res.status,
+            contentType: contentType || undefined,
+            ok: false,
+            reason: `HTTP ${res.status}`,
+          };
+        }
+
+        const isDocumentPreload = (cand.as || '').toLowerCase() === 'document';
+        if (!isDocumentPreload && (contentType.includes('text/html') || contentType.includes('application/xhtml+xml'))) {
+          return {
+            ...cand,
+            status: res.status,
+            contentType,
+            ok: false,
+            reason: `Returned ${contentType.split(';')[0]} for preload as="${cand.as || 'unknown'}" (likely SPA fallback)`,
+          };
+        }
+
+        return {
+          ...cand,
+          status: res.status,
+          contentType: contentType || undefined,
+          ok: true,
+        };
+      } catch (err) {
+        return {
+          ...cand,
+          ok: false,
+          reason: err instanceof Error ? err.message : 'Request failed',
+        };
+      }
+    }),
+  );
+
+  const unreachable = checked.filter(c => !c.ok);
+  const issues: AuditIssue[] = [];
+  if (unreachable.length > 0) {
+    const summary = unreachable.map(c => `${c.href} (${c.reason})`).join('; ');
+    issues.push({
+      ...ISSUE_DEFINITIONS.PRELOAD_UNREACHABLE,
+      description: `Preloaded asset is unreachable: ${summary}.`,
+      affectedUrls: [pageUrl],
+      details: { unreachable },
+    });
+  }
+
+  return { issues, data: { checked } };
 }
