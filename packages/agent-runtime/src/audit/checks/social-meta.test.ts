@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { analyzeSocialMeta, checkSocialImages, parseImageDimensions } from './social-meta.js';
 
-function makePngHeader(width: number, height: number): Uint8Array {
-  const buf = new Uint8Array(24);
+function makePngHeader(width: number, height: number): Uint8Array<ArrayBuffer> {
+  const buf = new Uint8Array(new ArrayBuffer(24));
   buf.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 0);
   // IHDR chunk length (13) + "IHDR"
   buf.set([0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52], 8);
