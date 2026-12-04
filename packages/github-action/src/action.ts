@@ -294,6 +294,18 @@ export function formatPRComment(summary: AuditSummary, gate?: GateResult): strin
     comment += '\n';
   }
 
+  // Actionable fix bridge when issues were found
+  if (issuesCount > 0) {
+    const safeUrl = url.replace(/`/g, '');
+    const fixHref = `https://rankcli.dev/signup?site=${encodeURIComponent(safeUrl)}&intent=pr`;
+    comment += `### Fix these issues
+
+- **Automated GitHub PR (first PR free):** [Open Auto-Fix PR on RankCLI](${fixHref})
+- **Using Cursor, Claude Code, Lovable, Bolt, or v0?** Run \`npx @rankcli/cli audit --url ${safeUrl} -o prompt\` for a paste-ready, framework-safe fix prompt.
+
+`;
+  }
+
   // Footer
   comment += `---
 :robot: Powered by [RankCLI](https://rankcli.dev)`;

@@ -33,13 +33,17 @@ import { showUpsell } from '../lib/upsell.js';
 import { VERSION } from '../version.js';
 import { runSiteAudit } from '../lib/site-audit.js';
 import { resolveAuditSettings, loadBaselineFile, PROJECT_CONFIG_FILE, type AuditSettings } from '../lib/project-config.js';
-import { renderForAgent } from '../lib/agent-format.js';
+import { renderForAgent, renderFixPrompt, PROMPT_BUILDERS, type PromptBuilder } from '../lib/agent-format.js';
 import { resolveAIProvider, runAIAnalysis, AI_PROVIDERS, AI_PROVIDER_IDS, AI_ENV_KEYS, type AIAnalysis } from '../lib/ai.js';
 
 export interface AuditOptions {
   url?: string;
-  /** console (default), json, sarif or junit. */
+  /** console (default), json, sarif, junit, llm, or prompt. */
   output?: string;
+  /** Alias for --output (e.g. --format prompt). */
+  format?: string;
+  /** Optional vibe-builder / AI assistant hint for --output prompt. */
+  builder?: string;
   checkLinks?: boolean;
   maxPages?: string;
   ai?: boolean;
@@ -79,7 +83,7 @@ export const EXIT_CODES = {
   AUDIT_FAILED: 3,
 } as const;
 
-export const OUTPUT_FORMATS = ['console', 'json', 'sarif', 'junit', 'llm'] as const;
+export const OUTPUT_FORMATS = ['console', 'json', 'sarif', 'junit', 'llm', 'prompt'] as const;
 export type OutputFormat = (typeof OUTPUT_FORMATS)[number];
 
 export type { GateResult, FailOnLevel };
@@ -299,7 +303,9 @@ function printUsage(loggedIn: boolean): void {
  */
 export async function audit(options: AuditOptions): Promise<number> {
   const cwd = process.cwd();
-  const format = String(options.output ?? 'console').trim().toLowerCase() as OutputFormat;
+  const rawFormat = options.format ?? options.output ?? 'console';
+  const format = String(rawFormat).trim().toLowerCase() as OutputFormat;
+  const builderRaw = options.builder?.trim().toLowerCase();
   const json = format === 'json';
   const machine = format !== 'console';
 
@@ -313,7 +319,7 @@ export async function audit(options: AuditOptions): Promise<number> {
       console.log(JSON.stringify(toSarif({ url: url ?? '', issues: [], toolVersion: VERSION, exitCode: code, error: message }), null, 2));
     } else if (format === 'junit') {
       console.log(toJUnit({ url: url ?? '', issues: [], error: message }));
-    } else if (format === 'llm') {
+    } else if (format === 'llm' || format === 'prompt') {
       console.log(`# RankCLI audit${url ? ` of ${url}` : ''}\nNo audit ran: ${message} (exit code ${code}).\n`);
     } else {
       console.error(`\n❌ ${message}\n`);
@@ -323,9 +329,14 @@ export async function audit(options: AuditOptions): Promise<number> {
 
   // ===== Validate the invocation before doing any work =====
   if (!(OUTPUT_FORMATS as readonly string[]).includes(format)) {
-    console.error(`\n❌ Invalid --output "${options.output}" (use ${OUTPUT_FORMATS.join(', ')})\n`);
+    console.error(`\n❌ Invalid --output "${rawFormat}" (use ${OUTPUT_FORMATS.join(', ')})\n`);
     return EXIT_CODES.USAGE;
   }
+
+  if (builderRaw && !(PROMPT_BUILDERS as readonly string[]).includes(builderRaw)) {
+    return fail(EXIT_CODES.USAGE, `Invalid --builder "${options.builder}" (use ${PROMPT_BUILDERS.join(', ')})`);
+  }
+  const builder = builderRaw as PromptBuilder | undefined;
 
   const resolved = resolveSettings(options, cwd);
   if (resolved.error || !resolved.settings) return fail(EXIT_CODES.USAGE, resolved.error ?? 'Invalid settings');
@@ -549,6 +560,26 @@ export async function audit(options: AuditOptions): Promise<number> {
       if (!gateResult.passed) {
         for (const failure of gateResult.failures) console.error(`Gate failed: ${failure}`);
       }
+    } else if (format === 'prompt') {
+      console.log(renderFixPrompt({
+        url,
+        score,
+        pagesAudited: successCount,
+        cliVersion: VERSION,
+        issues: mergedIssues,
+        healthScores: primaryReport.healthScore as unknown as Record<string, number> | undefined,
+        framework: frameworkName,
+        dir: settings.dir,
+        gated,
+        gate: gateResult,
+        baseline: baselineSummary ? { file: baselineSummary.file, added: baselineSummary.added.length, fixed: baselineSummary.fixed.length, unchanged: baselineSummary.unchanged } : null,
+        ignored: ignored.length,
+        note: AI_READINESS_NOTE,
+        builder,
+      }));
+      if (!gateResult.passed) {
+        for (const failure of gateResult.failures) console.error(`Gate failed: ${failure}`);
+      }
     } else {
       // Console output
       console.log('\n' + chalk.bold('═'.repeat(60)));
@@ -724,7 +755,9 @@ CI gating (opt-in; without a rule any completed audit exits 0):
                                 existing site adopts the gate without first fixing every
                                 old finding (save one with: rankcli audit -o json > report.json)
 
-Output (-o): console, json, sarif (GitHub Code Scanning), junit (test reporters).
+Output (-o / --format): console, json, sarif (GitHub Code Scanning), junit (test reporters),
+  llm (compact Markdown for agents), prompt (paste-ready fix prompt for Lovable, Bolt, v0, Replit, Cursor, Claude Code).
+  Use --builder <lovable|bolt|v0|replit|cursor|claude|universal> with -o prompt for stack-specific guardrails.
   Every machine format is one document on stdout, on failure too.
 
 Protected previews: --header "Authorization: Bearer ..." --cookie "session=..."

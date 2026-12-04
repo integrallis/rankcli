@@ -156,6 +156,14 @@ describe('github-action', () => {
       expect(comment).toContain('5 issues');
       expect(comment).toContain('2 errors');
       expect(comment).toContain('RankCLI');
+      expect(comment).toContain('https://rankcli.dev/signup?site=https%3A%2F%2Fexample.com&intent=pr');
+      expect(comment).toContain('npx @rankcli/cli audit --url https://example.com -o prompt');
+    });
+
+    it('omits the fix-these-issues section when there are zero issues', () => {
+      const comment = formatPRComment(summaryWith({ score: 100, issuesCount: 0, errorsCount: 0, warningsCount: 0 }));
+      expect(comment).not.toContain('Fix these issues');
+      expect(comment).not.toContain('intent=pr');
     });
 
     it('shows the URL as code, so a crafted preview URL cannot @mention or inject Markdown', () => {
