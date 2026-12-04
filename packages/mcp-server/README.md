@@ -1,6 +1,6 @@
 # @rankcli/mcp-server
 
-Free, local SEO + GEO (AI-search-citation) analysis as an MCP tool. No signup, no API key, nothing sent to RankCLI's servers — it runs entirely inside your MCP host (Claude Code, Claude Desktop, Cursor, etc.) against HTML you already have or that your host fetches for you. The one exception is `rankcli_connect`, an explicit opt-in tool that links this server to a RankCLI account.
+Free, local SEO + GEO (AI-search-citation) analysis as an MCP tool for any framework or vibe-coded app (Next.js, Vite/React, Lovable, Bolt.new, v0, Replit, Astro, SvelteKit, Nuxt, Rails, Laravel, Django, WordPress). No signup, no API key, nothing sent to RankCLI's servers — it runs entirely inside your MCP host (Claude Code, Claude Desktop, Cursor, Windsurf, Cline, etc.) against HTML you already have or that your host fetches for you. The one exception is `rankcli_connect`, an explicit opt-in tool that links this server to a RankCLI account.
 
 ```bash
 npx @rankcli/mcp-server

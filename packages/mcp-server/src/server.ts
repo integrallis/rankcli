@@ -101,16 +101,16 @@ function annotated(tool: Tool): Tool {
 const TOOL_DEFINITIONS: Tool[] = [
   {
     name: 'seo_analyze',
-    description: `Run comprehensive SEO analysis on a webpage. Returns scores and issues for:
-- GEO (AI Search Optimization) - Is the site visible to ChatGPT, Perplexity, Claude?
+    description: `Run comprehensive SEO & GEO analysis on any webpage (Next.js, Vite/React, Lovable, Bolt.new, v0, Replit, Astro, SvelteKit, Nuxt, Rails, Laravel, Django, WordPress). Returns scores and issues for:
+- GEO (AI Search Optimization) - Is the site visible to ChatGPT, Perplexity, Claude, and Gemini?
 - Core Web Vitals (LCP, CLS, INP) - Performance estimates
-- Structured Data - Schema.org validation
+- Structured Data - Schema.org JSON-LD validation
 - Security Headers - HTTPS, HSTS, CSP
 - Mobile SEO - Responsive design, touch targets
 - Images - Alt text, formats, dimensions
 - Internal Linking - Anchor text, orphan detection
 
-Use this for a complete SEO audit.`,
+Use this for a complete SEO/GEO audit of any live or vibe-coded web app.`,
     inputSchema: {
       type: 'object',
       properties: {
@@ -132,13 +132,13 @@ Use this for a complete SEO audit.`,
   },
   {
     name: 'seo_geo_check',
-    description: `Check if a website is optimized for AI search engines (GEO - Generative Engine Optimization).
+    description: `Check if a website or vibe-coded app (Lovable, Bolt.new, v0, Replit, Next.js, Vite/React, Astro, SvelteKit, Nuxt) is optimized for AI search engines (GEO - Generative Engine Optimization).
 
 Analyzes:
 - AI crawler access by class (search, AI search, user-triggered, training crawlers)
-- robots.txt rules for AI crawlers
-- JS rendering requirements (can AI crawlers see content?)
-- Content structure for LLM consumption
+- robots.txt rules for OAI-SearchBot, Claude-SearchBot, PerplexityBot, GPTBot, ClaudeBot
+- JS rendering / SPA shell requirements (can AI crawlers see content?)
+- Content structure and llms.txt signals for LLM consumption
 - Citation readiness (trust signals)
 - FAQ/entity extraction capability
 
