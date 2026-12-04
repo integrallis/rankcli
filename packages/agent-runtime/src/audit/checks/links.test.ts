@@ -42,4 +42,15 @@ describe('BROKEN_EXTERNAL_LINK (rankcli #21)', () => {
     const { issues } = await analyzeLinks(page(['https://host.example/removed']), 'https://example.com/', true);
     expect(issues.map((i) => i.code)).toContain('BROKEN_EXTERNAL_LINK');
   });
+
+  it('ignores Cloudflare /cdn-cgi/l/email-protection obfuscated mailto links', async () => {
+    head.mockResolvedValue(status(200));
+    const { issues, data } = await analyzeLinks(
+      page(['/cdn-cgi/l/email-protection#33404643435c414773']),
+      'https://example.com/contact',
+      true,
+    );
+    expect(data.internal.some((l) => l.href.includes('/cdn-cgi/'))).toBe(false);
+    expect(issues.map((i) => i.code)).not.toContain('BROKEN_INTERNAL_LINK');
+  });
 });

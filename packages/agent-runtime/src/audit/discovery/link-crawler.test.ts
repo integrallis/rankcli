@@ -48,6 +48,21 @@ describe('extractLinks', () => {
     expect(extractLinks(html, 'https://example.com/')).toEqual(['https://example.com/keep.html']);
   });
 
+  it('ignores <link rel="preload"> font/stylesheet assets and Cloudflare /cdn-cgi/ links', () => {
+    const html = `
+      <head>
+        <link rel="preload" href="/fonts/MonaSansVF-latin.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="stylesheet" href="/styles/main.css" />
+      </head>
+      <body>
+        <a href="/fonts/extra.woff2">font</a>
+        <a href="/cdn-cgi/l/email-protection#abc123">email</a>
+        <a href="/pricing">Pricing</a>
+      </body>
+    `;
+    expect(extractLinks(html, 'https://example.com/')).toEqual(['https://example.com/pricing']);
+  });
+
   it('ignores a whitespace-only href rather than treating it as a self-link', () => {
     expect(extractLinks('<a href=" ">x</a>', 'https://example.com/docs/a.html')).toEqual([]);
   });

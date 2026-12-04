@@ -35,6 +35,21 @@ function isRefusal(status: number): boolean {
   return status === 401 || status === 403 || status === 429 || status === 503;
 }
 
+/** Statuses commonly returned by origin/CDN IP burst rate limiters (e.g. HN 419/503, Cloudflare 429). */
+function isThrottleStatus(status: number | null): boolean {
+  return status === 419 || status === 429 || status === 503;
+}
+
+const sleep = (ms: number): Promise<void> =>
+  ms > 0 ? new Promise((resolve) => setTimeout(resolve, ms)) : Promise.resolve();
+
+export interface CrawlerAccessOptions {
+  /** Milliseconds to pause between bot probes in each worker (default: 150ms outside Vitest). */
+  delayMs?: number;
+  /** Milliseconds to wait before re-probing a throttle-like response (default: 1500ms outside Vitest). */
+  retryDelayMs?: number;
+}
+
 /**
  * A challenge page is a refusal that can answer 200: an interstitial the crawler cannot solve.
  * Cloudflare marks its own with cf-mitigated: challenge and the challenge-platform script.
@@ -68,17 +83,25 @@ async function probe(url: string, userAgent: string): Promise<Probe> {
 
 const refused = (p: Probe): boolean => p.challenge || (p.status !== null && isRefusal(p.status));
 
-/** Run a few at a time: a dozen simultaneous requests is the burst that earns a 429. */
-async function mapLimit<T, R>(items: readonly T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+/** Run gently (2 at a time, optional pacing): bursting all bots at once trips origin rate limiters. */
+async function mapLimit<T, R>(
+  items: readonly T[],
+  limit: number,
+  delayMs: number,
+  fn: (item: T) => Promise<R>,
+): Promise<R[]> {
   const out: R[] = new Array(items.length);
   let next = 0;
   await Promise.all(
     Array.from({ length: Math.min(limit, items.length) }, async () => {
+      let count = 0;
       while (next < items.length) {
         const i = next++;
+        if (count > 0 && delayMs > 0) await sleep(delayMs);
         out[i] = await fn(items[i]);
+        count++;
       }
-    })
+    }),
   );
   return out;
 }
@@ -103,11 +126,14 @@ export function resetCrawlerAccessMemo(): void {
   memo.clear();
 }
 
-export async function analyzeCrawlerAccess(url: string): Promise<CrawlerAccessResult> {
+export async function analyzeCrawlerAccess(
+  url: string,
+  options: CrawlerAccessOptions = {},
+): Promise<CrawlerAccessResult> {
   const origin = new URL(url).origin;
   const hit = memo.get(origin);
   if (hit && Date.now() - hit.at < MEMO_TTL_MS) return hit.result;
-  const result = run(url);
+  const result = run(url, options);
   memo.set(origin, { at: Date.now(), result });
   return result;
 }
@@ -127,9 +153,12 @@ function describe(outcomes: Outcome[]): { names: string; statuses: string; loses
   };
 }
 
-async function run(url: string): Promise<CrawlerAccessResult> {
+async function run(url: string, options: CrawlerAccessOptions = {}): Promise<CrawlerAccessResult> {
   const issues: AuditIssue[] = [];
   const data: CrawlerAccessResult['data'] = { baselineStatus: null, rateLimited: false, crawlers: [] };
+  const inTest = Boolean(process.env.VITEST);
+  const delayMs = options.delayMs ?? (inTest ? 0 : 150);
+  const retryDelayMs = options.retryDelayMs ?? (inTest ? 0 : 1500);
 
   // Baseline first: if a browser cannot fetch it either, nothing here is about crawlers.
   const baseline = await probe(url, BROWSER_UA);
@@ -139,20 +168,62 @@ async function run(url: string): Promise<CrawlerAccessResult> {
   }
 
   const live = KNOWN_BOTS.filter((bot): bot is KnownBot & { userAgent: string } => bot.userAgent !== null);
-  const outcomes = await mapLimit(live, 3, async (bot) => ({ bot, probe: await probe(url, bot.userAgent) }));
+  let outcomes = await mapLimit(live, 2, delayMs, async (bot) => ({ bot, probe: await probe(url, bot.userAgent) }));
 
-  data.crawlers = outcomes.map(({ bot, probe }) => ({
+  // Token-bucket IP rate limiters (e.g. HN 419/503, Cloudflare 429) often allow the first few
+  // probes and throttle later ones. When any bot hits a non-challenge throttle status, back off
+  // briefly, re-probe those bots, and run a follow-up browser control probe: if the bot recovers
+  // or the browser itself is now throttled, it is IP rate limiting — not a bot-specific block.
+  const throttled = outcomes.filter(({ probe: p }) => !p.challenge && isThrottleStatus(p.status));
+  if (throttled.length > 0) {
+    await sleep(retryDelayMs);
+    const control = await probe(url, BROWSER_UA);
+    if (control.status === null || isThrottleStatus(control.status) || control.status >= 500 || control.challenge) {
+      data.rateLimited = true;
+      outcomes = outcomes.map((o) =>
+        !o.probe.challenge && isThrottleStatus(o.probe.status)
+          ? { bot: o.bot, probe: { status: o.probe.status, challenge: false } }
+          : o,
+      );
+      data.crawlers = outcomes.map(({ bot, probe: p }) => ({
+        name: bot.name,
+        class: bot.class,
+        status: p.status,
+        challenge: p.challenge,
+        blocked: !isThrottleStatus(p.status) && refused(p),
+      }));
+      // Drop throttle-induced false positives; only keep hard non-throttle blocks (e.g. 403)
+      const hardBlocked = outcomes.filter(({ probe: p }) => !isThrottleStatus(p.status) && refused(p));
+      if (hardBlocked.length === 0) return { issues, data };
+      outcomes = outcomes.map((o) =>
+        !o.probe.challenge && isThrottleStatus(o.probe.status)
+          ? { bot: o.bot, probe: { status: 200, challenge: false } }
+          : o,
+      );
+    } else {
+      // Browser control still succeeded — retry each throttled bot once gently to distinguish
+      // transient burst noise from a genuine bot-specific 429/503 rule.
+      const retried = new Map<string, Probe>();
+      for (const { bot } of throttled) {
+        if (delayMs > 0) await sleep(delayMs);
+        retried.set(bot.name, await probe(url, bot.userAgent));
+      }
+      outcomes = outcomes.map((o) => (retried.has(o.bot.name) ? { bot: o.bot, probe: retried.get(o.bot.name)! } : o));
+    }
+  }
+
+  data.crawlers = outcomes.map(({ bot, probe: p }) => ({
     name: bot.name,
     class: bot.class,
-    status: probe.status,
-    challenge: probe.challenge,
-    blocked: refused(probe),
+    status: p.status,
+    challenge: p.challenge,
+    blocked: refused(p),
   }));
 
-  const blocked = outcomes.filter(({ probe }) => refused(probe));
+  const blocked = outcomes.filter(({ probe: p }) => refused(p));
   if (blocked.length === 0) return { issues, data };
 
-  if (blocked.length === live.length && blocked.every(({ probe }) => probe.status === 429 && !probe.challenge)) {
+  if (blocked.length === live.length && blocked.every(({ probe: p }) => (p.status === 429 || p.status === 503) && !p.challenge)) {
     data.rateLimited = true;
     return { issues, data };
   }

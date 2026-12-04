@@ -26,10 +26,11 @@ const MEDIUM_PRIORITY_PATTERNS = [
 
 // Patterns to exclude
 const EXCLUDE_PATTERNS = [
-  /\.(png|jpg|jpeg|gif|svg|webp|ico|pdf|zip|tar|gz)$/i, // Images & archives
-  /\.(json|xml|txt|webmanifest|rss|atom)$/i, // Data files (not HTML)
+  /\.(png|jpg|jpeg|gif|svg|webp|avif|bmp|ico|pdf|zip|tar|gz)(?:[?#]|$)/i, // Images & archives
+  /\.(woff|woff2|ttf|otf|eot|css|js|mjs|cjs|map|mp4|webm|mp3|wav|ogg)(?:[?#]|$)/i, // Fonts, scripts, styles, media
+  /\.(json|xml|txt|webmanifest|rss|atom)(?:[?#]|$)/i, // Data files (not HTML)
   /^(mailto:|tel:|javascript:|#)/i, // Non-HTTP
-  /\/(api|_next|static|assets|cdn)\//i, // Technical paths
+  /\/(api|_next|static|assets|cdn|cdn-cgi)\//i, // Technical & Cloudflare runtime paths
   /[?&](utm_|ref=|source=)/i, // Tracking params
 ];
 
@@ -40,8 +41,8 @@ export function extractLinks(html: string, baseUrl: string): string[] {
   const base = new URL(baseUrl);
   const links: Set<string> = new Set();
 
-  // Match all href attributes
-  const hrefRegex = /href=["']([^"']+)["']/gi;
+  // Match href attributes on anchor tags only (never <link rel="preload">, stylesheets, or favicons)
+  const hrefRegex = /<a\b[^>]*?\bhref=["']([^"']+)["']/gi;
   let match;
 
   while ((match = hrefRegex.exec(html)) !== null) {

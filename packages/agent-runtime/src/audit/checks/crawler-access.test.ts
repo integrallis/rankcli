@@ -137,6 +137,39 @@ describe('crawler access at the edge', () => {
     expect(data.rateLimited).toBe(true);
   });
 
+  // Token-bucket origin rate limiters (e.g. HN 419/503) allow the baseline + first few bots,
+  // then throttle subsequent requests regardless of User-Agent. A follow-up browser control
+  // probe catches this so we never fire false-positive "Crawler blocked" alert emails.
+  it('suppresses false positives when a token-bucket rate limiter throttles later bots and the browser control', async () => {
+    let calls = 0;
+    vi.spyOn(http, 'httpGet').mockImplementation(async () => {
+      calls++;
+      // Baseline + first 3 bots succeed; subsequent requests (including follow-up browser control) hit 503
+      const status = calls <= 4 ? 200 : 503;
+      return { data: status === 200 ? '<html></html>' : 'Sorry', status, statusText: '', headers: {} } as never;
+    });
+    const { issues, data } = await analyzeCrawlerAccess(URL_);
+    expect(issues).toEqual([]);
+    expect(data.rateLimited).toBe(true);
+  });
+
+  it('recovers when a transient 503 burst succeeds on retry while the browser control stays healthy', async () => {
+    let perplexityAttempts = 0;
+    vi.spyOn(http, 'httpGet').mockImplementation(async (_url, config) => {
+      const ua = (config?.headers?.['User-Agent'] as string) ?? '';
+      if (isBot(ua, 'PerplexityBot')) {
+        perplexityAttempts++;
+        const status = perplexityAttempts === 1 ? 503 : 200;
+        return { data: '', status, statusText: '', headers: {} } as never;
+      }
+      return { data: '', status: 200, statusText: '', headers: {} } as never;
+    });
+    const { issues, data } = await analyzeCrawlerAccess(URL_);
+    expect(issues).toEqual([]);
+    expect(data.crawlers.find((c) => c.name === 'PerplexityBot')?.blocked).toBe(false);
+    expect(perplexityAttempts).toBe(2);
+  });
+
   it('asks once per origin, however many pages are audited', async () => {
     const spy = mockByAgent(() => 200);
     await analyzeCrawlerAccess('https://example.com/a');

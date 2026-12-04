@@ -58,9 +58,11 @@ export async function analyzeLinks(
     const rel = $(el).attr('rel') || '';
     const nofollow = rel.includes('nofollow');
 
-    // Skip javascript:, mailto:, tel:, and anchor links
+    // Skip javascript:, mailto:, tel:, anchor links, and Cloudflare runtime endpoints
+    // (Cloudflare Email Obfuscation rewrites mailto: links to /cdn-cgi/l/email-protection#...)
     if (href.startsWith('javascript:') || href.startsWith('mailto:') ||
-        href.startsWith('tel:') || href.startsWith('#')) {
+        href.startsWith('tel:') || href.startsWith('#') ||
+        href.startsWith('/cdn-cgi/')) {
       return;
     }
 
