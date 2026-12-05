@@ -1,6 +1,6 @@
 {
   "name": "rankcli",
-  "version": "0.0.59",
+  "version": "0.0.60",
   "description": "Technical SEO and AI-search (GEO) audits, live crawler-access checks, CI regression gates, and framework-aware code fixes.",
   "author": {
     "name": "Integrallis Software",
