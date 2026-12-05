@@ -34,7 +34,9 @@ export interface ReplacementConcern {
     | 'destructive_global_css'
     | 'placeholder_style'
     | 'unrequested_external_fonts'
-    | 'invalid_hex_color';
+    | 'invalid_hex_color'
+    | 'non_rendered_social_image_preload'
+    | 'duplicate_head_tags';
   detail: string;
 }
 
@@ -302,6 +304,43 @@ function findInvalidHexColors(text: string): Set<string> {
   return bad;
 }
 
+function findNonRenderedSocialImagePreloads(html: string): Set<string> {
+  const bad = new Set<string>();
+  const head = extractHead(html);
+  for (const m of head.matchAll(/<link\b[^>]*>/gi)) {
+    const tag = m[0];
+    if (!/\brel=["']preload["']/i.test(tag)) continue;
+    const hrefMatch = tag.match(/\bhref=["']([^"']+)["']/i);
+    if (!hrefMatch) continue;
+    const href = hrefMatch[1].trim();
+    if (/(?:^|\/)(?:og[-_]?image|twitter[-_]?image|social[-_]?card|open[-_]?graph)/i.test(href)) {
+      bad.add(href);
+    }
+  }
+  return bad;
+}
+
+function countHeadSingletonTags(html: string): Map<string, number> {
+  const counts = new Map<string, number>();
+  const bump = (key: string) => counts.set(key, (counts.get(key) ?? 0) + 1);
+  const head = extractHead(html);
+
+  for (const m of head.matchAll(/<meta\b[^>]+name=["'](theme-color|color-scheme|msapplication-TileColor)["'][^>]*>/gi)) {
+    bump(`meta[name=${m[1].toLowerCase()}]`);
+  }
+  for (const m of head.matchAll(/<link\b[^>]*>/gi)) {
+    const tag = m[0];
+    const rel = tag.match(/\brel=["']([^"']+)["']/i)?.[1].trim().toLowerCase();
+    const href = tag.match(/\bhref=["']([^"']+)["']/i)?.[1].trim();
+    if (rel === 'manifest' || rel === 'apple-touch-icon') {
+      bump(`link[rel=${rel}]`);
+    } else if (rel === 'icon' && href) {
+      bump(`link[rel=icon][href=${href}]`);
+    }
+  }
+  return counts;
+}
+
 export function assessReplacement(
   path: string,
   original: string | null,
@@ -402,6 +441,24 @@ export function assessReplacement(
     const addedBadHex = [...findInvalidHexColors(replacement)].filter((h) => !beforeHex.has(h));
     if (addedBadHex.length > 0) {
       add('invalid_hex_color', `introduces malformed CSS hex color(s): ${addedBadHex.join(', ')}`);
+    }
+
+    const beforeSocialPreloads = original ? findNonRenderedSocialImagePreloads(original) : new Set<string>();
+    const addedSocialPreloads = [...findNonRenderedSocialImagePreloads(replacement)].filter((h) => !beforeSocialPreloads.has(h));
+    if (addedSocialPreloads.length > 0) {
+      add('non_rendered_social_image_preload', `preloads social card image(s) not rendered on the page: ${addedSocialPreloads.join(', ')}`);
+    }
+
+    const beforeSingletons = original ? countHeadSingletonTags(original) : new Map<string, number>();
+    const afterSingletons = countHeadSingletonTags(replacement);
+    const duplicated: string[] = [];
+    for (const [key, count] of afterSingletons.entries()) {
+      if (count > 1 && count > (beforeSingletons.get(key) ?? 0)) {
+        duplicated.push(`${key} (${count}x)`);
+      }
+    }
+    if (duplicated.length > 0) {
+      add('duplicate_head_tags', `duplicates existing <head> tag(s): ${duplicated.join(', ')}`);
     }
   }
 

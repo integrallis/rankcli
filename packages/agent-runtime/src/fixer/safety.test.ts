@@ -241,6 +241,20 @@ describe('invented content', () => {
       const found = assessReplacement('packages/saas/index.html', HELMET_SHELL, broken).map((c) => c.code);
       expect(found).toContain('destructive_global_css');
     });
+
+    it('blocks /og-image.png preloads and duplicated icon/theme head tags (PRs #85, #87)', () => {
+      const base = HELMET_SHELL.replace(
+        '</head>',
+        `    <meta name="theme-color" content="#0a0a0a" />\n    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />\n    <link rel="manifest" href="/site.webmanifest" />\n  </head>`,
+      );
+      const broken = base.replace(
+        '</head>',
+        `    <meta name="theme-color" content="#0a0a0a" />\n    <link rel="manifest" href="/site.webmanifest" />\n    <link rel="preload" href="/og-image.png" as="image" />\n  </head>`,
+      );
+      const found = assessReplacement('packages/saas/index.html', base, broken).map((c) => c.code);
+      expect(found).toContain('non_rendered_social_image_preload');
+      expect(found).toContain('duplicate_head_tags');
+    });
   });
 });
 
