@@ -18,9 +18,16 @@ node evals/discovery/run.mjs --agent claude --test 2 --runs 3 --budget 1.5
 node evals/discovery/run.mjs --agent codex --test 1,2,3 --prompts build-vite,monitor
 ```
 
-These sessions are billed to your own Claude and OpenAI accounts, and they run with the agents'
-permission prompts turned off inside throwaway temp directories (`--permission-mode
-bypassPermissions` for Claude, `--dangerously-bypass-approvals-and-sandbox` for Codex), because a
-headless agent cannot answer them. Run them on a machine where that is acceptable. `--budget` caps a
+These sessions are billed to your own Claude and OpenAI accounts, and nobody is there to answer
+permission prompts:
+
+- **Codex** runs in its `workspace-write` sandbox with network access, without your config, connected
+  apps or plugins. Before that, one test run deployed a site to the signed-in ChatGPT account and
+  another added a weekly cron job.
+- **Claude Code** runs with `--permission-mode bypassPermissions` and no sandbox. A session starts in
+  a temp directory but is not confined to it. Check `crontab -l` after a `monitor` run.
+- The `monitor` prompt calls `rankcli_connect`, which can open a browser tab. Close it.
+
+Run them on a machine where that is acceptable. `--budget` caps a
 Claude run in USD and `--timeout` caps any run in minutes. Transcripts and `summary.json` go to
 `evals/discovery/results/` (git-ignored).
