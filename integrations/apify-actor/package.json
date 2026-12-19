@@ -6,7 +6,7 @@
   "description": "Apify Store Actor powered by @rankcli/agent-runtime: 280+ technical SEO & AI-search crawler checks.",
   "main": "src/main.mjs",
   "dependencies": {
-    "@rankcli/agent-runtime": "^0.0.46",
+    "@rankcli/agent-runtime": "^0.0.49",
     "apify": "^3.2.0"
   }
 }

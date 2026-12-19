@@ -1,6 +1,6 @@
 {
   "name": "netlify-plugin-rankcli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Netlify Build Plugin: run 280+ RankCLI technical SEO & AI-search (GEO) checks on your built site output on every deploy, with optional CI regression gating.",
   "license": "MIT",
   "type": "module",
@@ -35,6 +35,6 @@
     "test": "node --test index.test.mjs"
   },
   "dependencies": {
-    "@rankcli/agent-runtime": "^0.0.46"
+    "@rankcli/agent-runtime": "^0.0.49"
   }
 }
