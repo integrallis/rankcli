@@ -56,22 +56,37 @@ export function tierFromPlanId(planId: string | undefined): Exclude<TierId, 'fre
 
 interface UpsellContext {
   tier: TierId;
+  /** The audited site, pre-filled on the signup page. */
+  site?: string;
   feature?: string;
   limit?: string;
   current?: number;
   max?: number;
 }
 
+/** The signup page with the audited site pre-filled and the CLI named as the source. */
+export function signupUrl(site?: string): string {
+  let origin: string | undefined;
+  try {
+    const u = site ? new URL(site) : undefined;
+    if (u && /^https?:$/.test(u.protocol) && u.hostname.includes('.') && !/^(localhost|127\.|10\.|192\.168\.)/.test(u.hostname)) origin = u.origin;
+  } catch {
+    origin = undefined;
+  }
+  return `${WEB_APP_URL}/signup?${origin ? `site=${encodeURIComponent(origin)}&` : ''}utm_source=cli&utm_medium=audit`;
+}
+
 const UPSELL_MESSAGES: Record<string, (ctx: UpsellContext) => string[]> = {
   // After free audit completes
-  free_audit_complete: () => [
+  free_audit_complete: (ctx) => [
     '',
     chalk.yellow('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━'),
     chalk.yellow.bold('  🚀 Keep this site audited, free'),
     chalk.dim('  A free account audits one site weekly, keeps the history and'),
     chalk.dim('  emails you a weekly report.'),
     '',
-    chalk.cyan(`  → rankcli login`),
+    chalk.cyan(`  → ${signupUrl(ctx.site)}`),
+    chalk.dim(`    or: rankcli login`),
     chalk.yellow('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━'),
     '',
   ],

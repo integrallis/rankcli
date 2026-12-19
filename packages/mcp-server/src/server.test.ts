@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { handleAnalysisTool, fetchRobotsTxt, isPrivateAddress } from './server.js';
+import { handleAnalysisTool, fetchRobotsTxt, isPrivateAddress, watchSiteNextStep, withNextStep } from './server.js';
 import { guardedFetch } from './fetch-guard.js';
 
 const PAGE = '<!doctype html><html><head><title>Test page for GEO</title></head><body><h1>Hello</h1><p>Some content.</p></body></html>';
@@ -132,5 +132,27 @@ describe('tool annotations', () => {
     expect(open).toEqual(['seo_analyze', 'seo_core_web_vitals', 'seo_geo_check', 'seo_images', 'seo_internal_links', 'seo_mobile', 'seo_security_headers', 'seo_structured_data']);
     const closed = ANALYSIS_TOOLS.filter((t) => !t.annotations?.openWorldHint).map((t) => t.name).sort();
     expect(closed).toEqual(['seo_ai_crawlers', 'seo_generate_robots', 'seo_generate_schema', 'seo_generate_security_headers', 'seo_robots_ai']);
+  });
+});
+
+describe('next step after an audit (adoption)', () => {
+  const ok = { content: [{ type: 'text' as const, text: 'report' }] };
+  const next = (_tool: string, url: string) => watchSiteNextStep(url, 'chatgpt');
+
+  it('links a public site to a free account, with the site and channel in the URL', () => {
+    const out = withNextStep(ok, 'seo_analyze', { url: 'https://example.com/pricing' }, { nextStep: next });
+    expect(out.content).toHaveLength(2);
+    const text = (out.content[1] as { text: string }).text;
+    expect(text).toContain('https://rankcli.dev/signup?site=https%3A%2F%2Fexample.com&utm_source=chatgpt&utm_medium=mcp');
+    expect(text).toContain('example.com');
+  });
+
+  it('adds nothing for a dev server, a private address, an error or a tool that audits no site', () => {
+    for (const url of ['http://localhost:3000', 'http://127.0.0.1:8080', 'http://192.168.1.5', 'http://myapp.local', 'http://intranet']) {
+      expect(withNextStep(ok, 'seo_analyze', { url }, { nextStep: next }).content).toHaveLength(1);
+    }
+    expect(withNextStep({ ...ok, isError: true }, 'seo_analyze', { url: 'https://example.com' }, { nextStep: next }).content).toHaveLength(1);
+    expect(withNextStep(ok, 'seo_robots_ai', { robotsTxt: 'x' }, { nextStep: next }).content).toHaveLength(1);
+    expect(withNextStep(ok, 'seo_analyze', { url: 'https://example.com' }, {}).content).toHaveLength(1);
   });
 });
