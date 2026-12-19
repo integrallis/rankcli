@@ -182,7 +182,7 @@ export function canonicalPageUrl(raw: string): string | null {
     // /index.html and / are one page; a site whose brand link points at index.html must
     // key its homepage the way the sitemap and the entry URL spell it (rankcli #23).
     const path = u.pathname.replace(/\/index\.html?$/i, '/').replace(/\/+$/, '') || '/';
-    return `${u.protocol}//${u.hostname.toLowerCase()}${path}${u.search}`;
+    return `${u.protocol}//${u.host.toLowerCase()}${path}${u.search}`;
   } catch {
     return null;
   }
@@ -396,6 +396,8 @@ async function auditPages(options: SiteAuditOptions): Promise<SiteAuditResult | 
   results.forEach((result, i) => {
     if (result.status === 'fulfilled' && result.value) {
       const report = result.value;
+      // A feed or API reached during discovery is not a page; leave it out of the scores.
+      if (i > 0 && report.issues.some(x => x.code === 'NOT_HTML_PAGE')) return;
       allIssues.push(report.issues);
       if (i === 0) primaryReport = report;
       pagesAudited++;

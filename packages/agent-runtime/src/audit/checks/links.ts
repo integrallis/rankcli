@@ -17,11 +17,12 @@ export interface LinkData {
   };
 }
 
-const INDETERMINATE = new Set([401, 403, 405, 429]);
+// 999 is LinkedIn's answer to automated clients.
+const INDETERMINATE = new Set([401, 403, 405, 429, 999]);
 const BROWSER_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36';
 
 /** True only when a HEAD, then a browser-like GET, both answer a status that means "gone". */
-async function isDefinitelyBroken(href: string): Promise<boolean> {
+export async function isDefinitelyBroken(href: string): Promise<boolean> {
   const head = await httpHead(href, { timeout: 5000, maxRedirects: 5, validateStatus: () => true });
   if (head.status < 400) return false;
   if (!INDETERMINATE.has(head.status)) return true;

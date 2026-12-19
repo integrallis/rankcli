@@ -71,19 +71,46 @@ function calculateMaxDepth($: cheerio.CheerioAPI): number {
 /**
  * Find render-blocking resources
  */
+/**
+ * Whether a stylesheet's media attribute blocks the first render on a screen. Media that never
+ * matches a screen (print, speech) does not; neither does a media query list made only of such
+ * types. Anything else (all, screen, width queries) is treated as blocking.
+ */
+function mediaBlocksScreenRender(media: string | undefined): boolean {
+  if (!media || !media.trim()) return true;
+  return media
+    .toLowerCase()
+    .split(',')
+    .map((q) => q.trim())
+    .some((q) => !/^(only\s+)?(print|speech|aural|braille|embossed|handheld|projection|tty|tv)\b/.test(q) && !/^not\s+(all|screen)\b/.test(q));
+}
+
 function findRenderBlockingResources($: cheerio.CheerioAPI): { css: string[]; js: string[] } {
   const css: string[] = [];
   const js: string[] = [];
 
-  // Find render-blocking CSS (in head, without media="print" or disabled)
-  $('head link[rel="stylesheet"]').each((_, el) => {
-    const href = $(el).attr('href');
-    const media = $(el).attr('media');
-    const disabled = $(el).attr('disabled');
+  // Find render-blocking CSS: a stylesheet in <head> whose media applies to the screen when the
+  // page first renders. A <noscript> copy is the fallback for the media="print" onload pattern
+  // this check recommends; browsers with JavaScript never load it (rankcli #34, item 7).
+  // The engine strips <noscript> wrappers before the checks run, so the fallback copy also
+  // arrives as a plain link: a stylesheet the page loads asynchronously elsewhere is not blocking.
+  const loadedAsync = new Set<string>();
+  $('head link[onload][href]').each((_, el) => {
+    const $el = $(el);
+    const rel = ($el.attr('rel') || '').toLowerCase();
+    const asyncStylesheet = rel.includes('stylesheet') && !mediaBlocksScreenRender($el.attr('media'));
+    const preloadedStyle = rel.includes('preload') && ($el.attr('as') || '').toLowerCase() === 'style';
+    if (asyncStylesheet || preloadedStyle) loadedAsync.add($el.attr('href') as string);
+  });
 
-    if (href && media !== 'print' && !disabled) {
-      css.push(href);
-    }
+  $('head link[rel="stylesheet"]').each((_, el) => {
+    const $el = $(el);
+    const href = $el.attr('href');
+    const disabled = $el.attr('disabled') !== undefined;
+
+    if (!href || disabled || $el.closest('noscript').length > 0) return;
+    if (!mediaBlocksScreenRender($el.attr('media')) || loadedAsync.has(href)) return;
+    if (!css.includes(href)) css.push(href);
   });
 
   // An inline <style> is parser-blocking but costs no network round-trip before first

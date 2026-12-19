@@ -56,4 +56,28 @@ describe('RENDER_BLOCKING_RESOURCES', () => {
     const issue = analyzeDOMStructure(html, URL).issues.find((i) => i.code === 'RENDER_BLOCKING_RESOURCES');
     expect(issue?.details?.totalCount).toBe(2);
   });
+  it('does not count the media="print" onload pattern or its <noscript> fallback (rankcli #34)', () => {
+    const html = `<html><head><style>body{margin:0}</style>
+      <link rel="stylesheet" href="/assets/index.css" media="print" onload="this.media='all'">
+      <noscript><link rel="stylesheet" href="/assets/index.css"></noscript></head><body><p>x</p></body></html>`;
+    expect(analyzeDOMStructure(html, URL).issues.map((i) => i.code)).not.toContain('RENDER_BLOCKING_RESOURCES');
+    // The engine strips <noscript> wrappers before the checks run; the fallback is then a plain link.
+    const stripped = html.replace(/<\/?noscript[^>]*>/gi, '');
+    expect(analyzeDOMStructure(stripped, URL).issues.map((i) => i.code)).not.toContain('RENDER_BLOCKING_RESOURCES');
+  });
+  it('does not count the fallback of a preloaded stylesheet', () => {
+    const html = `<html><head><link rel="preload" as="style" href="/a.css" onload="this.rel='stylesheet'">
+      <link rel="stylesheet" href="/a.css"></head><body><p>x</p></body></html>`;
+    expect(analyzeDOMStructure(html, URL).issues.map((i) => i.code)).not.toContain('RENDER_BLOCKING_RESOURCES');
+  });
+  it('treats print-only media lists as non-blocking and screen or width queries as blocking', () => {
+    const at = (media: string) =>
+      analyzeDOMStructure(`<html><head><link rel="stylesheet" href="/a.css" media="${media}"></head><body><p>x</p></body></html>`, URL)
+        .issues.some((i) => i.code === 'RENDER_BLOCKING_RESOURCES');
+    expect(at('print')).toBe(false);
+    expect(at('only print, speech')).toBe(false);
+    expect(at('all')).toBe(true);
+    expect(at('screen and (min-width: 600px)')).toBe(true);
+    expect(at('print, screen')).toBe(true);
+  });
 });

@@ -107,6 +107,9 @@ export function analyzeDomSize(
 
   allElements.each((_, element) => {
     const $el = $(element);
+    // Children of <html>, <head> and <noscript> are never laid out, so their count costs no
+    // layout work; a <head> with many meta and link tags is normal (rankcli #34, item 8).
+    if (element.type === 'tag' && ['html', 'head', 'noscript'].includes(element.name)) return;
     const directChildren = $el.children().length;
     if (directChildren > maxChildren) {
       maxChildren = directChildren;

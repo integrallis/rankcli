@@ -2,6 +2,7 @@
 // Checks for LocalBusiness schema, NAP consistency, address/phone detection
 
 import * as cheerio from 'cheerio';
+import { isLocalBusinessType, schemaTypes } from './schema-types.js';
 import type { AuditIssue } from '../types.js';
 import { ISSUE_DEFINITIONS } from '../types.js';
 
@@ -62,22 +63,9 @@ function extractSchema(html: string): {
         for (const item of items) {
           const type = item['@type'];
 
-          // Check for LocalBusiness and its subtypes
-          const localBusinessTypes = [
-            'LocalBusiness',
-            'Restaurant',
-            'Store',
-            'MedicalBusiness',
-            'FinancialService',
-            'FoodEstablishment',
-            'HealthAndBeautyBusiness',
-            'HomeAndConstructionBusiness',
-            'LegalService',
-            'RealEstateAgent',
-            'SportsActivityLocation',
-          ];
-
-          if (localBusinessTypes.some((t) => type === t || (Array.isArray(type) && type.includes(t)))) {
+          // LocalBusiness and every subtype (Plumber, Dentist, HVACBusiness...), as a single type,
+          // a @type array or a schema.org URL (rankcli #34, item 5).
+          if (schemaTypes(item).some(isLocalBusinessType)) {
             hasLocalBusiness = true;
             schemaData = {
               name: item.name,

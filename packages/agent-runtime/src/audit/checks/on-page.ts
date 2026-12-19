@@ -103,6 +103,17 @@ export function readRobotsDirectives(
   return { metaValues, metaNoindex, xRobotsTag, headerNoindex, hasNoindex: metaNoindex || headerNoindex };
 }
 
+const ACCOUNT_PATH = /^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(log-?in|sign-?in|sign-?up|register|logout|sign-?out|account|my-account|dashboard|settings|profile|reset-password|forgot-password|password-reset|auth|cart|checkout)(?:\/|$)/i;
+
+/** Whether a URL is a sign-in, sign-up, account or checkout page, which belong out of search. */
+export function isAccountPath(url: string): boolean {
+  try {
+    return ACCOUNT_PATH.test(new URL(url).pathname);
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Whether the page asks search engines not to index it.
  *
@@ -335,10 +346,13 @@ export function analyzeOnPage(
   // error, not an FYI. Elsewhere it may be deliberate (thank-you pages,
   // search results), so it's a warning.
   const root = options.auditRoot ?? isSiteRoot(url);
+  // Sign-in, sign-up and account pages are kept out of search on purpose; noindex there is
+  // the right setting, so it is reported for the record only (rankcli #34, item 3).
+  const accountPage = !root && isAccountPath(url);
   if (metaNoindex) {
     issues.push({
       ...ISSUE_DEFINITIONS.NOINDEX_TAG,
-      severity: root ? 'error' : 'warning',
+      severity: root ? 'error' : accountPage ? 'notice' : 'warning',
       affectedUrls: [url],
       details: { metaRobots: robotsMetaValues.join(', '), siteRoot: root },
     });
@@ -350,7 +364,7 @@ export function analyzeOnPage(
     } catch { /* invalid URL - treat as not a preview */ }
     issues.push({
       ...ISSUE_DEFINITIONS.NOINDEX_HEADER,
-      severity: preview ? 'notice' : root ? 'error' : 'warning',
+      severity: preview || accountPage ? 'notice' : root ? 'error' : 'warning',
       ...(preview && {
         description: `${ISSUE_DEFINITIONS.NOINDEX_HEADER.description} This host is a preview-deployment domain (Vercel, Netlify or Cloudflare Pages), which adds this header to non-production deployments automatically - your production domain won't send it.`,
       }),

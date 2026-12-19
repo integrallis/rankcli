@@ -5,6 +5,9 @@
 
 import * as cheerio from 'cheerio';
 import type { AuditIssue } from '../types.js';
+import { allSchemaNodes, isOrganizationType, referencesEntityById, schemaTypes } from './schema-types.js';
+
+const PRODUCT_TYPES = new Set(['Product', 'SoftwareApplication', 'WebApplication', 'MobileApplication']);
 
 export interface EntitySEOData {
   entitySignals: {
@@ -15,6 +18,8 @@ export interface EntitySEOData {
     sameAsUrls: string[];
     hasMainEntityOfPage: boolean;
     hasAboutReference: boolean;
+    /** A node points at a site-wide Organization or Person by `@id` alone. */
+    hasEntityReference: boolean;
   };
   entityClarity: {
     primaryEntityType: string | null;
@@ -50,6 +55,7 @@ function extractEntitySignals($: cheerio.CheerioAPI, html: string): EntitySEODat
   let hasSameAsReferences = false;
   let hasMainEntityOfPage = false;
   let hasAboutReference = false;
+  let hasEntityReference = false;
   const sameAsUrls: string[] = [];
 
   // Parse JSON-LD
@@ -58,17 +64,22 @@ function extractEntitySignals($: cheerio.CheerioAPI, html: string): EntitySEODat
       const content = $(el).html() || '';
       const data = JSON.parse(content);
 
-      const processSchema = (schema: Record<string, unknown>) => {
-        const type = schema['@type'];
+      // Every node counts, nested ones too (a WebPage's publisher, a Service's provider), and a
+      // type counts when it is any Organization subtype: Plumber, Dentist, Restaurant (rankcli #34).
+      for (const schema of allSchemaNodes(data)) {
+        const types = schemaTypes(schema);
 
-        if (type === 'Organization' || type === 'Corporation' || type === 'LocalBusiness') {
+        if (types.some(isOrganizationType)) {
           hasOrganizationSchema = true;
         }
-        if (type === 'Person') {
+        if (types.includes('Person')) {
           hasPersonSchema = true;
         }
-        if (type === 'Product' || type === 'SoftwareApplication') {
+        if (types.some((t) => PRODUCT_TYPES.has(t))) {
           hasProductSchema = true;
+        }
+        if (referencesEntityById(schema)) {
+          hasEntityReference = true;
         }
 
         if (schema.sameAs) {
@@ -87,14 +98,6 @@ function extractEntitySignals($: cheerio.CheerioAPI, html: string): EntitySEODat
         if (schema.about) {
           hasAboutReference = true;
         }
-      };
-
-      if (Array.isArray(data)) {
-        data.forEach(item => processSchema(item as Record<string, unknown>));
-      } else if (data['@graph']) {
-        (data['@graph'] as Record<string, unknown>[]).forEach(processSchema);
-      } else {
-        processSchema(data);
       }
     } catch {
       // Invalid JSON
@@ -109,6 +112,7 @@ function extractEntitySignals($: cheerio.CheerioAPI, html: string): EntitySEODat
     sameAsUrls,
     hasMainEntityOfPage,
     hasAboutReference,
+    hasEntityReference,
   };
 }
 
@@ -306,7 +310,7 @@ export function analyzeEntitySEO(
   // Generate issues
 
   // No entity schema
-  if (!entitySignals.hasOrganizationSchema && !entitySignals.hasPersonSchema && !entitySignals.hasProductSchema) {
+  if (!entitySignals.hasOrganizationSchema && !entitySignals.hasPersonSchema && !entitySignals.hasProductSchema && !entitySignals.hasEntityReference) {
     issues.push({
       code: 'NO_ENTITY_SCHEMA',
       severity: 'warning',

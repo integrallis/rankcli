@@ -19,6 +19,7 @@
 
 import { httpGet, looksLikeHtmlFallback } from '../../utils/http.js';
 import type { AuditIssue } from '../types.js';
+import { isDefinitelyBroken } from './links.js';
 
 export interface LlmsTxtData {
   exists: boolean;
@@ -57,18 +58,22 @@ export function extractLlmsTxtLinks(content: string, baseUrl: string): string[] 
   return urls;
 }
 
-async function findBrokenLinks(urls: string[]): Promise<string[]> {
+/**
+ * Links that are really gone. A 401, 403, 405, 429 or 999 means a host refuses automated
+ * clients (npm answers 403 to anything that is not a browser), so such a link is only broken
+ * when a browser-like request is refused too (rankcli #34, item 2). A third-party host that
+ * cannot be reached at all is "could not verify", not broken; the site's own host is.
+ */
+async function findBrokenLinks(urls: string[], baseUrl: string): Promise<string[]> {
   const toCheck = urls.slice(0, MAX_LINKS_TO_CHECK);
+  const ownHost = new URL(baseUrl).hostname.replace(/^www\./, '');
   const results = await Promise.all(
     toCheck.map(async (linkUrl) => {
       try {
-        const response = await httpGet<string>(linkUrl, {
-          timeout: 8000,
-          validateStatus: () => true,
-        });
-        return response.status >= 400 ? linkUrl : null;
+        return (await isDefinitelyBroken(linkUrl)) ? linkUrl : null;
       } catch {
-        return linkUrl;
+        const sameHost = new URL(linkUrl).hostname.replace(/^www\./, '') === ownHost;
+        return sameHost ? linkUrl : null;
       }
     })
   );
@@ -213,7 +218,7 @@ export async function analyzeLlmsTxt(
     }
 
     if (structure.hasLinks && content) {
-      brokenLinks = await findBrokenLinks(extractLlmsTxtLinks(content, baseUrl));
+      brokenLinks = await findBrokenLinks(extractLlmsTxtLinks(content, baseUrl), baseUrl);
       if (brokenLinks.length > 0) {
         issues.push({
           code: 'AI_LLMS_TXT_BROKEN_LINKS',
