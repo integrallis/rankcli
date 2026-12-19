@@ -1,0 +1,158 @@
+/**
+ * A site built the way the audit recommends, audited end to end. Every finding below was
+ * reported on a real site that had done nothing wrong (rankcli #34); each one now has a page
+ * here that reproduces it, so a change that brings one back fails CI instead of reaching a
+ * user's weekly report. When a user reports a new false positive, add the page that
+ * reproduces it here first, then fix the check.
+ */
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
+import { createServer, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { auditSite, type SiteAuditResult } from './site-audit.js';
+import { resetCrawlerAccessMemo } from './checks/crawler-access.js';
+
+const head = (title: string, extra = '') => `<head><meta charset="utf-8">
+<title>${title}</title>
+<meta name="description" content="Licensed plumbers for drain cleaning, leak repair and water heaters, available every day of the week.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{margin:0;font-family:system-ui}</style>
+<link rel="stylesheet" href="/assets/index.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="/assets/index.css"></noscript>
+${Array.from({ length: 64 }, (_, i) => `<meta name="x-meta-${i}" content="${i}">`).join('')}
+${extra}</head>`;
+
+const BODY_TEXT = '<p>We fix leaks, clear drains and install water heaters for homes and small businesses. Every job comes with a written quote before work starts.</p>'.repeat(6);
+
+const site = (base: string, thirdParty: string): Record<string, { status: number; body: string; type?: string; headers?: Record<string, string> }> => ({
+  '/': {
+    status: 200,
+    body: `<!doctype html><html lang="en">${head('Example Plumbing: drain cleaning and leak repair',
+      `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Plumber', '@id': `${base}/#organization`, name: 'Example Plumbing', url: `${base}/` })}</script>`)}
+<body><h1>Example Plumbing</h1>${BODY_TEXT}
+<a href="/services">Services</a> <a href="/contact">Contact</a> <a href="/login">Sign in</a>
+<a href="/feed/">RSS</a> <a href="/wp-json/">API</a></body></html>`,
+  },
+  '/services': {
+    status: 200,
+    body: `<!doctype html><html lang="en">${head('Plumbing services: drains, leaks and water heaters',
+      `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Service', name: 'Drain cleaning', provider: { '@id': `${base}/#organization` } })}</script>`)}
+<body><h1>Services</h1>${BODY_TEXT}<a href="/">Home</a> <a href="/contact">Contact</a></body></html>`,
+  },
+  '/contact': {
+    status: 200,
+    body: `<!doctype html><html lang="en">${head('Contact Example Plumbing for a free written quote')}
+<body><h1>Contact</h1>${BODY_TEXT}
+<a href="/cdn-cgi/l/email-protection#33404643435c414773">Email us</a> <a href="/">Home</a> <a href="/services">Services</a></body></html>`,
+  },
+  '/login': {
+    status: 200,
+    body: `<!doctype html><html lang="en"><head><title>Sign in</title><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1"></head><body><form><label>Email <input name="email"></label></form></body></html>`,
+  },
+  '/feed/': { status: 200, type: 'application/rss+xml; charset=UTF-8', body: '<?xml version="1.0"?><rss version="2.0"><channel><title>x</title></channel></rss>' },
+  '/wp-json/': { status: 200, type: 'application/json', headers: { 'X-Robots-Tag': 'noindex' }, body: '{"name":"Example Plumbing"}' },
+  '/robots.txt': { status: 200, type: 'text/plain', body: `User-agent: *\nAllow: /\nSitemap: ${base}/sitemap.xml\n` },
+  '/sitemap.xml': {
+    status: 200,
+    type: 'application/xml',
+    body: `<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', '/services', '/contact', '/feed/', '/wp-json/'].map((p) => `<url><loc>${base}${p}</loc></url>`).join('')}</urlset>`,
+  },
+  '/llms.txt': {
+    status: 200,
+    type: 'text/plain',
+    body: `# Example Plumbing\n\n> Drain cleaning and leak repair.\n\n## Pages\n\n- [Services](${base}/services): what we do\n- [Package](${thirdParty}/package): refuses non-browser clients\n`,
+  },
+  '/assets/index.css': { status: 200, type: 'text/css', body: 'body{color:#111}' },
+});
+
+let server: Server;
+let base: string;
+let result: SiteAuditResult;
+
+beforeAll(async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
+  resetCrawlerAccessMemo();
+  server = createServer((req, res) => {
+    const host = req.headers.host || '';
+    const path = (req.url || '/').split('?')[0];
+    // The same server answers as a "third party" under localhost: like npm, it refuses non-browsers.
+    if (host.startsWith('localhost')) {
+      const browser = /Mozilla/.test(req.headers['user-agent'] || '');
+      res.writeHead(browser ? 200 : 403, { 'content-type': 'text/html' });
+      res.end(req.method === 'HEAD' ? undefined : 'x');
+      return;
+    }
+    const routes = site(base, base.replace('127.0.0.1', 'localhost'));
+    const route = routes[path] ?? { status: 404, body: 'not found' };
+    res.writeHead(route.status, { 'content-type': route.type ?? 'text/html; charset=utf-8', 'cache-control': 'max-age=300', ...route.headers });
+    res.end(req.method === 'HEAD' ? undefined : route.body);
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
+  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const audited = await auditSite({ url: `${base}/`, maxPages: 8, checksLimit: 280, checkLinks: true });
+  if (!audited) throw new Error('the fixture site could not be audited');
+  result = audited;
+}, 120_000);
+
+afterAll(async () => {
+  vi.restoreAllMocks();
+  await new Promise<void>((resolve) => server.close(() => resolve()));
+});
+
+const findings = (code: string) => result.issues.filter((i) => i.code === code);
+const onPath = (code: string, path: string) =>
+  findings(code).some((i) => (i.affectedUrls || []).some((u) => new URL(u).pathname === path));
+
+describe('a correctly built site is not reported for (rankcli #34)', () => {
+  it('any error, and every page is audited at the address it was linked at', () => {
+    // NOT_HTTPS is true of this fixture: it is served over plain http on 127.0.0.1.
+    const errors = result.issues.filter((i) => (i.severity === 'error' || i.severity === 'critical') && i.code !== 'NOT_HTTPS');
+    expect(errors.map((i) => i.code)).toEqual([]);
+    // Links found on a page used to lose the port, so a dev server on :3000 was crawled on :80.
+    for (const page of result.pages) expect(new URL(page.url).origin).toBe(base);
+  });
+
+  it('feeds and JSON APIs audited as pages (item 1)', () => {
+    const paths = result.pages.map((p) => new URL(p.url).pathname);
+    expect(paths).not.toContain('/feed/');
+    expect(paths).not.toContain('/wp-json/');
+    for (const code of ['H1_MISSING', 'TITLE_MISSING', 'VIEWPORT_MISSING', 'NOINDEX_HEADER']) {
+      expect(onPath(code, '/feed/') || onPath(code, '/wp-json/')).toBe(false);
+    }
+  });
+
+  it('an llms.txt link to a host that refuses bots (item 2)', () => {
+    expect(findings('AI_LLMS_TXT_BROKEN_LINKS')).toEqual([]);
+  });
+
+  it('search-only findings on a noindex sign-in page (item 3)', () => {
+    expect(result.pages.map((p) => new URL(p.url).pathname)).toContain('/login');
+    expect(findings('NOINDEX_TAG').length).toBeGreaterThan(0);
+    expect(findings('NOINDEX_TAG').every((i) => i.severity === 'notice')).toBe(true);
+    for (const code of ['META_DESC_MISSING', 'CANONICAL_MISSING', 'OG_TITLE_MISSING', 'OG_IMAGE_MISSING', 'THIN_CONTENT', 'H1_MISSING']) {
+      expect(onPath(code, '/login')).toBe(false);
+    }
+  });
+
+  it('a Cloudflare email-protection link (item 4)', () => {
+    expect(findings('BROKEN_INTERNAL_LINK')).toEqual([]);
+  });
+
+  it('missing entity schema on a Plumber site (item 5)', () => {
+    expect(findings('NO_ENTITY_SCHEMA')).toEqual([]);
+  });
+
+  it('a slow server, when the server answers in milliseconds (item 6)', () => {
+    expect(findings('SLOW_TTFB')).toEqual([]);
+    expect(findings('SLOW_PAGE')).toEqual([]);
+  });
+
+  it('render-blocking CSS, when critical CSS is inlined and the rest loads async (item 7)', () => {
+    expect(findings('RENDER_BLOCKING_RESOURCES')).toEqual([]);
+  });
+
+  it('too many children, when the many children are <head> tags (item 8)', () => {
+    expect(findings('DOM_CHILDREN_EXCESSIVE')).toEqual([]);
+  });
+});

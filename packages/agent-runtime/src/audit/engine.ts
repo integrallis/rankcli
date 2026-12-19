@@ -116,6 +116,21 @@ type PageFailure = { kind: 'unreachable' } | { kind: 'http-error'; statusCode: n
  */
 const HOST_ONLY_CODES = new Set(['HSTS_MISSING', 'UNCOMPRESSED', 'NO_CACHE', 'SLOW_TTFB', 'SLOW_PAGE']);
 
+/**
+ * What still matters on a page that is kept out of search on purpose: whether it can be
+ * crawled, whether it is secure, fast and usable. Titles, descriptions, Open Graph, schema,
+ * content depth and internal linking only matter for pages meant to rank, and grading a
+ * noindex /login on them buried real findings under ten warnings (rankcli #34, item 3).
+ */
+const NOINDEX_KEPT_CATEGORIES = new Set([
+  'crawlability', 'indexability', 'security', 'performance', 'mobile', 'accessibility', 'images', 'technical', 'framework', 'cdn',
+]);
+// Canonicals choose which URL gets indexed, and client-side rendering matters because search
+// engines may not see the content: neither applies to a page kept out of search.
+const NOINDEX_DROPPED_CODE = /CANONICAL|CLIENT_SIDE_RENDERING|_CSR_|SPA_WITHOUT_SSR|ANGULAR_NO_UNIVERSAL|EMPTY_BODY_CONTENT|HIGH_JS_RENDERING_RATIO|NAV_NOT_IN_HTML/;
+const keptOnNoindexPage = (issue: AuditIssue) =>
+  (NOINDEX_KEPT_CATEGORIES.has(issue.category) && !NOINDEX_DROPPED_CODE.test(issue.code)) || /^BROKEN_/.test(issue.code);
+
 function sameUrl(a: string, b: string): boolean {
   try {
     const ua = new URL(a);
@@ -275,6 +290,26 @@ export async function runFullAudit(options: AuditOptions): Promise<AuditReport> 
       affectedUrls: [requestedUrl],
       details: { from: requestedUrl, to: url, hops: refreshHops },
     });
+  }
+
+  // A feed, an API or a file is not a page: the crawler can still reach one through a sitemap or
+  // a link it could not classify by its path, and grading an RSS feed for a missing H1 is noise
+  // (rankcli #34, item 1). Only HTML is audited as a page.
+  const contentType = (headers['content-type'] || '').toLowerCase();
+  if (contentType && !/text\/html|application\/xhtml\+xml/.test(contentType)) {
+    allIssues.push({
+      code: 'NOT_HTML_PAGE',
+      severity: 'notice',
+      category: 'crawlability',
+      title: 'URL is not an HTML page',
+      description: `${url} answered with Content-Type ${contentType.split(';')[0]}, so page checks were skipped.`,
+      impact: 'None: feeds, APIs and files are not graded as pages.',
+      howToFix: 'Nothing to fix. If this URL should be a page, serve it as text/html.',
+      affectedUrls: [url],
+      details: { contentType },
+    });
+    pages.push({ url, statusCode, wordCount: 0, loadTime: 0, issues: allIssues.map(i => i.code) });
+    return createReport(url, domain, allIssues, pages);
   }
 
   const html = body.replace(/<\/?noscript[^>]*>/gi, '');
@@ -556,7 +591,20 @@ export async function runFullAudit(options: AuditOptions): Promise<AuditReport> 
 
   // One condition, one finding: several checks report the same missing thing under their own
   // codes (see dedupe.ts). The score and the counts are computed from the deduplicated list.
-  const issues = dedupeIssues(staticBuild ? allIssues.filter(i => !HOST_ONLY_CODES.has(i.code)) : allIssues);
+  let pageIssues = staticBuild ? allIssues.filter(i => !HOST_ONLY_CODES.has(i.code)) : allIssues;
+  if (!auditRoot && pageHasNoindex(html, headers)) {
+    const kept = pageIssues.filter(keptOnNoindexPage);
+    const skipped = pageIssues.length - kept.length;
+    if (skipped > 0) {
+      for (const issue of kept) {
+        if (issue.code === 'NOINDEX_TAG' || issue.code === 'NOINDEX_HEADER') {
+          issue.details = { ...issue.details, searchOnlyFindingsSkipped: skipped };
+        }
+      }
+    }
+    pageIssues = kept;
+  }
+  const issues = dedupeIssues(pageIssues);
 
   // ========== CREATE PAGE AUDIT ==========
   pages.push({

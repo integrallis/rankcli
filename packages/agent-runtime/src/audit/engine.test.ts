@@ -58,6 +58,11 @@ describe('runFullAudit scoring truth', () => {
       // docs.astro.build serves its root exactly like this.
       '/stub': { status: 200, body: '<!DOCTYPE html><meta http-equiv="refresh" content="0;url=/en/start/">' },
       '/en/start/': { status: 200, body: GOOD_PAGE },
+      // WordPress serves these; rankcli #34 item 1.
+      // A bare sign-in page: no description, canonical, Open Graph or schema, and noindex on purpose.
+      '/login': { status: 200, body: '<!doctype html><html lang="en"><head><title>Sign in</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><form><input name="email"></form></body></html>' },
+      '/feed/': { status: 200, body: '<?xml version="1.0"?><rss version="2.0"><channel><title>x</title></channel></rss>', headers: { 'content-type': 'application/rss+xml; charset=UTF-8' } },
+      '/wp-json/': { status: 200, body: '{"name":"x"}', headers: { 'content-type': 'application/json', 'X-Robots-Tag': 'noindex' } },
       '/loop-a': { status: 200, body: '<meta http-equiv="refresh" content="0;url=/loop-b">' },
       '/loop-b': { status: 200, body: '<meta http-equiv="refresh" content="0;url=/loop-a">' },
     });
@@ -86,6 +91,18 @@ describe('runFullAudit scoring truth', () => {
     const report = await audit(`${site.base}/loop-a`);
     const redirect = report.issues.find((i) => i.code === 'META_REFRESH_REDIRECT');
     expect(redirect?.details?.hops).toHaveLength(3);
+  });
+
+  it('does not grade a feed or a JSON API as a page (rankcli #34)', async () => {
+    for (const path of ['/feed/', '/wp-json/']) {
+      const report = await audit(`${site.base}${path}`, { auditRootUrl: `${site.base}/` });
+      const codes = report.issues.map((i) => i.code);
+      expect(codes).toContain('NOT_HTML_PAGE');
+      for (const code of ['H1_MISSING', 'TITLE_MISSING', 'VIEWPORT_MISSING', 'NOINDEX_HEADER', 'NOINDEX_TAG']) {
+        expect(codes).not.toContain(code);
+      }
+      expect(report.issues.filter((i) => i.severity === 'error')).toEqual([]);
+    }
   });
 
   it('reports a page once: a missing viewport is one finding, not three', async () => {
@@ -141,6 +158,17 @@ describe('runFullAudit scoring truth', () => {
     const status = report.issues.find(i => i.code === 'HTTP_ERROR_STATUS');
     expect(status?.details).toMatchObject({ statusCode: 403, likelyBotProtection: true });
     expect(status?.description).toMatch(/bot protection/);
+  }, 60000);
+
+  it('grades a noindex sign-in page only on what still matters for it (rankcli #34)', async () => {
+    const report = await audit(`${site.base}/login`, { auditRootUrl: `${site.base}/` });
+    const codes = report.issues.map((i) => i.code);
+    const noindex = report.issues.find((i) => i.code === 'NOINDEX_TAG');
+    expect(noindex?.severity).toBe('notice');
+    expect(noindex?.details).toHaveProperty('searchOnlyFindingsSkipped');
+    for (const code of ['META_DESC_MISSING', 'CANONICAL_MISSING', 'OG_TITLE_MISSING', 'OG_IMAGE_MISSING', 'SCHEMA_MISSING', 'THIN_CONTENT', 'H1_MISSING']) {
+      expect(codes).not.toContain(code);
+    }
   }, 60000);
 
   it('treats a noindex meta tag on the audited root as an error', async () => {

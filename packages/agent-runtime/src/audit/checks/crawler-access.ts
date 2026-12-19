@@ -238,10 +238,13 @@ async function run(url: string, options: CrawlerAccessOptions = {}): Promise<Cra
     const { names, statuses } = describe(search);
     issues.push({
       code: 'SEARCH_CRAWLER_BLOCKED_AT_EDGE',
-      severity: 'error',
+      // A warning, not an error: this probe only claims to be the crawler. Many CDNs and hosts
+      // refuse a request that says Googlebot from an IP that is not Google's, and let the
+      // verified crawler through, so a refusal here can be spoof protection (rankcli #34, item 2).
+      severity: 'warning',
       category: 'crawlability',
       title: `${names} refused at the edge, not by robots.txt`,
-      description: `A browser request to this URL returned ${baseline.status}, but ${names} received ${statuses}. Something in front of the origin - a CDN, WAF or bot rule - is turning the crawler away, and robots.txt cannot show you this.`,
+      description: `A browser request to this URL returned ${baseline.status}, but a request with ${names}'s user-agent received ${statuses}. Something in front of the origin - a CDN, WAF or bot rule - is turning that request away, and robots.txt cannot show you this. Many CDNs and hosts refuse requests that claim to be a search crawler from an address that is not the crawler's, and still serve the real one, so confirm with Search Console's URL Inspection before changing anything.`,
       impact:
         'Pages a search crawler cannot fetch fall out of the index, and 88 percent of ChatGPT citations come from that index. This is the failure mode behind Cloudflare’s 2026-09-15 default, where blocking AI training also blocked Googlebot because it is classed as a mixed-use crawler.',
       howToFix: `Check your CDN or WAF bot rules rather than robots.txt.

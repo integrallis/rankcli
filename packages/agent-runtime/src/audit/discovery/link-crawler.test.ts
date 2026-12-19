@@ -63,6 +63,18 @@ describe('extractLinks', () => {
     expect(extractLinks(html, 'https://example.com/')).toEqual(['https://example.com/pricing']);
   });
 
+  it('skips WordPress feeds, REST API and admin endpoints (rankcli #34)', () => {
+    const html = ['/feed/', '/feed', '/blog/post/feed/', '/comments/feed/', '/wp-json/', '/wp-json/wp/v2/posts',
+      '/xmlrpc.php', '/wp-login.php', '/wp-admin/', '/?feed=rss2', '/?rest_route=/wp/v2', '/feedback', '/rss-guide']
+      .map((h) => `<a href="${h}">x</a>`).join('');
+    expect(extractLinks(html, 'https://example.com/')).toEqual(['https://example.com/feedback', 'https://example.com/rss-guide']);
+  });
+
+  it('keeps the port of a site served on a non-standard one, such as a dev server', () => {
+    expect(extractLinks('<a href="/about">a</a> <a href="http://localhost:3000/docs">d</a>', 'http://localhost:3000/'))
+      .toEqual(['http://localhost:3000/about', 'http://localhost:3000/docs']);
+  });
+
   it('ignores a whitespace-only href rather than treating it as a self-link', () => {
     expect(extractLinks('<a href=" ">x</a>', 'https://example.com/docs/a.html')).toEqual([]);
   });

@@ -32,6 +32,13 @@ const EXCLUDE_PATTERNS = [
   /^(mailto:|tel:|javascript:|#)/i, // Non-HTTP
   /\/(api|_next|static|assets|cdn|cdn-cgi)\//i, // Technical & Cloudflare runtime paths
   /[?&](utm_|ref=|source=)/i, // Tracking params
+  // Feeds and APIs with no file extension: WordPress serves RSS at /feed/ and JSON at /wp-json/,
+  // and auditing them as pages produced "missing H1/title/viewport" errors (rankcli #34, item 1).
+  /\/(feed|rss|atom)\/?(?:[?#]|$)/i,
+  /\/wp-json(?:[/?#]|$)/i,
+  /\/wp-admin\//i,
+  /\/(xmlrpc|wp-login|wp-cron|wp-comments-post)\.php/i,
+  /[?&](feed|rest_route)=/i,
 ];
 
 /**
@@ -112,7 +119,7 @@ function normalizeUrl(url: URL): string | null {
     return null;
   }
 
-  return `${url.protocol}//${url.hostname}${pathname}${url.search}`;
+  return `${url.protocol}//${url.host}${pathname}${url.search}`;
 }
 
 /**
