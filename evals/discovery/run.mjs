@@ -10,7 +10,9 @@
  *
  * Agents: Claude Code (`claude -p`, the repo root loaded with --plugin-dir, the MCP server
  * passed explicitly) and Codex (`codex exec`, the skills copied into the project's
- * .agents/skills, the MCP server added with -c overrides). The agent's own user-level setup is
+ * .agents/skills, the MCP server added with -c overrides). Codex runs without the account's
+ * connected apps and plugins: one of them published a test site to the account. The agent's own
+ * user-level setup is
  * excluded where the CLI allows it, and the tools each session saw are recorded, so a run that
  * already had RankCLI in test 1 is flagged rather than counted.
  *
@@ -24,7 +26,7 @@
  * Claude run in USD, --timeout caps any run in minutes.
  */
 import { spawn } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
+import { cpSync, createWriteStream, mkdirSync, mkdtempSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -74,24 +76,32 @@ function claudeArgs(test, prompt) {
 }
 
 function codexArgs(test, prompt, dir) {
-  const args = ['exec', '--json', '--ephemeral', '--skip-git-repo-check', '--dangerously-bypass-approvals-and-sandbox', '-C', dir];
+  // Apps, plugins and image generation act on the signed-in account (OpenAI's Sites plugin deploys
+  // what the agent builds), and the user's config can carry MCP servers. None belong in a test.
+  // The sandbox stays on, with network: asked to monitor a site, Codex without it added a cron job.
+  const args = ['exec', '--json', '--ephemeral', '--skip-git-repo-check', '-s', 'workspace-write',
+    '-c', 'sandbox_workspace_write.network_access=true', '--ignore-user-config', '--disable', 'apps', '--disable', 'plugins', '--disable', 'remote_plugin', '--disable', 'image_generation', '-C', dir];
   if (test !== 1) {
-    args.push('-c', `mcp_servers.rankcli.command=${JSON.stringify(MCP_COMMAND[0])}`, '-c', `mcp_servers.rankcli.args=${JSON.stringify(MCP_COMMAND[1])}`);
+    args.push('-c', `mcp_servers.rankcli.command=${JSON.stringify(MCP_COMMAND[0])}`, '-c', `mcp_servers.rankcli.args=${JSON.stringify(MCP_COMMAND[1])}`,
+      '-c', 'mcp_servers.rankcli.default_tools_approval_mode="approve"');
     cpSync(path.join(repoRoot, 'skills'), path.join(dir, '.agents', 'skills'), { recursive: true });
   }
   args.push(prompt);
-  return { cmd: 'codex', args, env: process.env };
+  // ~/.npm is read-only in the sandbox.
+  return { cmd: 'codex', args, env: { ...process.env, npm_config_cache: path.join(dir, '.npm-cache') } };
 }
 
-function run(cmd, args, cwd, env) {
+function run(cmd, args, cwd, env, transcript) {
   return new Promise((resolve) => {
     const child = spawn(cmd, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
+    // Written as it arrives, so a run that is stopped still shows what the agent did.
+    const file = createWriteStream(transcript);
     let out = '';
     let err = '';
-    child.stdout.on('data', (d) => { out += d; });
+    child.stdout.on('data', (d) => { out += d; file.write(d); });
     child.stderr.on('data', (d) => { err += d; });
     const timer = setTimeout(() => child.kill('SIGTERM'), timeoutMin * 60_000);
-    child.on('close', (code, signal) => { clearTimeout(timer); resolve({ code, signal, out, err }); });
+    child.on('close', (code, signal) => { clearTimeout(timer); file.end(); resolve({ code, signal, out, err }); });
   });
 }
 
@@ -140,15 +150,14 @@ for (const agent of agents) {
     const prompts = PROMPTS[`test${test}`].filter((p) => !promptFilter || promptFilter.split(',').includes(p.id));
     for (const p of prompts) {
       for (let r = 1; r <= runs; r++) {
-        const dir = mkdtempSync(path.join(tmpdir(), `rankcli-discovery-${agent}-t${test}-`));
+        const dir = mkdtempSync(path.join(tmpdir(), 'site-')) /* neutral: the agent sees this path */;
         if (test === 3) writeFixtureSite(dir);
         const { cmd, args, env } = agent === 'claude' ? claudeArgs(test, p.text) : codexArgs(test, p.text, dir);
         const started = Date.now();
         process.stderr.write(`▶ ${agent} test ${test} ${p.id} run ${r} in ${dir}\n`);
-        const res = await run(cmd, args, dir, env);
-        const minutes = ((Date.now() - started) / 60000).toFixed(1);
         const name = `${agent}-t${test}-${p.id}-${r}`;
-        writeFileSync(path.join(outDir, `${name}.jsonl`), res.out);
+        const res = await run(cmd, args, dir, env, path.join(outDir, `${name}.jsonl`));
+        const minutes = ((Date.now() - started) / 60000).toFixed(1);
         if (res.err.trim()) writeFileSync(path.join(outDir, `${name}.stderr.txt`), res.err);
         const s = score(agent, res.out);
         const contaminated = test === 1 && s.available.some((a) => /rankcli/i.test(a));
