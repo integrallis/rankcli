@@ -35,6 +35,6 @@
     "test": "node --test index.test.mjs"
   },
   "dependencies": {
-    "@rankcli/agent-runtime": "^0.0.49"
+    "@rankcli/agent-runtime": "^0.0.50"
   }
 }

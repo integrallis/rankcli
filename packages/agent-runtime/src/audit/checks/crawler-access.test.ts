@@ -37,8 +37,10 @@ describe('crawler access at the edge', () => {
     mockByAgent((ua) => (isBot(ua, 'Googlebot') ? 403 : 200));
     const { issues } = await analyzeCrawlerAccess(URL_);
     expect(codesOf(issues)).toContain('SEARCH_CRAWLER_BLOCKED_AT_EDGE');
-    // A warning: the probe only claims to be the crawler, and hosts often refuse spoofed Googlebot (rankcli #34).
-    expect(issues.find((i) => i.code === 'SEARCH_CRAWLER_BLOCKED_AT_EDGE')?.severity).toBe('warning');
+    // An error, so the default gate fails the build; the description says to confirm with URL Inspection.
+    const edge = issues.find((i) => i.code === 'SEARCH_CRAWLER_BLOCKED_AT_EDGE');
+    expect(edge?.severity).toBe('error');
+    expect(edge?.description).toMatch(/URL Inspection/);
   });
 
   // OpenAI: a site opted out of OAI-SearchBot is not shown in ChatGPT search answers. That is
