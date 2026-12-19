@@ -717,7 +717,7 @@ export async function audit(options: AuditOptions): Promise<number> {
         }
       } else if (!gated && !process.env.CI) {
         // The account box, for a person at a terminal: not under a CI gate, not in CI.
-        showUpsell('free_audit_complete');
+        showUpsell('free_audit_complete', { site: url });
       }
 
       if (pageFailure) {

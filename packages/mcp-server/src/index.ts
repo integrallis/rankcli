@@ -28,7 +28,7 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 import Conf from 'conf';
 
-import { ANALYSIS_TOOLS, handleAnalysisTool, SERVER_VERSION } from './server.js';
+import { ANALYSIS_TOOLS, handleAnalysisTool, SERVER_VERSION, watchSiteNextStep, withNextStep } from './server.js';
 
 // Backend for the optional rankcli_connect bridge - the only thing in this
 // server that ever contacts rankcli.dev, and only when explicitly invoked.
@@ -102,7 +102,14 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
   try {
     const analysisResult = await handleAnalysisTool(name, args);
-    if (analysisResult) return analysisResult;
+    if (analysisResult) {
+      // Someone who has connected an account already monitors sites; everyone else hears once
+      // per audit that a free account does this every week.
+      const connected = !!localConfig.get('apiKey') || !!process.env.RANKCLI_API_KEY;
+      return withNextStep(analysisResult, name, args, {
+        nextStep: connected ? undefined : (_tool, url) => watchSiteNextStep(url, 'mcp'),
+      });
+    }
 
     switch (name) {
       case 'rankcli_connect': {

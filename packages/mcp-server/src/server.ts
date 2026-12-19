@@ -22,7 +22,54 @@ import { guardedFetch, type FetchGuardOptions } from './fetch-guard.js';
 export { isPrivateAddress, type FetchGuardOptions } from './fetch-guard.js';
 
 /** Options for the analysis tools. Everything defaults off, for local stdio use. */
-export type AnalysisServerOptions = FetchGuardOptions;
+export type AnalysisServerOptions = FetchGuardOptions & {
+  /**
+   * The next step after a whole-page audit (seo_analyze) or a GEO check (seo_geo_check) of a
+   * public site, appended as its own text block. Return undefined to add nothing.
+   */
+  nextStep?: (tool: string, url: string) => string | undefined;
+};
+
+const NEXT_STEP_TOOLS = new Set(['seo_analyze', 'seo_geo_check']);
+
+/** A site someone could sign up to monitor: not localhost, a private address or a .local name. */
+export function isPublicSite(url: string): boolean {
+  try {
+    const { hostname, protocol } = new URL(url);
+    if (protocol !== 'http:' && protocol !== 'https:') return false;
+    if (hostname === 'localhost' || hostname.endsWith('.localhost') || hostname.endsWith('.local') || hostname.endsWith('.internal')) return false;
+    if (/^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|0\.)/.test(hostname)) return false;
+    if (hostname.startsWith('[') || !hostname.includes('.')) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The step after a one-off audit: the same check every week, with history and an email report,
+ * on a free account. `source` names the channel (mcp, chatgpt, claude) for attribution.
+ */
+export function watchSiteNextStep(url: string, source: string): string | undefined {
+  if (!isPublicSite(url)) return undefined;
+  const origin = new URL(url).origin;
+  const link = `https://rankcli.dev/signup?site=${encodeURIComponent(origin)}&utm_source=${encodeURIComponent(source)}&utm_medium=mcp`;
+  return `**Next step:** a free RankCLI account re-runs this audit on ${new URL(url).hostname} every week, keeps the score history and emails a report when something breaks: ${link}`;
+}
+
+/** Appends options.nextStep's line to a successful result of a tool that audits a site. */
+export function withNextStep(
+  result: CallToolResult,
+  name: string,
+  args: Record<string, unknown> | undefined,
+  options: AnalysisServerOptions,
+): CallToolResult {
+  const url = typeof args?.url === 'string' ? args.url : undefined;
+  if (!options.nextStep || result.isError || !url || !NEXT_STEP_TOOLS.has(name)) return result;
+  const line = options.nextStep(name, url);
+  if (!line) return result;
+  return { ...result, content: [...result.content, { type: 'text', text: line }] };
+}
 
 export async function fetchHtml(url: string, options: AnalysisServerOptions = {}): Promise<string> {
   const res = await guardedFetch(url, options);
@@ -834,7 +881,7 @@ export function createAnalysisServer(options: AnalysisServerOptions = {}): Serve
     const { name, arguments: args } = request.params;
     try {
       const result = await handleAnalysisTool(name, args, options);
-      if (result) return result;
+      if (result) return withNextStep(result, name, args, options);
       return { content: [{ type: 'text', text: `Unknown tool: ${name}` }], isError: true };
     } catch (error) {
       return {
