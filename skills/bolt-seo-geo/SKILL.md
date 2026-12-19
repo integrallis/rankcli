@@ -1,6 +1,6 @@
 ---
 name: bolt-seo-geo
-description: "Use when auditing or fixing SEO and AI search (GEO) on a Bolt.new app (Vite/React, Astro, or Next.js deployed to Netlify), including placeholder titles, unreachable og:image paths, SPA soft-404 redirects, AI crawlers, and llms.txt."
+description: "Use when building, launching, auditing or fixing SEO and AI search (GEO) on a Bolt.new app (Vite/React, Astro, or Next.js deployed to Netlify), including placeholder titles, unreachable og:image paths, SPA soft-404 redirects, AI crawlers, and llms.txt."
 ---
 
 # Bolt.new SEO & AI-Search (GEO) Guide (`rankcli`)

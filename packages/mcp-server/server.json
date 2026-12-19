@@ -15,13 +15,13 @@
       "sizes": ["any"]
     }
   ],
-  "version": "0.0.37",
+  "version": "0.0.38",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@rankcli/mcp-server",
-      "version": "0.0.37",
+      "version": "0.0.38",
       "transport": {
         "type": "stdio"
       }

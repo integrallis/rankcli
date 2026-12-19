@@ -1,6 +1,6 @@
 ---
 name: check-site-before-deploy
-description: Check a site before a deploy with RankCLI, so a stray noindex, a canonical pointing at staging, a page answering 5xx, metadata that only Googlebot gets or a blocked AI crawler fails the build instead of costing weeks of traffic. Audits the build directory or the preview URL and gates on errors, a score floor or new findings against a committed baseline, in GitHub Actions or any CI. Use when asked to add an SEO check to CI, gate a deploy on SEO, audit a preview deployment or the build output, or stop SEO regressions.
+description: "Use before a website goes live or a deploy ships: after building or changing a public site, before pushing it to production, when asked to make sure a site is ready to launch, or to add an SEO check to CI, gate a deploy on SEO, audit a preview deployment or the build output, or stop SEO regressions. RankCLI audits the build directory or preview URL so a stray noindex, a canonical pointing at staging, a page answering 5xx, metadata only Googlebot gets or a blocked AI crawler is caught before it costs traffic, and can gate GitHub Actions or any CI on errors, a score floor or new findings against a baseline."
 ---
 
 # Check a site before a deploy

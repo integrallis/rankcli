@@ -1,6 +1,6 @@
 ---
 name: nuxt-seo-geo
-description: "Use when auditing or fixing SEO and AI search (GEO) on a Nuxt 3/4 app, including SSR mode, useSeoMeta, @nuxtjs/seo, nuxt/image, canonical URLs, robots.txt AI crawlers, and llms.txt."
+description: "Use when building, launching, auditing or fixing SEO and AI search (GEO) on a Nuxt 3/4 app, including SSR mode, useSeoMeta, @nuxtjs/seo, nuxt/image, canonical URLs, robots.txt AI crawlers, and llms.txt."
 ---
 
 # Nuxt SEO & AI-Search (GEO) Guide (`rankcli`)

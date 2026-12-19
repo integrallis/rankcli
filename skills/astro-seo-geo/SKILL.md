@@ -1,6 +1,6 @@
 ---
 name: astro-seo-geo
-description: "Use when auditing or fixing SEO and AI search (GEO) on an Astro site, including site config, @astrojs/sitemap, BaseLayout canonicals, client: directive overuse, astro:assets Image optimization, robots.txt AI crawlers, and llms.txt."
+description: "Use when building, launching, auditing or fixing SEO and AI search (GEO) on an Astro site, including site config, @astrojs/sitemap, BaseLayout canonicals, client: directive overuse, astro:assets Image optimization, robots.txt AI crawlers, and llms.txt."
 ---
 
 # Astro SEO & AI-Search (GEO) Guide (`rankcli`)

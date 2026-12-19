@@ -1,6 +1,6 @@
 ---
 name: seo-audit
-description: Use when the user asks to audit a website or local build directory for technical SEO, meta tags, canonicals, sitemaps, structured data, Core Web Vitals, or AI search readiness, or to fix SEO regressions before deploying.
+description: "Use when building, launching or reviewing a public website or web app (landing page, marketing site, docs site, blog, store) to check that search engines and AI assistants can find and read it: after the site is built and before it ships, when the user asks for it to be ready to launch, live or found, or when asked to audit technical SEO, meta tags, canonicals, sitemaps, robots.txt, structured data, Core Web Vitals or AI search (GEO) readiness of a URL or a local build directory. Runs the free RankCLI audit (280+ checks, no signup). Not for writing an SEO strategy or keyword research without a site to check."
 ---
 
 # Technical SEO & AI-Search Audit (`rankcli`)

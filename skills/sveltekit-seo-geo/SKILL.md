@@ -1,6 +1,6 @@
 ---
 name: sveltekit-seo-geo
-description: "Use when auditing or fixing SEO and AI search (GEO) on a SvelteKit app, including SSR vs prerender routes, svelte:head metadata and canonicals, dynamic sitemap.xml endpoints, robots.txt AI crawlers, and llms.txt."
+description: "Use when building, launching, auditing or fixing SEO and AI search (GEO) on a SvelteKit app, including SSR vs prerender routes, svelte:head metadata and canonicals, dynamic sitemap.xml endpoints, robots.txt AI crawlers, and llms.txt."
 ---
 
 # SvelteKit SEO & AI-Search (GEO) Guide (`rankcli`)
