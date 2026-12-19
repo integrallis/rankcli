@@ -60,8 +60,15 @@ const EXTENDED_DIRECTIVES = [
   'request-rate', // Some crawlers
 ];
 
+// AI-usage preferences. Crawlers that don't read them skip the line (RFC 9309 2.2.4), so they are
+// neither a syntax error nor worth a warning; our own Cloudflare finding recommends Content-Signal.
+const AI_PREFERENCE_DIRECTIVES = [
+  'content-signal', // https://contentsignals.org, written by Cloudflare's managed robots.txt
+  'content-usage', // IETF AI Preferences draft
+];
+
 // All recognized directives
-const ALL_DIRECTIVES = [...STANDARD_DIRECTIVES, ...EXTENDED_DIRECTIVES];
+const ALL_DIRECTIVES = [...STANDARD_DIRECTIVES, ...EXTENDED_DIRECTIVES, ...AI_PREFERENCE_DIRECTIVES];
 
 export async function validateRobotsTxt(
   url: string

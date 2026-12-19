@@ -21,6 +21,8 @@ export interface AIBotBlockingResult {
   allowedBots: string[];
   /** Every AI crawler (search, user-triggered and training) is disallowed. */
   allBlocked: boolean;
+  /** AI crawlers robots.txt names in a User-agent line of their own, allowed or disallowed. */
+  namedBots: string[];
   /** The same verdicts grouped by what each bot is for (see ai-bots.ts). */
   classes: Record<BotClass, { allowed: string[]; disallowed: string[] }>;
   // The Content Signals robots.txt extension (Content-Signal: search=yes,
@@ -203,7 +205,7 @@ function emptyClasses(): AIBotBlockingResult['classes'] {
 function allAllowed(robotsExists: boolean): AIBotBlockingResult {
   const classes = emptyClasses();
   for (const bot of KNOWN_BOTS) classes[bot.class].allowed.push(bot.name);
-  return { robotsExists, blockedBots: [], allowedBots: KNOWN_BOTS.map((b) => b.name), allBlocked: false, contentSignal: null, classes };
+  return { robotsExists, blockedBots: [], allowedBots: KNOWN_BOTS.map((b) => b.name), allBlocked: false, namedBots: [], contentSignal: null, classes };
 }
 
 /**
@@ -246,6 +248,7 @@ export async function checkAIBotBlocking(baseUrl: string): Promise<{ issues: Aud
 
   const aiBots = KNOWN_BOTS.filter((bot) => bot.class !== 'search');
   const allBlocked = aiBots.every((bot) => blockedBots.includes(bot.name));
+  const namedBots = aiBots.filter((bot) => bot.robotsTokens.some((token) => groups.has(token))).map((bot) => bot.name);
   const names = (cls: BotClass) => classes[cls].disallowed.join(', ');
 
   if (allBlocked) {
@@ -283,7 +286,7 @@ export async function checkAIBotBlocking(baseUrl: string): Promise<{ issues: Aud
 
   return {
     issues,
-    data: { robotsExists: true, blockedBots, allowedBots, allBlocked, contentSignal: parseContentSignal(content), classes },
+    data: { robotsExists: true, blockedBots, allowedBots, allBlocked, namedBots, contentSignal: parseContentSignal(content), classes },
   };
 }
 
@@ -372,12 +375,13 @@ export async function checkCloudflareAICrawlerGate(
   }
 
   // "Explicit" means robots.txt exists and either names at least one AI
-  // crawler specifically via User-agent/Disallow, or declares a
+  // crawler in a User-agent line (to allow it or to disallow it), or declares a
   // Content-Signal line - the newer, Cloudflare-recognized mechanism for
   // stating AI-training/search/reference intent without per-bot rules.
   // Bare wildcard rules or a missing file don't count either way.
   const hasExplicitAIRules =
-    botBlocking.robotsExists && (botBlocking.blockedBots.length > 0 || !!botBlocking.contentSignal);
+    botBlocking.robotsExists &&
+    (botBlocking.namedBots.length > 0 || botBlocking.blockedBots.length > 0 || !!botBlocking.contentSignal);
 
   const ambiguous = behindCloudflare && !hasExplicitAIRules;
 

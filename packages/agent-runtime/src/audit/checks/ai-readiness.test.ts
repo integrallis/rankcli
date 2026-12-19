@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { parseContentSignal, checkAIBotBlocking } from './ai-readiness.js';
+import { parseContentSignal, checkAIBotBlocking, checkCloudflareAICrawlerGate } from './ai-readiness.js';
 import * as http from '../../utils/http.js';
 
 describe('parseContentSignal', () => {
@@ -116,5 +116,33 @@ describe('checkAIBotBlocking by class', () => {
     mockRobots('# block the training bot\nUser-agent: GPTBot\nDisallow: /private/\n');
     const { issues } = await checkAIBotBlocking('https://example.com');
     expect(issues).toEqual([]);
+  });
+});
+
+describe('checkCloudflareAICrawlerGate', () => {
+  async function gate(robots: string) {
+    vi.spyOn(http, 'httpGet').mockImplementation(async (url: string) =>
+      (url.endsWith('/robots.txt')
+        ? { data: robots, status: 200, statusText: '', headers: { 'content-type': 'text/plain' } }
+        : { data: '<html></html>', status: 200, statusText: '', headers: { server: 'cloudflare' } }) as never
+    );
+    const { data } = await checkAIBotBlocking('https://example.com');
+    return (await checkCloudflareAICrawlerGate('https://example.com', data)).issues.map((i) => i.code);
+  }
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('accepts crawlers named to allow them as an explicit stance', async () => {
+    expect(await gate('User-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n')).toEqual([]);
+  });
+
+  it('accepts crawlers named to disallow them, and a Content-Signal line', async () => {
+    expect(await gate('User-agent: GPTBot\nDisallow: /\n')).toEqual([]);
+    expect(await gate('User-agent: *\nContent-Signal: search=yes\nAllow: /\n')).toEqual([]);
+  });
+
+  it('still reports a file that names no AI crawler', async () => {
+    expect(await gate('User-agent: *\nDisallow: /wp-admin/\n')).toEqual(['CLOUDFLARE_AI_CRAWLER_GATE_AMBIGUOUS']);
   });
 });

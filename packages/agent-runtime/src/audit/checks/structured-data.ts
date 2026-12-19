@@ -138,9 +138,17 @@ export function analyzeStructuredData(html: string, url: string): { issues: Audi
 
   // Check for duplicate top-level singleton JSON-LD entities
   const singletonCounts: Record<string, number> = {};
+  const seenIds = new Set<string>();
   for (const schema of schemas) {
+    // Blocks that share an @id describe one entity; JSON-LD merges them.
+    const id = (schema.data as { '@id'?: unknown } | null | undefined)?.['@id'];
     for (const typeName of extractSchemaTypeList(schema.data)) {
       if (SINGLETON_SCHEMA_TYPES.has(typeName)) {
+        if (typeof id === 'string' && id) {
+          const key = `${typeName} ${id}`;
+          if (seenIds.has(key)) continue;
+          seenIds.add(key);
+        }
         singletonCounts[typeName] = (singletonCounts[typeName] || 0) + 1;
       }
     }

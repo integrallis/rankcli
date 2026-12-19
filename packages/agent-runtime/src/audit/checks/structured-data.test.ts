@@ -32,6 +32,16 @@ describe('JSON-LD duplicate entity & SearchAction checks (rankcli #31)', () => {
     expect(dup?.details?.duplicatedTypes).toEqual({ Organization: 2 });
   });
 
+  it('counts blocks that share an @id as one entity, and different @ids as two', () => {
+    const page = (first: string, second: string) =>
+      [first, second]
+        .map((id) => `<script type="application/ld+json">{ "@context": "https://schema.org", "@type": "Organization", "@id": "${id}", "name": "Acme" }</script>`)
+        .join('');
+    const codes = (html: string) => analyzeStructuredData(html, url).issues.map((i) => i.code);
+    expect(codes(page(`${url}#organization`, `${url}#organization`))).not.toContain('JSONLD_ENTITY_DUPLICATED');
+    expect(codes(page(`${url}#organization`, `${url}#org`))).toContain('JSONLD_ENTITY_DUPLICATED');
+  });
+
   it('does not flag JSONLD_ENTITY_DUPLICATED for multiple non-singleton entities like Product', () => {
     const html = `
       <html><head>
