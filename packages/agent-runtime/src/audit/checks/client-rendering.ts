@@ -14,6 +14,10 @@ export interface RenderingAnalysis {
   hasContentInHTML: boolean;
   hasHydrationMarkers: boolean;
   hasClientOnlyIndicators: boolean;
+  /** Evidence the page needs JavaScript to show its content: an empty mount point, a
+   *  "needs JavaScript" notice, a JS framework, or a body that is all script. Without it, a
+   *  short page is just a short page (example.com is 156 chars of static HTML). */
+  jsDependence: boolean;
   mainContentCharCount: number;
   recommendations: string[];
   metaManagement: string | null; // React Helmet, Vue Meta, etc.
@@ -128,8 +132,10 @@ export function analyzeRendering(html: string): RenderingAnalysis {
 
   // Check for CSR indicators
   let csrScore = 0;
+  let csrPatternMatched = false;
   for (const indicator of CSR_INDICATORS) {
     if (indicator.pattern.test(html)) {
+      csrPatternMatched = true;
       csrScore += indicator.weight;
       signals.push({
         indicator: indicator.pattern.toString(),
@@ -157,25 +163,33 @@ export function analyzeRendering(html: string): RenderingAnalysis {
   const bodyText = $('body').text().replace(/\s+/g, ' ').trim();
   const mainContentCharCount = mainContent.length || bodyText.length;
 
-  // Very little text content is a red flag
+  // Check for client-only indicators
+  const hasClientOnlyIndicators = $('[data-client-only], [client\\:only]').length > 0;
+
+  // A body with scripts and next to no text is an app shell even without a known mount point.
+  const SHELL_TEXT_MAX = 50;
+  const jsDependence =
+    csrPatternMatched ||
+    frameworkDetected !== null ||
+    hasClientOnlyIndicators ||
+    ($('script').length > 0 && bodyText.length < SHELL_TEXT_MAX);
+
+  // Very little text is a red flag only when something says JavaScript fills the page in.
   const hasContentInHTML = mainContentCharCount > 200;
-  if (!hasContentInHTML) {
+  if (!hasContentInHTML && jsDependence) {
     csrScore += 4;
     signals.push({
       indicator: `Body text only ${mainContentCharCount} chars`,
       suggests: 'csr',
       weight: 4,
     });
-  } else {
+  } else if (hasContentInHTML) {
     ssrScore += 2;
   }
 
   // Check for hydration markers
   const hasHydrationMarkers =
     /__NEXT_DATA__|__NUXT__|data-reactroot|data-server-rendered/.test(html);
-
-  // Check for client-only indicators
-  const hasClientOnlyIndicators = $('[data-client-only], [client\\:only]').length > 0;
 
   // Detect meta tag management library
   let metaManagement: string | null = null;
@@ -278,7 +292,7 @@ export function analyzeRendering(html: string): RenderingAnalysis {
   // Generate recommendations
   const recommendations = generateRecommendations(
     renderingMethod,
-    hasContentInHTML,
+    hasContentInHTML || !jsDependence,
     mainContentCharCount,
     frameworkDetected
   );
@@ -291,6 +305,7 @@ export function analyzeRendering(html: string): RenderingAnalysis {
     hasContentInHTML,
     hasHydrationMarkers,
     hasClientOnlyIndicators,
+    jsDependence,
     mainContentCharCount,
     recommendations,
     metaManagement,
@@ -394,8 +409,9 @@ export function analyzeClientRendering(
     });
   }
 
-  // Warning: Very little content in HTML
-  if (!analysis.hasContentInHTML) {
+  // Very little content in HTML, where JavaScript is meant to supply it. A short static page is
+  // THIN_CONTENT's business, not this check's.
+  if (!analysis.hasContentInHTML && analysis.jsDependence) {
     issues.push({
       code: 'EMPTY_BODY_CONTENT',
       severity: 'error',
@@ -487,8 +503,9 @@ export function analyzeClientRendering(
 
   // === AI-SPECIFIC CONTENT ACCESSIBILITY CHECKS ===
 
-  // Low AI readable score
-  if (analysis.aiAccessibility.aiReadableScore < 50) {
+  // Low AI readable score. Its advice is about JavaScript-rendered content; on a short static
+  // page the low score only restates THIN_CONTENT.
+  if (analysis.aiAccessibility.aiReadableScore < 50 && analysis.jsDependence) {
     issues.push({
       code: 'AI_LOW_HTML_READABILITY',
       severity: 'warning',
