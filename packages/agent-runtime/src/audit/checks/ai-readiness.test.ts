@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { parseContentSignal, checkAIBotBlocking, checkCloudflareAICrawlerGate } from './ai-readiness.js';
+import { parseContentSignal, checkAIBotBlocking, checkCloudflareAICrawlerGate, checkJSRenderingRatio } from './ai-readiness.js';
 import * as http from '../../utils/http.js';
 
 describe('parseContentSignal', () => {
@@ -144,5 +144,17 @@ describe('checkCloudflareAICrawlerGate', () => {
 
   it('still reports a file that names no AI crawler', async () => {
     expect(await gate('User-agent: *\nDisallow: /wp-admin/\n')).toEqual(['CLOUDFLARE_AI_CRAWLER_GATE_AMBIGUOUS']);
+  });
+});
+
+describe('HIGH_JS_RENDERING_RATIO', () => {
+  it('is not raised for a short static page (example.com)', () => {
+    const html = '<html><body><p>This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.</p><script src=/s.js></script></body></html>';
+    expect(checkJSRenderingRatio(html, 'https://example.com/').issues).toEqual([]);
+  });
+
+  it('is still raised for a shell with no known mount point and no text', () => {
+    const html = '<html><body><div class="shell"></div><script src="/bundle.js"></script></body></html>';
+    expect(checkJSRenderingRatio(html, 'https://app.example/').issues.map((i) => i.code)).toEqual(['HIGH_JS_RENDERING_RATIO']);
   });
 });

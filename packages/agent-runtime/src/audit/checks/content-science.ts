@@ -103,6 +103,8 @@ export interface EntropyAnalysis {
   normalizedEntropy: number; // 0-1 scale
   vocabularyRichness: number; // Type-token ratio
   repetitionScore: number; // 0-1, higher = more repetitive
+  /** False under 50 words: too little text to measure, and the other fields are placeholders. */
+  measured: boolean;
   bigramEntropy: number;
   qualityIndicator: 'excellent' | 'good' | 'average' | 'poor';
 }
@@ -124,6 +126,7 @@ export function analyzeEntropy(html: string): EntropyAnalysis {
       repetitionScore: 1,
       bigramEntropy: 0,
       qualityIndicator: 'poor',
+      measured: false,
     };
   }
 
@@ -171,6 +174,7 @@ export function analyzeEntropy(html: string): EntropyAnalysis {
     normalizedEntropy,
     vocabularyRichness,
     repetitionScore,
+    measured: true,
     bigramEntropy,
     qualityIndicator,
   };
@@ -498,7 +502,8 @@ export function analyzeContentScience(
   // Entropy Analysis
   const entropy = analyzeEntropy(html);
 
-  if (entropy.qualityIndicator === 'poor') {
+  // Too short to measure is THIN_CONTENT's finding; the placeholder 0.00 is not a measurement.
+  if (entropy.measured && entropy.qualityIndicator === 'poor') {
     issues.push({
       code: 'LOW_CONTENT_ENTROPY',
       severity: 'warning',
@@ -516,7 +521,7 @@ export function analyzeContentScience(
     });
   }
 
-  if (entropy.repetitionScore > 0.7) {
+  if (entropy.measured && entropy.repetitionScore > 0.7) {
     issues.push({
       code: 'HIGH_CONTENT_REPETITION',
       severity: 'notice',

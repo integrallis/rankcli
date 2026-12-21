@@ -301,6 +301,8 @@ export function checkJSRenderingRatio(
   const issues: AuditIssue[] = [];
   const $ = cheerio.load(html);
 
+  const hasScripts = $('script:not([type="application/ld+json"])').length > 0;
+
   // Get static text content (what AI crawlers would see without JS)
   // Remove script and style tags
   $('script, style, noscript').remove();
@@ -320,8 +322,10 @@ export function checkJSRenderingRatio(
     ratio = 90; // Likely SPA with most content rendered by JS
   } else if (hasReactRoot || hasVueApp || hasAngularApp) {
     ratio = 50; // Has JS framework but some static content
-  } else if (staticWordCount < 100) {
-    ratio = 60; // Very little static content
+  } else if (hasScripts && staticWordCount < 10) {
+    // An app shell without a known mount point. A short page of static text, like example.com,
+    // is thin, not JavaScript-rendered: THIN_CONTENT reports that.
+    ratio = 60;
   } else {
     ratio = 10; // Mostly static content
   }
