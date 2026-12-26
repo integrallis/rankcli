@@ -1,0 +1,6 @@
+tool,version,planted_found,planted_total,recall_pct,framework_found,framework_total,framework_fix_named,false_positives_warning_plus,false_positives_any_severity,clean_control_warnings
+rankcli,0.0.65 (built from this checkout),21,29,72,7,11,3,11,11,9
+lighthouse,13.9.1,5,29,17,2,11,0,0,0,0
+squirrelscan,0.0.199,15,29,52,5,11,0,0,0,11
+seomator,8.1.0,19,29,66,7,11,2,28,28,29
+seoskill,0.113.0,22,29,76,8,11,0,0,0,0
