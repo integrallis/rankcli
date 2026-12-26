@@ -375,6 +375,21 @@ export async function catchAllSoft404(url: string, timeout = 10000): Promise<Aud
   }
 }
 
+/**
+ * HIGH_ORPHAN_RISK is judged from the links on a page; the link graph knows the links to it.
+ * Drop it for the homepage and for every page another audited page links to, so a page that
+ * is in every page's navigation is not called a likely orphan (rankcli #52).
+ */
+export function dropLinkedOrphanRisk(issues: AuditIssue[], homeUrl: string, audited: Map<string, string[]>): void {
+  const linked = new Set<string>([canonicalPageUrl(homeUrl) ?? homeUrl]);
+  for (const [page, links] of audited) for (const link of links) if (link !== page) linked.add(link);
+  const i = issues.findIndex((x) => x.code === 'HIGH_ORPHAN_RISK');
+  if (i < 0) return;
+  const kept = (issues[i].affectedUrls ?? []).filter((u) => !linked.has(canonicalPageUrl(u) ?? u));
+  if (kept.length === 0) issues.splice(i, 1);
+  else issues[i] = { ...issues[i], affectedUrls: kept };
+}
+
 export async function auditSite(options: SiteAuditOptions): Promise<SiteAuditResult | null> {
   const { url } = options;
   const cleanups: Array<() => void | Promise<void>> = [];
@@ -505,7 +520,9 @@ async function auditPages(options: SiteAuditOptions): Promise<SiteAuditResult | 
       if (links) {
         const page = canonicalPageUrl(pagesToAudit[i]);
         if (page) audited.set(page, links.map(canonicalPageUrl).filter((u): u is string => !!u));
-      } else {
+      } else if (!report.issues.some(x => x.code === 'FETCH_ERROR' || x.code === 'HTTP_ERROR_STATUS')) {
+        // A page that answered 404 (a broken link found during discovery) has no links to
+        // report; it should not switch the whole graph off.
         linksReported = false;
       }
       const count = (...severities: string[]) => report.issues.filter(x => severities.includes(x.severity)).length;
@@ -551,9 +568,12 @@ async function auditPages(options: SiteAuditOptions): Promise<SiteAuditResult | 
     if (soft404) allIssues.push([soft404]);
   }
 
+  const issues = mergeIssues(allIssues);
+  if (linkGraph) dropLinkedOrphanRisk(issues, url, audited);
+
   return {
     primaryReport: primary,
-    issues: mergeIssues(allIssues),
+    issues,
     pages,
     linkGraph,
     score: primary.healthScore?.overall || 0,
