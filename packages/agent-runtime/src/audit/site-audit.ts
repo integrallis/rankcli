@@ -333,6 +333,7 @@ export function duplicateMetadataIssues(pages: PageMetadata[]): AuditIssue[] {
     });
   }
   return issues;
+}
 
 /**
  * One request for a path that cannot exist on the site. A 2xx HTML answer means every unknown
