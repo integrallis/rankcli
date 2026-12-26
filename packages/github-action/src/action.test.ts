@@ -8,6 +8,7 @@ import {
   summarize,
   shouldComment,
   issueLine,
+  formatScore,
   REMOVED_INPUTS,
   COMMENT_MARKER,
   AuditSummary,
@@ -134,6 +135,22 @@ describe('github-action', () => {
     });
   });
 
+  describe('summarize an unfetched page', () => {
+    it('has no score, the reason, the status, and no score for the categories not measured', () => {
+      const result = {
+        score: 0, pagesAudited: 1,
+        pageFailure: { ...issue('HTTP_ERROR_STATUS', 'error'), category: 'indexability', title: 'Page returns HTTP 403', details: { statusCode: 403 } },
+        primaryReport: { healthScore: { overall: 0, crawlability: 100, onPage: 0, notMeasured: ['overall', 'onPage'] } },
+      } as unknown as SiteAuditResult;
+      const summary = summarize('https://example.com', result, [{ ...issue('HTTP_ERROR_STATUS', 'error'), category: 'indexability' }, issue('A', 'warning'), { ...issue('R', 'warning'), category: 'crawlability' }], { ignoredCount: 0 });
+      expect(summary).toMatchObject({ score: null, notScored: 'the page could not be fetched (HTTP 403)', fetchStatus: 403 });
+      expect(summary.categories['on-page'].score).toBeNull();
+      expect(summary.categories.crawlability.score).toBe(100);
+      expect(formatScore(summary)).toBe('Not scored: the page could not be fetched (HTTP 403)');
+      expect(formatScore(summaryWith({ score: 72 }))).toBe('72/100');
+    });
+  });
+
   describe('shouldComment', () => {
     const ok = { passed: true, failures: [], budgets: [] };
     const failed = { passed: false, failures: ['x'], budgets: [] };
@@ -193,6 +210,21 @@ describe('github-action', () => {
       const comment = formatPRComment(summaryWith(), { passed: false, failures: ['score 65 is below the minimum 80'], budgets: [] });
       expect(comment).toContain('SEO check failed');
       expect(comment).toContain('below the minimum 80');
+    });
+
+    it('says "Not scored: <reason>" for a page that could not be fetched, never 0/100', () => {
+      const comment = formatPRComment(summaryWith({
+        score: null,
+        notScored: 'the page could not be fetched (HTTP 403)',
+        fetchStatus: 403,
+        categories: { 'on-page': { score: null, issues: 1 } },
+        baseline: { file: 'b.json', scoreBefore: 80, added: [], fixed: [], unchanged: 2 },
+      }), { passed: false, failures: ['https://example.com could not be audited: Page returns HTTP 403'], budgets: [] });
+      expect(comment).toContain('| Score | **Not scored: the page could not be fetched (HTTP 403)** |');
+      expect(comment).toContain('SEO%20Score-Not%20scored-lightgrey');
+      expect(comment).toContain('| :grey_question: On-Page | not measured | 1 |');
+      expect(comment).not.toContain('/100');
+      expect(comment).not.toContain('Score 80 →');
     });
 
     it('lists what is new and what was fixed against the baseline, and the ignored count', () => {

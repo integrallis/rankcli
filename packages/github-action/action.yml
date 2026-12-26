@@ -111,7 +111,7 @@ inputs:
 
 outputs:
   score:
-    description: 'Overall SEO score (0-100)'
+    description: 'Overall SEO score (0-100). Empty when the page could not be fetched: it has no score.'
   passed:
     description: 'Whether the audit passed the configured gate (true/false)'
   issues-count:

@@ -9,7 +9,7 @@ import * as github from '@actions/github';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { auditSite, sendSlackAlert, sendDiscordAlert, type AuditAlertPayload, type SiteAuditProgress } from '@rankcli/agent-runtime';
-import { COMMENT_MARKER, issueLine } from './action.js';
+import { COMMENT_MARKER, formatScore, issueLine } from './action.js';
 import { runAction, type ApiValidationResult, type AlertPayload } from './run.js';
 
 const API_URL = process.env.RANKCLI_API_URL || 'https://bspljbxwbjiqueeyzyat.supabase.co';
@@ -106,7 +106,7 @@ void runAction({
       .addTable([
         [{ data: 'Metric', header: true }, { data: 'Value', header: true }],
         ['URL', summary.url],
-        ['Score', `${summary.score}/100${summary.baseline?.scoreBefore !== undefined ? ` (baseline ${summary.baseline.scoreBefore})` : ''}`],
+        ['Score', `${formatScore(summary)}${summary.baseline?.scoreBefore !== undefined ? ` (baseline ${summary.baseline.scoreBefore})` : ''}`],
         ['Pages audited', String(summary.pagesAudited)],
         ['Issues', `${summary.issuesCount}${summary.ignoredCount ? ` (${summary.ignoredCount} ignored)` : ''}`],
         ['Errors', String(summary.errorsCount)],

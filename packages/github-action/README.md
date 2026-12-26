@@ -154,7 +154,7 @@ The step does **not** fail when:
 
 | Output | Description |
 |--------|-------------|
-| `score` | Overall SEO score (0-100) |
+| `score` | Overall SEO score (0-100). Empty when the page could not be fetched: it has no score, the summary and PR comment say "Not scored", and `score` fail-on rules are skipped with a warning |
 | `passed` | Whether the gate passed (`true`/`false`) |
 | `issues-count` | Total issues (after ignore rules) |
 | `errors-count` | Error-severity issues |
