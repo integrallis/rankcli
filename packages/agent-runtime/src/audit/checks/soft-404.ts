@@ -37,11 +37,15 @@ const ERROR_PHRASES = [
 ];
 
 // Common error page title patterns
+// A bare /error/ matched documentation pages about errors ("Production Error Code
+// Reference" on vuejs.org, rankcli #65). "Error" counts only as the whole heading, or the
+// first word of the title before a separator ("Error | Example"), or next to a status code.
 const ERROR_TITLE_PATTERNS = [
   /404/i,
   /not found/i,
   /page.*not.*found/i,
-  /error/i,
+  /^\s*error\s*(?:$|[|\-–—:·])/i,
+  /\b(?:[45]\d\d)\s+error\b|\berror\s+[45]\d\d\b/i,
   /oops/i,
 ];
 
