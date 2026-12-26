@@ -1,5 +1,6 @@
 import * as cheerio from 'cheerio';
 import type { AuditIssue } from '../types.js';
+import { placeholderTitle, placeholderDescription } from './placeholder-metadata.js';
 import { ISSUE_DEFINITIONS } from '../types.js';
 
 export interface OnPageData {
@@ -215,6 +216,16 @@ export function analyzeOnPage(
       ...ISSUE_DEFINITIONS.TITLE_MISSING,
       affectedUrls: [url],
     });
+  } else if (placeholderTitle(title)) {
+    // The template's title says more than "too short" does, so it replaces that finding.
+    const placeholder = placeholderTitle(title)!;
+    issues.push({
+      ...ISSUE_DEFINITIONS.TITLE_PLACEHOLDER,
+      description: `The title is "${title}", the placeholder from ${placeholder.source}.`,
+      howToFix: placeholder.howToFix,
+      affectedUrls: [url],
+      details: { title, source: placeholder.source },
+    });
   } else {
     if (title.length < 30) {
       issues.push({
@@ -236,6 +247,16 @@ export function analyzeOnPage(
     issues.push({
       ...ISSUE_DEFINITIONS.META_DESC_MISSING,
       affectedUrls: [url],
+    });
+  } else if (placeholderDescription(description)) {
+    const placeholder = placeholderDescription(description)!;
+    const author = $('meta[name="author"]').attr('content')?.trim();
+    issues.push({
+      ...ISSUE_DEFINITIONS.META_DESC_PLACEHOLDER,
+      description: `The meta description is "${description}", the placeholder from ${placeholder.source}${author ? ` (author meta: "${author}")` : ''}.`,
+      howToFix: placeholder.howToFix,
+      affectedUrls: [url],
+      details: { description, source: placeholder.source, ...(author ? { author } : {}) },
     });
   } else {
     if (description.length < 120) {
