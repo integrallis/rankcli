@@ -20,6 +20,8 @@ export const REDUNDANT_WHEN_PRESENT: ReadonlyArray<{ keep: string | RegExp; drop
   { keep: 'LANG_ATTR_MISSING', drop: ['HTML_NO_LANG'] },
   { keep: 'APPLE_TOUCH_ICON_MISSING', drop: ['HTML_NO_APPLE_TOUCH_ICON'] },
   { keep: 'LLMS_TXT_MISSING', drop: ['AI_NO_LLMS_TXT'] },
+  // /llms.txt answered with something that is not the file: said once, with the reason.
+  { keep: /^LLMS_TXT_(SERVES_HTML|REDIRECTS|NOT_TEXT)$/, drop: ['AI_NO_LLMS_TXT'] },
   { keep: 'INDEXNOW_NOT_IMPLEMENTED', drop: ['BING_NO_INDEXNOW'] },
   // No sitemap makes IndexNow moot: Bing's advice is an accurate lastmod paired with IndexNow.
   { keep: 'SITEMAP_MISSING', drop: ['BING_SITEMAP_MISSING', 'SITEMAP_NOT_IN_ROBOTS', 'INDEXNOW_NOT_IMPLEMENTED'] },

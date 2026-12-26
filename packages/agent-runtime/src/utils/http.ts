@@ -19,6 +19,8 @@ export interface HttpResponse<T = unknown> {
   status: number;
   statusText: string;
   headers: Record<string, string>;
+  /** The URL that answered, after redirects (httpGet only). */
+  url?: string;
 }
 
 const DEFAULT_TIMEOUT = 30000;
@@ -127,6 +129,7 @@ export async function httpGet<T = string>(
       status: response.status,
       statusText: response.statusText,
       headers: headersToObject(response.headers),
+      url: response.url || finalUrl,
     };
   } catch (error) {
     clearTimeout(timeoutId);

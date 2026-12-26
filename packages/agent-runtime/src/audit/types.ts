@@ -1100,6 +1100,35 @@ export const ISSUE_DEFINITIONS: Record<string, IssueDefinition> = {
     impact: 'The agents that read llms.txt (coding agents, Lighthouse’s agentic audit) get less than intended; search and answer engines are unaffected either way.',
     howToFix: 'Start the file with "# Project name", follow with "> one-line description", then sections of "- [Title](url): description" links. See https://llmstxt.org/.',
   },
+  // /llms.txt answers 200 but is not the file (rankcli #44). Reported apart from
+  // LLMS_TXT_MISSING because the fix differs: something on the host answers the path.
+  LLMS_TXT_SERVES_HTML: {
+    code: 'LLMS_TXT_SERVES_HTML',
+    severity: 'notice',
+    category: 'ai-readiness',
+    title: '/llms.txt answers with an HTML page',
+    description: '/llms.txt answers 200 with an HTML page, usually a single-page app\'s catch-all serving index.html for every path. There is no llms.txt file.',
+    impact: 'Agents that look for llms.txt get the app shell. Search and answer engines are unaffected.',
+    howToFix: 'If you want an llms.txt, put a plain-text llms.txt in the folder your host serves as is (public/ for Vite, Next.js and Nuxt, static/ for SvelteKit and Hugo) so the file wins over the catch-all. Otherwise make unknown paths answer 404.',
+  },
+  LLMS_TXT_REDIRECTS: {
+    code: 'LLMS_TXT_REDIRECTS',
+    severity: 'notice',
+    category: 'ai-readiness',
+    title: '/llms.txt redirects to another page',
+    description: '/llms.txt redirects to a different path (often the home page) instead of serving a file. A redirect to another page is not an llms.txt.',
+    impact: 'Agents that look for llms.txt land on a page that is not one. Search and answer engines are unaffected.',
+    howToFix: 'Serve the file at /llms.txt itself, or remove the redirect rule that catches it so the path answers 404.',
+  },
+  LLMS_TXT_NOT_TEXT: {
+    code: 'LLMS_TXT_NOT_TEXT',
+    severity: 'notice',
+    category: 'ai-readiness',
+    title: '/llms.txt answers with something that is not a text file',
+    description: '/llms.txt answers 200 with content that is not plain text: JSON, an image or binary data. An llms.txt is a markdown text file.',
+    impact: 'Agents that look for llms.txt cannot read it. Search and answer engines are unaffected.',
+    howToFix: 'Serve /llms.txt as a markdown file with Content-Type text/plain or text/markdown, starting with "# Project name". If something else is answering the path (an API route, a tracking pixel), move it.',
+  },
   AI_BOT_BLOCKED_ALL: {
     code: 'AI_BOT_BLOCKED_ALL',
     severity: 'warning',

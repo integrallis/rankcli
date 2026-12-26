@@ -89,7 +89,7 @@ const FACTS = {
   'llms-txt-missing': {
     // Lighthouse's llms-txt audit judges a file that exists; a missing one is not a failure, so
     // Lighthouse does not vote on this fact.
-    rankcli: { codes: ['LLMS_TXT_MISSING'] },
+    rankcli: { codes: ['LLMS_TXT_MISSING', 'LLMS_TXT_SERVES_HTML', 'LLMS_TXT_REDIRECTS', 'LLMS_TXT_NOT_TEXT'] },
     squirrelscan: { codes: ['ax/llms-txt'], msg: /no |not |missing|html/i },
     seoskill: { codes: ['llms_txt_missing'] },
   },
@@ -178,7 +178,17 @@ async function verify(siteUrl) {
   const robotsText = robots.status === 200 && !/html/.test(robots.type) ? robots.body : '';
   truth['ai-search-crawler-blocked'] = ['OAI-SearchBot', 'Claude-SearchBot', 'PerplexityBot'].some((a) => robotsBlocks(robotsText, a));
   const llms = await get(`${origin}/llms.txt`);
-  truth['llms-txt-missing'] = !(llms.status === 200 && !/html/.test(llms.type) && !/^\s*</.test(llms.body));
+  // The file, not just a 200 (rankcli #44): at /llms.txt after redirects, text, not empty,
+  // not HTML, JSON or binary.
+  const llmsBody = llms.body.trim();
+  const llmsIsFile = llms.status === 200
+    && (!llms.url || new URL(llms.url).pathname === '/llms.txt')
+    && (!llms.type || /^(text\/plain|text\/markdown|text\/x-markdown|application\/octet-stream)/i.test(llms.type))
+    && llmsBody.length > 0
+    && !/^\s*</.test(llmsBody)
+    && !/[\u0000\uFFFD]/.test(llmsBody.slice(0, 4096))
+    && !(/^[[{]/.test(llmsBody) && (() => { try { JSON.parse(llmsBody); return true; } catch { return false; } })());
+  truth['llms-txt-missing'] = !llmsIsFile;
   const sitemapUrls = [...robotsText.matchAll(/^\s*sitemap:\s*(\S+)/gim)].map((m) => m[1]);
   let sitemapFound = false;
   for (const u of [...sitemapUrls.slice(0, 3), `${origin}/sitemap.xml`, `${origin}/sitemap_index.xml`, `${origin}/sitemap-index.xml`]) {

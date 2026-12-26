@@ -27,7 +27,7 @@ export const DETECTS = {
     'soft-404': ['SOFT_404', 'SOFT_404_CATCH_ALL'],
     'sitemap-shell': ['SITEMAP_MISSING', 'SITEMAP_INVALID'],
     'sitemap-missing': ['SITEMAP_MISSING', 'ASTRO_NO_SITEMAP'],
-    'llms-shell': ['LLMS_TXT_MISSING', 'LLMS_TXT_INVALID'],
+    'llms-shell': ['LLMS_TXT_MISSING', 'LLMS_TXT_SERVES_HTML', 'LLMS_TXT_INVALID'],
     'canonical-staging': ['CANONICAL_CROSS_DOMAIN'],
     'canonical-relative': ['CANONICAL_RELATIVE', 'ASTRO_NO_SITE_CONFIG'],
     'og-image-404': ['SOCIAL_IMAGE_UNREACHABLE'],
