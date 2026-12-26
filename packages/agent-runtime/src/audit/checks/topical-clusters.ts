@@ -376,10 +376,13 @@ export function analyzeTopicalClusters(
       code: 'HIGH_ORPHAN_RISK',
       severity: 'warning',
       category: 'on-page',
-      title: 'Page may be an orphan page',
-      description: 'This page has very few internal links, making it hard to discover.',
-      impact: 'Orphan pages are difficult for search engines to find and may not get indexed.',
-      howToFix: 'Ensure this page is linked from navigation, category pages, or related content.',
+      // What this measures is the links on the page, not links to it: on its own it cannot say a
+      // page is an orphan. The site audit drops it for any page another audited page links to
+      // (rankcli #52); ORPHAN_PAGES is the finding about incoming links.
+      title: 'Few internal links in the page content',
+      description: 'This page links to very few other pages from its content, and no other audited page was seen linking to it.',
+      impact: 'Pages with few internal connections are harder for crawlers to reach and pass little context between pages.',
+      howToFix: 'Link this page from related pages, and link from it to related content, not only through the navigation.',
       affectedUrls: [url],
       details: {
         contentLinks: contentInternalLinks.length,

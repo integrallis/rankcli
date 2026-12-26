@@ -7,7 +7,7 @@ vi.mock('./engine.js', () => ({ runFullAudit: (...args: unknown[]) => runFullAud
 const discoverPagesFromSitemap = vi.fn();
 vi.mock('./discovery/sitemap.js', () => ({ discoverPagesFromSitemap: (...args: unknown[]) => discoverPagesFromSitemap(...args) }));
 
-import { auditSite, mergeIssues, buildLinkGraph, linkGraphIssues, duplicateMetadataIssues, type SiteAuditProgress, canonicalPageUrl } from './site-audit.js';
+import { auditSite, mergeIssues, buildLinkGraph, linkGraphIssues, duplicateMetadataIssues, type SiteAuditProgress, canonicalPageUrl, dropLinkedOrphanRisk } from './site-audit.js';
 
 const report = (url: string, overall: number, issues: Array<{ code: string; severity: string }>): AuditReport => ({
   url,
@@ -218,5 +218,33 @@ describe('duplicate titles and descriptions across pages (rankcli #46)', () => {
       page('https://example.com/gone', 'A', 'Page A', { statusCode: 404 }),
       page('https://example.com/a/', 'A', 'Page A'),
     ])).toEqual([]);
+  });
+});
+
+describe('HIGH_ORPHAN_RISK and the link graph (rankcli #52)', () => {
+  const risk = (urls: string[]) => ({ code: 'HIGH_ORPHAN_RISK', severity: 'warning', category: 'on-page', title: '', description: '', impact: '', howToFix: '', affectedUrls: urls }) as any;
+  const home = 'https://example.com/';
+
+  it('is dropped for the homepage and for pages another audited page links to', () => {
+    const audited = new Map([
+      ['https://example.com/', ['https://example.com/pricing']],
+      ['https://example.com/pricing', ['https://example.com/']],
+      ['https://example.com/lonely', ['https://example.com/', 'https://example.com/lonely']],
+    ]);
+    const issues = [risk(['https://example.com/', 'https://example.com/pricing/', 'https://example.com/lonely'])];
+    dropLinkedOrphanRisk(issues, home, audited);
+    // /lonely links only to itself and home; nothing links to it, so it keeps the finding.
+    expect(issues).toHaveLength(1);
+    expect(issues[0].affectedUrls).toEqual(['https://example.com/lonely']);
+  });
+
+  it('removes the finding when every affected page is linked', () => {
+    const audited = new Map([
+      ['https://example.com/', ['https://example.com/about']],
+      ['https://example.com/about', ['https://example.com/']],
+    ]);
+    const issues = [risk(['https://example.com/', 'https://example.com/about'])];
+    dropLinkedOrphanRisk(issues, home, audited);
+    expect(issues).toEqual([]);
   });
 });
