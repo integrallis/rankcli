@@ -10,6 +10,9 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { auditSite, type SiteAuditResult } from './site-audit.js';
 import { resetCrawlerAccessMemo } from './checks/crawler-access.js';
+import { checkLlmsTxt } from './checks/ai-readiness.js';
+import { analyzeLlmsTxt } from './checks/llms-txt.js';
+import { dedupeIssues } from './dedupe.js';
 
 const head = (title: string, extra = '') => `<head><meta charset="utf-8">
 <title>${title}</title>
@@ -167,5 +170,68 @@ describe('a correctly built site is not reported for (rankcli #34)', () => {
 
   it('made-up URLs answering 200, when unknown paths answer 404 (rankcli #45)', () => {
     expect(findings('SOFT_404_CATCH_ALL')).toEqual([]);
+  });
+});
+
+// /llms.txt answering 200 is not an llms.txt (rankcli #44). In a 500-site study a JSON reply
+// and a 1x1 GIF both passed as published llms.txt files; an empty 200, an HTML page served as
+// text/plain and a redirect to the home page fooled the check the same way.
+describe('an /llms.txt that is not the file is not reported as published (rankcli #44)', () => {
+  const GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
+  const HOME = '<!doctype html><html lang="en"><head><title>Home</title></head><body><h1>Home</h1></body></html>';
+  const cases: Array<{ name: string; route: { status: number; type?: string; body: string | Buffer; location?: string }; code: string }> = [
+    { name: 'a JSON body', route: { status: 200, type: 'application/json', body: '{"error":"not found","status":404}' }, code: 'LLMS_TXT_NOT_TEXT' },
+    { name: 'JSON served as text/plain', route: { status: 200, type: 'text/plain', body: '{"title":"Example","links":[]}' }, code: 'LLMS_TXT_NOT_TEXT' },
+    { name: 'an image', route: { status: 200, type: 'image/gif', body: GIF }, code: 'LLMS_TXT_NOT_TEXT' },
+    { name: 'an image with no content type', route: { status: 200, body: GIF }, code: 'LLMS_TXT_NOT_TEXT' },
+    { name: 'an empty 200', route: { status: 200, type: 'text/plain', body: '' }, code: 'LLMS_TXT_MISSING' },
+    { name: 'an HTML page served as text/plain', route: { status: 200, type: 'text/plain; charset=utf-8', body: HOME }, code: 'LLMS_TXT_SERVES_HTML' },
+    { name: 'a redirect to /', route: { status: 302, location: '/', body: '' }, code: 'LLMS_TXT_REDIRECTS' },
+  ];
+
+  for (const { name, route, code } of cases) {
+    it(name, async () => {
+      const srv = createServer((req, res) => {
+        const path = (req.url || '/').split('?')[0];
+        if (path === '/llms.txt') {
+          const headers: Record<string, string> = {};
+          if (route.type) headers['content-type'] = route.type;
+          if (route.location) headers.location = route.location;
+          res.writeHead(route.status, headers);
+          res.end(route.body);
+          return;
+        }
+        if (path === '/') {
+          res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+          res.end(HOME);
+          return;
+        }
+        res.writeHead(404, { 'content-type': 'text/plain' });
+        res.end('not found');
+      });
+      await new Promise<void>((resolve) => srv.listen(0, '127.0.0.1', () => resolve()));
+      const origin = `http://127.0.0.1:${(srv.address() as AddressInfo).port}`;
+      try {
+        const readiness = await checkLlmsTxt(origin);
+        const analysis = await analyzeLlmsTxt(origin);
+        expect(readiness.data.exists).toBe(false);
+        expect(analysis.data.exists).toBe(false);
+        const codes = dedupeIssues([...readiness.issues, ...analysis.issues]).map((i) => i.code);
+        expect(codes).toEqual([code]);
+      } finally {
+        await new Promise<void>((resolve) => srv.close(() => resolve()));
+      }
+    });
+  }
+
+  it('while the fixture site\'s real llms.txt is published and valid', async () => {
+    const readiness = await checkLlmsTxt(base);
+    const analysis = await analyzeLlmsTxt(base);
+    expect(readiness.data).toMatchObject({ exists: true, valid: true });
+    expect(analysis.data.exists).toBe(true);
+    const codes = [...readiness.issues, ...analysis.issues].map((i) => i.code);
+    for (const c of ['LLMS_TXT_MISSING', 'LLMS_TXT_INVALID', 'LLMS_TXT_SERVES_HTML', 'LLMS_TXT_REDIRECTS', 'LLMS_TXT_NOT_TEXT', 'AI_NO_LLMS_TXT', 'AI_LLMS_TXT_NO_TITLE']) {
+      expect(codes).not.toContain(c);
+    }
   });
 });

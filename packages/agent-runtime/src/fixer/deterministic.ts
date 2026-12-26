@@ -171,14 +171,18 @@ export function buildDeterministicFixes(input: DeterministicFixInput): Determini
     addressed.push('SITEMAP_MISSING');
   }
 
-  if (has('LLMS_TXT_MISSING') && !input.existing.llmsTxt) {
+  // An SPA catch-all or a catch-all redirect also means there is no file, and a real file in
+  // the static folder is served ahead of either. LLMS_TXT_NOT_TEXT is left out: something
+  // (an API route, a pixel) answers the path, and a file next to it can clash with it.
+  const llmsCodes = ['LLMS_TXT_MISSING', 'LLMS_TXT_SERVES_HTML', 'LLMS_TXT_REDIRECTS'];
+  if (has(...llmsCodes) && !input.existing.llmsTxt) {
     files.push({
       path: `${served}llms.txt`,
       content: llmsTxt(input.siteName, base, description, pages),
       message: 'fix(seo): add llms.txt for AI assistants',
       action: 'created',
     });
-    addressed.push('LLMS_TXT_MISSING');
+    addressed.push(...llmsCodes.filter((code) => has(code)));
   }
 
   // The only existing file touched, and only by insertion. Skipped when the page already

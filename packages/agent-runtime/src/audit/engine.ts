@@ -64,6 +64,7 @@ import { analyzeUrlSafety } from './checks/url-safety.js';
 import { analyzeTrackingVerification } from './checks/tracking-verification.js';
 import { metaRefreshTarget } from './meta-refresh.js';
 import { dedupeIssues } from './dedupe.js';
+import { applyFrameworkAdvice } from './framework-advice.js';
 
 export interface AuditOptions {
   url: string;
@@ -510,8 +511,8 @@ export async function runFullAudit(options: AuditOptions): Promise<AuditReport> 
   // its own separate "Phase 2.5" on top of runFullAudit's results); every
   // server-side audit (free-audit, run-audit, webhook-triggered CI audits)
   // never got framework-specific issues at all.
+  const frameworkInfo = detectFramework({ html, headers });
   asyncChecks.push(safeAsyncIssues('Framework Detection', async () => {
-    const frameworkInfo = detectFramework({ html, headers });
     if (frameworkInfo.framework === 'unknown') return [];
     // A noindex page is exempt from the checks that only matter for search
     // visibility - see FrameworkCheck.indexable_only.
@@ -604,7 +605,9 @@ export async function runFullAudit(options: AuditOptions): Promise<AuditReport> 
     }
     pageIssues = kept;
   }
-  const issues = dedupeIssues(pageIssues);
+  // A generic finding caused by a framework setting gets that setting as its fix (rankcli #66).
+  // Before dedupe: the SvelteKit rule reads CLIENT_SIDE_RENDERING's companions as reported.
+  const issues = dedupeIssues(applyFrameworkAdvice(pageIssues, frameworkInfo.framework));
 
   // ========== CREATE PAGE AUDIT ==========
   pages.push({

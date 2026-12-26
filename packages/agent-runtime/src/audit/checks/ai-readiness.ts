@@ -6,6 +6,7 @@ import * as cheerio from 'cheerio';
 import type { AuditIssue } from '../types.js';
 import { ISSUE_DEFINITIONS } from '../types.js';
 import { checkAgentExperience, type AgentExperienceData } from './agent-experience.js';
+import { classifyLlmsTxtResponse, type LlmsTxtResponseKind } from './llms-txt.js';
 import { KNOWN_BOTS, type BotClass, type KnownBot } from './ai-bots.js';
 
 export interface LlmsTxtResult {
@@ -46,6 +47,15 @@ export interface AIReadinessData {
   agentExperience: AgentExperienceData;
 }
 
+/** The finding for each way /llms.txt can answer without being the file. */
+const LLMS_TXT_NOT_PUBLISHED: Record<Exclude<LlmsTxtResponseKind, 'published'>, { code: keyof typeof ISSUE_DEFINITIONS; error: string }> = {
+  'not-found': { code: 'LLMS_TXT_MISSING', error: 'File not found' },
+  empty: { code: 'LLMS_TXT_MISSING', error: 'File not found (the site answered 200 with an empty body)' },
+  html: { code: 'LLMS_TXT_SERVES_HTML', error: 'File not found (the site served an HTML page)' },
+  redirect: { code: 'LLMS_TXT_REDIRECTS', error: 'File not found (the site redirected to another page)' },
+  'non-text': { code: 'LLMS_TXT_NOT_TEXT', error: 'File not found (the site served non-text content)' },
+};
+
 /**
  * Check for llms.txt file
  * See: https://llmstxt.org/
@@ -60,50 +70,40 @@ export async function checkLlmsTxt(baseUrl: string): Promise<{ issues: AuditIssu
       validateStatus: () => true,
     });
 
-    if (response.status === 404 || response.status >= 400) {
+    // A 200 is not evidence the file exists (rankcli #44): a single-page app answers every
+    // unknown path with its own HTML, a catch-all redirect lands on the home page, and some
+    // hosts answer JSON or an image. Each of those used to be validated as an llms.txt and
+    // reported as "invalid" - or, for JSON and images, passed as a valid one.
+    const verdict = classifyLlmsTxtResponse(response, url);
+    if (verdict.kind !== 'published' || verdict.text === undefined) {
+      const notPublished = LLMS_TXT_NOT_PUBLISHED[verdict.kind as Exclude<LlmsTxtResponseKind, 'published'>];
       issues.push({
-        ...ISSUE_DEFINITIONS.LLMS_TXT_MISSING,
+        ...ISSUE_DEFINITIONS[notPublished.code],
         affectedUrls: [url],
+        details: {
+          status: response.status,
+          ...(verdict.contentType ? { contentType: verdict.contentType } : {}),
+          ...(verdict.finalUrl ? { redirectsTo: verdict.finalUrl } : {}),
+        },
       });
-      return {
-        issues,
-        data: { exists: false, valid: false, errors: ['File not found'] },
-      };
+      return { issues, data: { exists: false, valid: false, errors: [notPublished.error] } };
     }
 
-    const content = response.data as string;
+    const content = verdict.text;
 
-    // A single-page app answers 200 with its own HTML for any unknown path, so a 2xx here
-    // is not evidence the file exists. Without this the SPA shell was validated as an
-    // llms.txt and reported as invalid - "no title", "no description" - for a file the site
-    // never had, sending the user to fix something that wasn't there.
-    if (looksLikeHtmlFallback(content, response.headers?.['content-type'])) {
-      issues.push({
-        ...ISSUE_DEFINITIONS.LLMS_TXT_MISSING,
-        affectedUrls: [url],
-      });
-      return { issues, data: { exists: false, valid: false, errors: ['File not found (the site served HTML)'] } };
-    }
-
-    // Basic validation of llms.txt format
-    // Expected format starts with # followed by site name, then markdown content
-    const lines = content.split('\n').filter((line) => line.trim());
+    // The llms.txt format: a "# " title in the first lines, then markdown links or "## " sections.
+    const lines = content.split('\n').map((line) => line.trim()).filter(Boolean);
     const errors: string[] = [];
     let valid = true;
 
-    // Check if it starts with a title (# Site Name)
-    if (lines.length === 0) {
-      errors.push('File is empty');
-      valid = false;
-    } else if (!lines[0].startsWith('#')) {
+    if (!lines.slice(0, 5).some((line) => /^# \S/.test(line))) {
       errors.push('File should start with a markdown heading (# Site Name)');
       valid = false;
     }
 
-    // Check for common sections
-    const hasDescription = content.toLowerCase().includes('## ') || content.length > 50;
-    if (!hasDescription) {
-      errors.push('File should contain meaningful content describing your site for AI');
+    const hasLinksOrSections = /\[[^\]]+\]\([^)]+\)/.test(content) || lines.some((line) => line.startsWith('## '));
+    if (!hasLinksOrSections) {
+      errors.push('File should contain markdown links or "## " sections');
       valid = false;
     }
 

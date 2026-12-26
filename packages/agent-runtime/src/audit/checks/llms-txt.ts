@@ -17,7 +17,7 @@
  * - [Link Text](url): Description
  */
 
-import { httpGet, looksLikeHtmlFallback } from '../../utils/http.js';
+import { httpGet, looksLikeHtmlFallback, type HttpResponse } from '../../utils/http.js';
 import type { AuditIssue } from '../types.js';
 import { isDefinitelyBroken } from './links.js';
 
@@ -34,6 +34,80 @@ export interface LlmsTxtData {
   };
   contentLength: number;
   brokenLinks?: string[];
+}
+
+/**
+ * What a request for /llms.txt (or /llms-full.txt) got back. Only `published` is the file:
+ * a 200 is not enough on its own (rankcli #44). In a 500-site study a JSON reply and a 1x1 GIF
+ * both passed as llms.txt files, and an SPA catch-all or a redirect to the home page answers
+ * 200 for any path.
+ */
+export type LlmsTxtResponseKind =
+  | 'published'   // 200, UTF-8 text, at the path that was asked for
+  | 'not-found'   // 4xx/5xx
+  | 'redirect'    // 200 only after a redirect to another path
+  | 'html'        // an HTML page, whatever the content type says
+  | 'non-text'    // JSON, an image, binary data
+  | 'empty';      // 200 with nothing in it
+
+export interface LlmsTxtResponseClass {
+  kind: LlmsTxtResponseKind;
+  /** The body, when it is text. */
+  text?: string;
+  /** Where the request ended up, for a redirect. */
+  finalUrl?: string;
+  contentType?: string;
+}
+
+const TEXT_TYPES = /^(text\/plain|text\/markdown|text\/x-markdown)\b/i;
+
+/**
+ * Sort a /llms.txt response into the file or one of the ways a site answers without one.
+ * Plain text that is a file but does not follow the convention (no "# " title, no links) is
+ * `published`: it is reported as malformed by the structure checks, not as missing.
+ */
+export function classifyLlmsTxtResponse(
+  response: Pick<HttpResponse<unknown>, 'status' | 'data' | 'headers' | 'url'>,
+  requestedUrl: string
+): LlmsTxtResponseClass {
+  const contentType = response.headers?.['content-type'] || '';
+  if (response.status !== 200) return { kind: 'not-found', contentType };
+
+  const requestedPath = new URL(requestedUrl).pathname;
+  if (response.url) {
+    try {
+      const finalPath = new URL(response.url).pathname;
+      if (finalPath !== requestedPath) return { kind: 'redirect', finalUrl: response.url, contentType };
+    } catch {
+      // An unparseable final URL tells us nothing; judge the body.
+    }
+  }
+
+  // httpGet parses application/json into an object.
+  if (typeof response.data !== 'string') return { kind: 'non-text', contentType };
+  const body = response.data;
+
+  if (looksLikeHtmlFallback(body, contentType)) return { kind: 'html', contentType };
+  if (contentType && !TEXT_TYPES.test(contentType)) {
+    // Some hosts serve .txt as application/octet-stream; let the body decide those.
+    if (!/^application\/octet-stream\b/i.test(contentType)) return { kind: 'non-text', contentType };
+  }
+  // Bytes that did not decode as UTF-8 text (an image, a zip) come back as U+FFFD or NUL.
+  if (/[\u0000\uFFFD]/.test(body.slice(0, 4096))) return { kind: 'non-text', contentType };
+  const trimmed = body.trim();
+  if (!trimmed) return { kind: 'empty', contentType };
+  // HTML served as text/plain still is an HTML page.
+  if (/^<(!doctype html|html|head|body)\b/i.test(trimmed)) return { kind: 'html', contentType };
+  // JSON served as text/plain.
+  if (/^[[{]/.test(trimmed)) {
+    try {
+      JSON.parse(trimmed);
+      return { kind: 'non-text', contentType };
+    } catch {
+      // Not JSON: a markdown file can start with a link in brackets.
+    }
+  }
+  return { kind: 'published', text: body, contentType };
 }
 
 // Bounds how many links we probe per audit - llms.txt files are meant to be
@@ -111,13 +185,14 @@ export async function analyzeLlmsTxt(
       validateStatus: () => true,
     });
 
-    // A 200 is not the file: an SPA catch-all answers every unknown path with its own HTML.
-    // Treated as content, that shell was analysed as an llms.txt and reported as having no
-    // title, no description and too few links - three findings about a file that isn't there.
-    // The same guard lives in ai-readiness.ts's checkLlmsTxt; both checks fetch this file.
-    if (response.status === 200 && !looksLikeHtmlFallback(response.data, response.headers?.['content-type'])) {
+    // A 200 is not the file: an SPA catch-all answers every unknown path with its own HTML, a
+    // redirect lands on the home page, and some hosts answer JSON or an image. Treated as
+    // content, any of those was analysed as an llms.txt (rankcli #44). ai-readiness.ts's
+    // checkLlmsTxt reports which of these it was; this analyzer only judges a real file.
+    const main = classifyLlmsTxtResponse(response, llmsTxtUrl);
+    if (main.kind === 'published' && main.text !== undefined) {
       exists = true;
-      content = response.data as string;
+      content = main.text;
       contentLength = content.length;
       structure = analyzeStructure(content);
     }
@@ -128,7 +203,7 @@ export async function analyzeLlmsTxt(
       validateStatus: () => true,
     });
 
-    if (fullResponse.status === 200 && !looksLikeHtmlFallback(fullResponse.data, fullResponse.headers?.['content-type'])) {
+    if (classifyLlmsTxtResponse(fullResponse, llmsFullUrl).kind === 'published') {
       fullVersionExists = true;
     }
   } catch {
