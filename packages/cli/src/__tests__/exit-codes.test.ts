@@ -99,7 +99,11 @@ describe.skipIf(!built && !process.env.CI)('rankcli audit exit codes (built CLI)
   it('exits 3 when the URL answers 503', async () => {
     const { code, stdout } = await run(['audit', '--url', `${base}/down`, '--max-pages', '1', '-o', 'json']);
     expect(code).toBe(3);
-    expect(JSON.parse(stdout).score).toBe(0);
+    // Not fetched, so not scored (rankcli #78): null, with the status, rather than a 0.
+    const report = JSON.parse(stdout);
+    expect(report.score).toBeNull();
+    expect(report.fetchStatus).toBe(503);
+    expect(report.pages[0].score).toBeNull();
   }, 60000);
 
   it('sends --header and --cookie with every request to the site', async () => {
@@ -202,7 +206,9 @@ describe.skipIf(!built && !process.env.CI)('rankcli audit exit codes (built CLI)
     const { code, stdout } = await run(['audit', '--url', `http://127.0.0.1:${port}/`, '--max-pages', '1', '-o', 'json']);
     expect(code).toBe(3);
     const report = JSON.parse(stdout);
-    expect(report.score).toBe(0);
+    expect(report.score).toBeNull();
+    expect(report.fetchStatus).toBeNull();
+    expect(report.error).toMatch(/could not be fetched \(no response\)/);
     expect(report.issues.map((i: { code: string }) => i.code)).toContain('FETCH_ERROR');
   }, 60000);
 });

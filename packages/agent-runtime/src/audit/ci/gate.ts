@@ -18,7 +18,7 @@ export type FailOnLevel = (typeof FAIL_ON_LEVELS)[number];
 /** 'critical' and 'info' exist in the severity type as well. */
 export const SEVERITY_RANK: Record<string, number> = { critical: 4, error: 3, warning: 2, notice: 1, info: 1 };
 
-export type ScoreCategory = keyof HealthScore;
+export type ScoreCategory = Exclude<keyof HealthScore, 'notMeasured'>;
 
 export const SCORE_CATEGORIES: ScoreCategory[] = [
   'overall', 'crawlability', 'indexability', 'onPage', 'content', 'links', 'performance',

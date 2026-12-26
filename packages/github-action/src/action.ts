@@ -165,7 +165,7 @@ export function summarize(url: string, result: SiteAuditResult, issues: AuditIss
     summary.categories[issue.category].issues++;
   }
   const hs = result.primaryReport.healthScore;
-  const categoryScoreMap: Record<string, keyof HealthScore> = {
+  const categoryScoreMap: Record<string, Exclude<keyof HealthScore, 'notMeasured'>> = {
     'on-page': 'onPage',
     crawlability: 'crawlability',
     indexability: 'indexability',

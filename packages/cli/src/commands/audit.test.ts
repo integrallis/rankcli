@@ -70,7 +70,7 @@ vi.mock('@rankcli/agent-runtime', async (importOriginal) => {
       return {
         primaryReport: report,
         issues,
-        pages: [{ url: options.url, score, errors: 0, warnings: 0, notices: 0 }],
+        pages: [{ url: options.url, score: report.healthScore?.notMeasured?.includes('overall') ? null : score, errors: 0, warnings: 0, notices: 0 }],
         score,
         pagesAudited: 1,
         pagesDiscovered: 1,
@@ -252,7 +252,35 @@ describe('Audit Command', () => {
       await expect(audit({ url: 'https://example.com', output: 'json' })).resolves.toBe(EXIT_CODES.AUDIT_FAILED);
       const parsed = JSON.parse(consoleLogSpy.mock.calls.at(-1)![0] as string);
       expect(parsed.exitCode).toBe(EXIT_CODES.AUDIT_FAILED);
-      expect(parsed.error).toBe('Page returns HTTP 500');
+      expect(parsed.error).toMatch(/could not be fetched/);
+      expect(parsed.score).toBeNull();
+    });
+
+    // nytimes.com answers 403 to the CLI and read 0/100 (rankcli #78). A page that could not be
+    // fetched has no score: null, with the status, so nobody reads it as a real 0.
+    it('gives no score when the page refused the request', async () => {
+      const zero = { overall: 0, crawlability: 100, indexability: 0, onPage: 0, content: 0, links: 0, performance: 0, security: 0, aiReadiness: 0, social: 0, localSeo: 0, accessibility: 0 };
+      mockRunFullAudit.mockResolvedValue({
+        ...mockReport,
+        healthScore: { ...zero, notMeasured: ['overall', 'indexability', 'onPage', 'content', 'links', 'performance', 'security', 'aiReadiness', 'social', 'localSeo', 'accessibility'] },
+        issues: [{ code: 'HTTP_ERROR_STATUS', severity: 'error', category: 'indexability', title: 'Page returns HTTP 403', description: '', details: { statusCode: 403 } }],
+      });
+
+      await expect(audit({ url: 'https://example.com', output: 'json' })).resolves.toBe(EXIT_CODES.AUDIT_FAILED);
+      const parsed = JSON.parse(consoleLogSpy.mock.calls.at(-1)![0] as string);
+      expect(parsed.score).toBeNull();
+      expect(parsed.fetchStatus).toBe(403);
+      expect(parsed.error).toMatch(/could not be fetched.*403/i);
+      expect(parsed.healthScores.overall).toBeNull();
+      expect(parsed.healthScores.performance).toBeNull();
+      expect(parsed.healthScores.crawlability).toBe(100);
+      expect(parsed.pages[0].score).toBeNull();
+
+      consoleLogSpy.mockClear();
+      await audit({ url: 'https://example.com' });
+      const printed = consoleLogSpy.mock.calls.map(c => String(c[0])).join('\n');
+      expect(printed).toMatch(/not scored/i);
+      expect(printed).not.toMatch(/0\/100/);
     });
   });
 

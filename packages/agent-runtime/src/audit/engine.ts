@@ -644,9 +644,14 @@ function createReport(
   // except crawlability (robots.txt/sitemap were genuinely checked): an
   // unreachable site used to score 91 and pass any score gate.
   if (pageFailure) {
-    for (const key of Object.keys(healthScore) as (keyof HealthScore)[]) {
-      if (key !== 'crawlability') healthScore[key] = 0;
+    const notMeasured: NonNullable<HealthScore['notMeasured']> = [];
+    for (const key of Object.keys(healthScore) as NonNullable<HealthScore['notMeasured']>) {
+      if (key === 'crawlability') continue;
+      healthScore[key] = 0;
+      notMeasured.push(key);
     }
+    // The zeros are placeholders, not scores: say so, so no report reads them as a real 0.
+    healthScore.notMeasured = notMeasured;
   }
 
   // Count issues by severity
@@ -681,6 +686,8 @@ function createReport(
   };
 }
 
+const MEASURED_PERFORMANCE_CODES = new Set(['SLOW_PAGE', 'SLOW_TTFB', 'LCP_POOR', 'CLS_POOR']);
+
 export function calculateHealthScore(issues: AuditIssue[]): HealthScore {
   // Weight issues by severity
   const weights: Record<string, number> = { critical: 15, error: 10, warning: 3, info: 1, notice: 1 };
@@ -704,9 +711,13 @@ export function calculateHealthScore(issues: AuditIssue[]): HealthScore {
     'accessibility': 0,
   };
 
+  // Performance findings measured by timing a request or from field data, as opposed to read
+  // from the HTML (DOM size, image attributes, resource hints, request counts).
+  let measuredPerformance = 0;
   for (const issue of issues) {
     const deduction = weights[issue.severity];
     categoryDeductions[issue.category] = (categoryDeductions[issue.category] || 0) + deduction;
+    if (issue.category === 'performance' && MEASURED_PERFORMANCE_CODES.has(issue.code)) measuredPerformance += deduction;
   }
 
   // Calculate scores (100 - deductions, min 0)
@@ -722,7 +733,14 @@ export function calculateHealthScore(issues: AuditIssue[]): HealthScore {
   const onPage = Math.max(0, 100 - (categoryDeductions['on-page'] * 3 + categoryDeductions['structured-data']));
   const content = Math.max(0, 100 - categoryDeductions.content * 3);
   const links = Math.max(0, 100 - categoryDeductions.links * 3);
-  const performance = Math.max(0, 100 - categoryDeductions.performance * 4);
+  // Measured slowness keeps multiplier 4; what the HTML suggests gets 1. A page audit counts 24
+  // HTML performance hints, several of them one condition seen twice (DOM_SIZE_LARGE and
+  // DOM_SIZE_EXCESSIVE, IMAGES_MISSING_DIMENSIONS and IMAGES_MANY_MISSING_DIMENSIONS), and at 4
+  // each the score sat at 0 for react.dev, github.com, stripe.com, vercel.com, shopify.com,
+  // cnn.com and astro.build on 2026-12-26 with no timing finding among them (rankcli #77). The
+  // same pages read 55 to 74 at 1; a slow TTFB alone still costs 40.
+  const performanceHints = categoryDeductions.performance - measuredPerformance;
+  const performance = Math.max(0, 100 - (measuredPerformance * 4 + performanceHints));
   const security = Math.max(0, 100 - categoryDeductions.security * 5);
   // Multiplier 1, not 3, because this category has three to four times as many checks as any
   // other - 15 to 27 fire on a typical page, most of them 'aspirational content' notices (no

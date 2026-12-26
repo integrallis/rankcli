@@ -452,6 +452,21 @@ export async function audit(options: AuditOptions): Promise<number> {
 
     // ===== PHASE 4: Gate =====
     const healthScores = primaryReport.healthScore ?? { overall: score };
+    // A page that could not be fetched has no score, not a score of 0 (rankcli #78): null in
+    // every format, with the status, and the categories that were not measured as null.
+    const fetchStatus = pageFailure ? ((pageFailure.details as { statusCode?: number } | undefined)?.statusCode ?? null) : undefined;
+    const reportedScore: number | null = pageFailure ? null : score;
+    const failureMessage = pageFailure
+      ? `The page could not be fetched (${fetchStatus ? `HTTP ${fetchStatus}` : 'no response'}), so it has no score`
+      : undefined;
+    const notMeasured = new Set<string>(primaryReport.healthScore?.notMeasured ?? []);
+    if (pageFailure) notMeasured.add('overall');
+    const reportedHealthScores = primaryReport.healthScore
+      ? Object.fromEntries(Object.entries(primaryReport.healthScore).map(([k, v]) => [k, k !== 'notMeasured' && notMeasured.has(k) ? null : v]))
+      : primaryReport.healthScore;
+    const numericHealthScores = reportedHealthScores
+      ? Object.fromEntries(Object.entries(reportedHealthScores).filter(([, v]) => typeof v === 'number')) as Record<string, number>
+      : undefined;
     const gateResult = evaluateGate(spec, diff ? diff.added : mergedIssues, { ...healthScores, overall: score }, { newOnly: !!diff });
     const gated = isGated(spec);
     const exitCode = pageFailure
@@ -470,11 +485,11 @@ export async function audit(options: AuditOptions): Promise<number> {
         url,
         issues: mergedIssues,
         toolVersion: VERSION,
-        score,
-        healthScores,
+        score: reportedScore ?? undefined,
+        healthScores: numericHealthScores,
         fileFor: pageUrl => files[pageUrl],
         exitCode,
-        error: pageFailure?.title,
+        error: failureMessage,
         baselineKeys,
       }), null, 2));
       for (const failure of gateResult.failures) console.error(`Gate failed: ${failure}`);
@@ -488,11 +503,11 @@ export async function audit(options: AuditOptions): Promise<number> {
         failOn: spec.failOn,
         isNew: diff ? isNew : undefined,
         checksPassed: primaryReport.summary?.passed ?? 0,
-        score,
+        score: reportedScore ?? undefined,
         durationMs: totalTime,
         timestamp: new Date(startTime).toISOString(),
         gateFailures: gateResult.failures,
-        error: pageFailure?.title,
+        error: failureMessage,
       }));
       for (const failure of gateResult.failures) console.error(`Gate failed: ${failure}`);
       return exitCode;
@@ -509,7 +524,8 @@ export async function audit(options: AuditOptions): Promise<number> {
         url,
         timestamp: new Date(startTime).toISOString(),
         cliVersion: VERSION,
-        score,
+        score: reportedScore,
+        ...(fetchStatus !== undefined && { fetchStatus }),
         pagesAudited: successCount,
         pages: siteResult.pages,
         discovery: siteResult.discovery,
@@ -523,11 +539,11 @@ export async function audit(options: AuditOptions): Promise<number> {
         issues: mergedIssues,
         ...(ignored.length > 0 && { ignored }),
         ...(baselineSummary && { baseline: baselineSummary }),
-        healthScores: primaryReport.healthScore,
+        healthScores: reportedHealthScores,
         notes: { aiReadiness: AI_READINESS_NOTE },
         aiAnalysis,
         ...(aiError && { aiError }),
-        ...(pageFailure && { error: pageFailure.title }),
+        ...(failureMessage && { error: failureMessage }),
         ...(gated && { gate: gateResult }),
         exitCode,
         // Include cloud sync info if synced
@@ -544,11 +560,12 @@ export async function audit(options: AuditOptions): Promise<number> {
     } else if (format === 'llm') {
       console.log(renderForAgent({
         url,
-        score,
+        score: reportedScore,
+        notScoredReason: failureMessage,
         pagesAudited: successCount,
         cliVersion: VERSION,
         issues: mergedIssues,
-        healthScores: primaryReport.healthScore as unknown as Record<string, number> | undefined,
+        healthScores: numericHealthScores,
         framework: frameworkName,
         dir: settings.dir,
         gated,
@@ -563,11 +580,12 @@ export async function audit(options: AuditOptions): Promise<number> {
     } else if (format === 'prompt') {
       console.log(renderFixPrompt({
         url,
-        score,
+        score: reportedScore,
+        notScoredReason: failureMessage,
         pagesAudited: successCount,
         cliVersion: VERSION,
         issues: mergedIssues,
-        healthScores: primaryReport.healthScore as unknown as Record<string, number> | undefined,
+        healthScores: numericHealthScores,
         framework: frameworkName,
         dir: settings.dir,
         gated,
@@ -587,9 +605,13 @@ export async function audit(options: AuditOptions): Promise<number> {
       console.log(chalk.bold('═'.repeat(60)));
 
       // Score
-      const scoreColor = score >= 80 ? chalk.green : score >= 60 ? chalk.yellow : chalk.red;
-      const delta = baseline?.score !== undefined ? ` ${chalk.dim(`(baseline ${baseline.score}, ${score - baseline.score >= 0 ? '+' : ''}${score - baseline.score})`)}` : '';
-      console.log(`\n  ${chalk.bold('Score:')} ${scoreColor.bold(score + '/100')}${delta}`);
+      if (failureMessage) {
+        console.log(`\n  ${chalk.bold('Score:')} ${chalk.red.bold('not scored')} ${chalk.dim(`- ${failureMessage.replace(/^The page/, 'the page').replace(/, so it has no score$/, '')}`)}`);
+      } else {
+        const scoreColor = score >= 80 ? chalk.green : score >= 60 ? chalk.yellow : chalk.red;
+        const delta = baseline?.score !== undefined ? ` ${chalk.dim(`(baseline ${baseline.score}, ${score - baseline.score >= 0 ? '+' : ''}${score - baseline.score})`)}` : '';
+        console.log(`\n  ${chalk.bold('Score:')} ${scoreColor.bold(score + '/100')}${delta}`);
+      }
 
       // Stats
       console.log(`  ${chalk.bold('Pages audited:')} ${successCount}${siteResult.discovery.source === 'sitemap' ? chalk.dim(' (from the sitemap)') : ''}`);
@@ -603,7 +625,7 @@ export async function audit(options: AuditOptions): Promise<number> {
       }
 
       // Health scores
-      if (primaryReport.healthScore) {
+      if (primaryReport.healthScore && !pageFailure) {
         console.log('\n' + chalk.bold('  Health Scores:'));
         const hs = primaryReport.healthScore;
         const bar = (score: number) => {

@@ -23,7 +23,7 @@ npx -y @rankcli/cli audit --url https://example.com --max-pages 5 -o json > afte
 - With nothing to compare: the report alone. `--max-pages` defaults to 5 (the sitemap seeds
   the list); `1` for one page. `--dir dist --url https://example.com` audits a build.
 - Exit codes: `0` ran, `1` a gate tripped, `2` bad invocation, `3` the site was unreachable or
-  answered 4xx/5xx (score 0). A `3` means fix the site, not the SEO.
+  answered 4xx/5xx (no score: `"score": null`, status in `fetchStatus`). A `3` means fix the site, not the SEO.
 
 ## 2. Read the report
 

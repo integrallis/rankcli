@@ -66,6 +66,17 @@ describe('auditSite', () => {
     expect(result?.pages).toHaveLength(2);
   });
 
+  it('gives a page that could not be fetched no score (rankcli #78)', async () => {
+    runFullAudit.mockImplementation(async ({ url }: { url: string }) => {
+      const r = report(url, 0, [{ code: 'HTTP_ERROR_STATUS', severity: 'error' }]);
+      r.healthScore.notMeasured = ['overall', 'performance'];
+      return r;
+    });
+    const result = await auditSite({ url: 'https://example.com', maxPages: 1 });
+    expect(result?.pageFailure?.code).toBe('HTTP_ERROR_STATUS');
+    expect(result?.pages[0].score).toBeNull();
+  });
+
   it('reports a page failure and returns null when nothing could be audited', async () => {
     runFullAudit.mockImplementation(async ({ url }: { url: string }) => report(url, 0, [{ code: 'HTTP_ERROR_STATUS', severity: 'error' }]));
     const failed = await auditSite({ url: 'https://example.com', maxPages: 1 });

@@ -64,6 +64,12 @@ export interface HealthScore {
   social: number;
   localSeo: number;
   accessibility: number;
+  /**
+   * Scores that were not measured: their numbers are 0 placeholders and they are left out of
+   * the overall score. A page that could not be fetched lists everything but crawlability,
+   * 'overall' included, because robots.txt and the sitemap are all that was read (rankcli #78).
+   */
+  notMeasured?: Array<Exclude<keyof HealthScore, 'notMeasured'>>;
 }
 
 /**

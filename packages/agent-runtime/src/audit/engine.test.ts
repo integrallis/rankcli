@@ -158,6 +158,9 @@ describe('runFullAudit scoring truth', () => {
     const status = report.issues.find(i => i.code === 'HTTP_ERROR_STATUS');
     expect(status?.details).toMatchObject({ statusCode: 403, likelyBotProtection: true });
     expect(status?.description).toMatch(/bot protection/);
+    // A page that refused the request has no score, only robots.txt and the sitemap were read
+    // (rankcli #78): the zeros are placeholders, and the report says which.
+    expect(report.healthScore.notMeasured).toEqual(['overall', 'indexability', 'onPage', 'content', 'links', 'performance', 'security', 'aiReadiness', 'social', 'localSeo', 'accessibility']);
   }, 60000);
 
   it('grades a noindex sign-in page only on what still matters for it (rankcli #34)', async () => {
@@ -263,5 +266,24 @@ describe('calculateHealthScore', () => {
     expect(clean.onPage - noSchema.onPage).toBe(3);
     expect(clean.onPage - noTitle.onPage).toBe(9);
     expect(clean.overall - noSchema.overall).toBeLessThanOrEqual(1);
+  });
+
+  // react.dev, github.com, stripe.com, vercel.com, shopify.com, cnn.com and astro.build all read
+  // performance 0 on CLI 0.0.66 (rankcli #77), from HTML hints alone: no timing finding fired.
+  it('does not read performance 0 from HTML hints alone', () => {
+    const hints = [
+      ...['DOM_SIZE_EXCESSIVE', 'RENDER_BLOCKING_RESOURCES', 'MISSING_PRECONNECT', 'EXCESSIVE_PRELOADS', 'IMAGES_MISSING_DIMENSIONS',
+        'IMAGES_WITHOUT_LAZY_LOAD', 'NO_RESPONSIVE_IMAGES', 'DOM_SIZE_LARGE', 'IMAGES_MANY_MISSING_DIMENSIONS', 'PAGE_RESOURCES_HIGH'].map(c => issue(c, 'warning', 'performance')),
+      issue('IMAGES_NO_ASPECT_RATIO', 'notice', 'performance'),
+      { ...issue('PAGE_RESOURCES_EXCESSIVE', 'warning', 'performance'), severity: 'error' as const },
+    ];
+    const score = calculateHealthScore(hints);
+    expect(score.performance).toBeGreaterThanOrEqual(40);
+    expect(score.notMeasured).toBeUndefined();
+  });
+
+  it('still costs a measured slow page most of the performance score', () => {
+    const slow = calculateHealthScore([{ ...issue('SLOW_TTFB', 'warning', 'performance'), severity: 'error' as const }]);
+    expect(slow.performance).toBeLessThanOrEqual(60);
   });
 });
