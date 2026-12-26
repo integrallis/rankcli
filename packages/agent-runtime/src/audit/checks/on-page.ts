@@ -282,6 +282,22 @@ export function analyzeOnPage(
     });
   }
 
+  // A relative canonical ("/pricing/") resolves against whatever host served the page. A
+  // protocol-relative one ("//example.com/x") names its host, so it is not reported. The usual
+  // cause on Astro is a missing `site` in astro.config: Astro.site is undefined and every
+  // canonical built from it comes out relative.
+  if (canonical && !/^(https?:)?\/\//i.test(canonical)) {
+    const astro = /\/_astro\/|<astro-island|data-astro-cid|name=["']?generator["']?[^>]*content=["']?Astro/i.test(html);
+    issues.push({
+      ...ISSUE_DEFINITIONS.CANONICAL_RELATIVE,
+      ...(astro && {
+        howToFix: "Set `site` in astro.config.mjs (export default defineConfig({ site: 'https://example.com' })) and build the canonical from it: new URL(Astro.url.pathname, Astro.site). Without `site`, Astro.site is undefined, canonicals and og:url come out relative, and @astrojs/sitemap writes no sitemap.",
+      }),
+      affectedUrls: [url],
+      details: { canonical, framework: astro ? 'astro' : undefined },
+    });
+  }
+
   // Check for multiple canonicals
   if (canonicalUrls.length > 1) {
     issues.push({

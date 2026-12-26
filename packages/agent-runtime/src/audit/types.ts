@@ -258,6 +258,15 @@ export const ISSUE_DEFINITIONS: Record<string, IssueDefinition> = {
     impact: 'May cause duplicate content issues if the page is accessible via multiple URLs.',
     howToFix: 'Add a self-referencing canonical tag or point to the preferred URL.',
   },
+  CANONICAL_RELATIVE: {
+    code: 'CANONICAL_RELATIVE',
+    severity: 'warning',
+    category: 'indexability',
+    title: 'Canonical URL is relative',
+    description: 'The canonical link is a relative path, not an absolute URL.',
+    impact: 'A relative canonical resolves against whatever host served the page, so on a preview, staging or mirror host it names that host as the preferred URL. Google asks for absolute canonical URLs.',
+    howToFix: 'Use the full URL, scheme and host included: <link rel="canonical" href="https://example.com/page/">.',
+  },
   CANONICAL_POINTS_TO_REDIRECT: {
     code: 'CANONICAL_POINTS_TO_REDIRECT',
     severity: 'error',
