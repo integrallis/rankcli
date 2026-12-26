@@ -43,7 +43,8 @@ const FRAMEWORK_PATTERNS: Record<string, RegExp[]> = {
   'Nuxt': [/__NUXT__/, /nuxt/, /_nuxt\//],
   'Gatsby': [/___gatsby/, /gatsby-/, /gatsby-image/],
   'Remix': [/__remix/, /remix/],
-  'SvelteKit': [/__sveltekit/, /svelte/],
+  // SvelteKit's runtime and build paths, not the bare word "svelte", which turns up in prose.
+  'SvelteKit': [/__sveltekit/, /\/_app\/immutable\//, /kit\.start\(/],
   'Angular Universal': [/ng-version/, /angular/],
   'React': [/react-root/, /data-reactroot/, /__REACT/],
   'Vue': [/data-v-/, /Vue\./, /__VUE/],
@@ -66,6 +67,9 @@ const CSR_INDICATORS = [
   { pattern: /<div id="app"><\/div>/i, weight: 3 },
   { pattern: /<div id="__next"><\/div>/i, weight: 2 }, // Empty Next.js (should have content)
   { pattern: /<div id="__nuxt"><\/div>/i, weight: 2 }, // Empty Nuxt
+  // Nuxt with ssr: false still ships a __NUXT__ payload (which reads as SSR below), marked as
+  // not server-rendered.
+  { pattern: /data-ssr=["']false["']/i, weight: 4 },
   { pattern: /<main><\/main>/i, weight: 2 },
   { pattern: /<article><\/article>/i, weight: 2 },
 
@@ -158,9 +162,12 @@ export function analyzeRendering(html: string): RenderingAnalysis {
     }
   }
 
-  // Analyze main content
-  const mainContent = $('main, article, [role="main"], .content, #content').text();
-  const bodyText = $('body').text().replace(/\s+/g, ' ').trim();
+  // Analyze main content. Text only: an inline script is not content, and SvelteKit's kit.start()
+  // bootstrap or Nuxt's __NUXT__ payload used to be enough characters to pass for a page.
+  const $text = cheerio.load(html);
+  $text('script, style, noscript, template').remove();
+  const mainContent = $text('main, article, [role="main"], .content, #content').text();
+  const bodyText = $text('body').text().replace(/\s+/g, ' ').trim();
   const mainContentCharCount = mainContent.length || bodyText.length;
 
   // Check for client-only indicators
@@ -372,6 +379,32 @@ function generateRecommendations(
 }
 
 /**
+ * How to get content into the HTML, for the framework the page was built with. A SvelteKit or
+ * Nuxt app that renders on the client has turned server rendering off; the fix is to turn it
+ * back on, not to add another framework.
+ */
+export function renderingFix(framework: string | null): string {
+  switch (framework) {
+    case 'SvelteKit':
+      return 'Server rendering is turned off. Remove `export const ssr = false` from src/routes/+layout.ts (or the +page.ts that sets it), or prerender the page with `export const prerender = true`. Keep browser-only code in onMount or behind `browser` from $app/environment.';
+    case 'Nuxt':
+      return 'Server rendering is turned off. Remove `ssr: false` from nuxt.config.ts (or set `routeRules: { \'/**\': { prerender: true } }`, or build with `nuxi generate`). Wrap browser-only components in <ClientOnly> instead of disabling SSR for the whole app.';
+    case 'Next.js':
+      return 'Render the page on the server: move "use client" down from the page to the interactive components, drop `dynamic(..., { ssr: false })` around page content, and set the title and description with `export const metadata` or `generateMetadata`.';
+    case 'Angular Universal':
+      return 'Add server rendering or prerendering: `ng add @angular/ssr`, then prerender the routes that should be indexed.';
+    case 'Astro':
+      return 'Render the content in the .astro page instead of a `client:only` component; keep client directives for the interactive parts.';
+    case 'React':
+      return 'Use Vike (vike.dev) to add SSR/SSG to your Vite React app: npm install vike vike-react, then follow the setup guide. Alternatively, migrate to Next.js or Remix.';
+    case 'Vue':
+      return 'Use Vike (vike.dev) to add SSR/SSG to your Vite Vue app: npm install vike vike-vue, then follow the setup guide. Alternatively, migrate to Nuxt.';
+    default:
+      return 'Use Vike (vike.dev) for SSR/SSG with Vite-based frameworks, or use a framework with built-in SSR support (Next.js, Nuxt, Remix, SvelteKit).';
+  }
+}
+
+/**
  * Main function: Analyze page rendering method for SEO
  */
 export function analyzeClientRendering(
@@ -384,11 +417,7 @@ export function analyzeClientRendering(
 
   // Critical: Client-side only rendering
   if (analysis.renderingMethod === 'csr' && analysis.confidence !== 'low') {
-    const howToFixByFramework = analysis.frameworkDetected === 'React'
-      ? 'Use Vike (vike.dev) to add SSR/SSG to your Vite React app: npm install vike vike-react, then follow the setup guide. Alternatively, migrate to Next.js or Remix.'
-      : analysis.frameworkDetected === 'Vue'
-      ? 'Use Vike (vike.dev) to add SSR/SSG to your Vite Vue app: npm install vike vike-vue, then follow the setup guide. Alternatively, migrate to Nuxt.'
-      : 'Use Vike (vike.dev) for SSR/SSG with Vite-based frameworks, or use a framework with built-in SSR support (Next.js, Nuxt, Remix, SvelteKit).';
+    const howToFixByFramework = renderingFix(analysis.frameworkDetected);
 
     issues.push({
       code: 'CLIENT_SIDE_RENDERING',
@@ -421,8 +450,9 @@ export function analyzeClientRendering(
         `Only ${analysis.mainContentCharCount} characters of text found in the HTML. Content may be loaded via JavaScript.`,
       impact:
         'Search engines prioritize content in the initial HTML response. JavaScript-loaded content may be missed or delayed.',
-      howToFix:
-        'Ensure main page content is present in the server-rendered HTML, not loaded via JavaScript after page load.',
+      howToFix: analysis.frameworkDetected
+        ? renderingFix(analysis.frameworkDetected)
+        : 'Ensure main page content is present in the server-rendered HTML, not loaded via JavaScript after page load.',
       affectedUrls: [url],
       details: {
         charCount: analysis.mainContentCharCount,
