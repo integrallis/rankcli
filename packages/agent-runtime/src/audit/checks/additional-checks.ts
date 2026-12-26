@@ -1,7 +1,7 @@
 // Additional SEO Checks
 // AMP detection, ads.txt, DMARC, email privacy, and more
 
-import { httpGet } from '../../utils/http.js';
+import { httpGet, looksLikeHtmlFallback } from '../../utils/http.js';
 import * as cheerio from 'cheerio';
 import type { AuditIssue } from '../types.js';
 import { ISSUE_DEFINITIONS } from '../types.js';
@@ -84,7 +84,9 @@ export async function checkAdsTxt(baseUrl: string): Promise<{ issues: AuditIssue
       validateStatus: () => true,
     });
 
-    if (response.status === 404 || response.status >= 400) {
+    // An SPA's catch-all answers /ads.txt with its HTML shell: that is no ads.txt, not a broken
+    // one (rankcli #51). Inline scripts in the shell have enough commas to pass as records.
+    if (response.status === 404 || response.status >= 400 || looksLikeHtmlFallback(response.data, response.headers['content-type'])) {
       // Not an error for most sites - only relevant for publishers
       return {
         issues,
