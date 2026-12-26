@@ -164,4 +164,8 @@ describe('a correctly built site is not reported for (rankcli #34)', () => {
   it('an unpreloaded hero image, when the only images are an SVG logo and a lazy badge (rankcli #42)', () => {
     expect(findings('HERO_IMAGE_NOT_PRELOADED')).toEqual([]);
   });
+
+  it('made-up URLs answering 200, when unknown paths answer 404 (rankcli #45)', () => {
+    expect(findings('SOFT_404_CATCH_ALL')).toEqual([]);
+  });
 });

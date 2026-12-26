@@ -13,6 +13,7 @@ import { detectFramework, getFrameworkDisplayName } from '../frameworks/index.js
 import { installRequestDefaults } from './ci/request-defaults.js';
 import { serveDirectory } from './static-site.js';
 import { ISSUE_DEFINITIONS, type AuditReport, type AuditIssue } from './types.js';
+import { looksLikeHtmlFallback } from '../utils/http.js';
 
 export type DiscoverySource = 'sitemap' | 'links' | 'none';
 
@@ -332,6 +333,45 @@ export function duplicateMetadataIssues(pages: PageMetadata[]): AuditIssue[] {
     });
   }
   return issues;
+
+/**
+ * One request for a path that cannot exist on the site. A 2xx HTML answer means every unknown
+ * URL is served as a page: an SPA host's catch-all, or a server with no 404 route. The per-page
+ * SOFT_404 check reads error wording on audited pages and cannot see this, because the
+ * catch-all serves the ordinary app shell (rankcli #45).
+ */
+export async function catchAllSoft404(url: string, timeout = 10000): Promise<AuditIssue | null> {
+  let probe: string;
+  try {
+    probe = new URL(`/__rankcli_soft404_${Math.random().toString(36).slice(2, 10)}`, url).href;
+  } catch {
+    return null;
+  }
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeout);
+    const response = await fetch(probe, {
+      signal: controller.signal,
+      redirect: 'follow',
+      headers: {
+        'User-Agent': 'RankCLI-Bot/1.0 (+https://rankcli.dev/bot)',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      },
+    });
+    const body = response.ok ? await response.text() : '';
+    clearTimeout(timeoutId);
+    if (!response.ok) return null;
+    if (!looksLikeHtmlFallback(body, response.headers.get('content-type'))) return null;
+    // A page that says it is not to be indexed is the SPA fallback done acceptably.
+    if (/<meta[^>]+name=["']?robots["']?[^>]*content=["'][^"']*noindex/i.test(body)) return null;
+    return {
+      ...ISSUE_DEFINITIONS.SOFT_404_CATCH_ALL,
+      affectedUrls: [url],
+      details: { probeUrl: probe, status: response.status, finalUrl: response.url },
+    };
+  } catch {
+    return null;
+  }
 }
 
 export async function auditSite(options: SiteAuditOptions): Promise<SiteAuditResult | null> {
@@ -502,6 +542,13 @@ async function auditPages(options: SiteAuditOptions): Promise<SiteAuditResult | 
   }
 
   if (!pageFailure) allIssues.push(duplicateMetadataIssues(metadata));
+
+  // Site-level: does a made-up URL answer 200? Not for a build directory, whose local server
+  // cannot say what the host's fallback will do.
+  if (!pageFailure && !options.staticBuild) {
+    const soft404 = await catchAllSoft404(url);
+    if (soft404) allIssues.push([soft404]);
+  }
 
   return {
     primaryReport: primary,
