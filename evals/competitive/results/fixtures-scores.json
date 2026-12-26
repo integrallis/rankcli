@@ -1,0 +1,2005 @@
+{
+ "tools": {
+  "rankcli": {
+   "label": "RankCLI",
+   "version": "0.0.65 (built from this checkout)",
+   "found": 21,
+   "total": 29,
+   "frameworkFound": 7,
+   "frameworkTotal": 11,
+   "frameworkFixRight": 3,
+   "falsePositives": 11,
+   "falsePositivesAllSeverities": 11,
+   "falseList": [
+    {
+     "fixture": "clean-control",
+     "code": "HIGH_ORPHAN_RISK",
+     "severity": "warning",
+     "reason": "Says the page \"may be an orphan\"; every page is linked from the navigation of every other page. The check counts links out of the page, not links in."
+    },
+    {
+     "fixture": "clean-control",
+     "code": "BING_SITEMAP_MISSING",
+     "severity": "warning",
+     "reason": "The sitemap is there (/sitemap.xml, or /wp-sitemap.xml named in robots.txt); the check drops the port and ignores robots.txt."
+    },
+    {
+     "fixture": "nextjs-app-router",
+     "code": "HIGH_ORPHAN_RISK",
+     "severity": "warning",
+     "reason": "Says the page \"may be an orphan\"; every page is linked from the navigation of every other page. The check counts links out of the page, not links in."
+    },
+    {
+     "fixture": "nextjs-app-router",
+     "code": "BING_SITEMAP_MISSING",
+     "severity": "warning",
+     "reason": "The sitemap is there (/sitemap.xml, or /wp-sitemap.xml named in robots.txt); the check drops the port and ignores robots.txt."
+    },
+    {
+     "fixture": "nuxt-spa",
+     "code": "ADS_TXT_INVALID",
+     "severity": "warning",
+     "reason": "There is no ads.txt: the SPA fallback answers /ads.txt with the HTML shell, which the check parses as a broken ads.txt."
+    },
+    {
+     "fixture": "nuxt-spa",
+     "code": "BING_SITEMAP_MISSING",
+     "severity": "warning",
+     "reason": "The sitemap is there (/sitemap.xml, or /wp-sitemap.xml named in robots.txt); the check drops the port and ignores robots.txt."
+    },
+    {
+     "fixture": "astro-no-site",
+     "code": "HIGH_ORPHAN_RISK",
+     "severity": "warning",
+     "reason": "Says the page \"may be an orphan\"; every page is linked from the navigation of every other page. The check counts links out of the page, not links in."
+    },
+    {
+     "fixture": "sveltekit-ssr-false",
+     "code": "ADS_TXT_INVALID",
+     "severity": "warning",
+     "reason": "There is no ads.txt: the SPA fallback answers /ads.txt with the HTML shell, which the check parses as a broken ads.txt."
+    },
+    {
+     "fixture": "sveltekit-ssr-false",
+     "code": "BING_SITEMAP_MISSING",
+     "severity": "warning",
+     "reason": "The sitemap is there (/sitemap.xml, or /wp-sitemap.xml named in robots.txt); the check drops the port and ignores robots.txt."
+    },
+    {
+     "fixture": "wordpress-static",
+     "code": "HIGH_ORPHAN_RISK",
+     "severity": "warning",
+     "reason": "Says the page \"may be an orphan\"; every page is linked from the navigation of every other page. The check counts links out of the page, not links in."
+    },
+    {
+     "fixture": "wordpress-static",
+     "code": "BING_SITEMAP_MISSING",
+     "severity": "warning",
+     "reason": "The sitemap is there (/sitemap.xml, or /wp-sitemap.xml named in robots.txt); the check drops the port and ignores robots.txt."
+    }
+   ],
+   "cleanControlWarnings": 9,
+   "cleanControlList": [
+    "H2_MISSING",
+    "THIN_CONTENT",
+    "NO_CONTEXTUAL_INTERNAL_LINKS",
+    "NO_CONTENT_INTERNAL_LINKS",
+    "HIGH_ORPHAN_RISK (false)",
+    "RESPONSIVE_NO_MEDIA_QUERIES",
+    "BING_SITEMAP_MISSING (false)",
+    "NO_ENTITY_SCHEMA",
+    "NO_KEYWORDS_IN_TITLE"
+   ],
+   "findingsWarningPlus": 119,
+   "recall": 72
+  },
+  "lighthouse": {
+   "label": "Lighthouse",
+   "version": "13.9.1",
+   "found": 5,
+   "total": 29,
+   "frameworkFound": 2,
+   "frameworkTotal": 11,
+   "frameworkFixRight": 0,
+   "falsePositives": 0,
+   "falsePositivesAllSeverities": 0,
+   "falseList": [],
+   "cleanControlWarnings": 0,
+   "cleanControlList": [],
+   "findingsWarningPlus": 9,
+   "recall": 17
+  },
+  "squirrelscan": {
+   "label": "squirrelscan",
+   "version": "0.0.199",
+   "found": 15,
+   "total": 29,
+   "frameworkFound": 5,
+   "frameworkTotal": 11,
+   "frameworkFixRight": 0,
+   "falsePositives": 0,
+   "falsePositivesAllSeverities": 0,
+   "falseList": [],
+   "cleanControlWarnings": 11,
+   "cleanControlList": [
+    "core/meta-description",
+    "security/csp",
+    "security/security-txt",
+    "links/no-contextual-inbound",
+    "content/word-count",
+    "schema/expected-type",
+    "eeat/author-byline",
+    "eeat/contact-page",
+    "eeat/privacy-policy",
+    "legal/privacy-policy",
+    "eeat/content-dates"
+   ],
+   "findingsWarningPlus": 147,
+   "recall": 52
+  },
+  "seomator": {
+   "label": "SEOmator",
+   "version": "8.1.0",
+   "found": 19,
+   "total": 29,
+   "frameworkFound": 7,
+   "frameworkTotal": 11,
+   "frameworkFixRight": 2,
+   "falsePositives": 28,
+   "falsePositivesAllSeverities": 28,
+   "falseList": [
+    {
+     "fixture": "clean-control",
+     "code": "technical-404-page",
+     "severity": "error",
+     "reason": "Says the 404 page is a default server error page and flags it on every page; the fixtures serve a styled 404 page with a title and noindex."
+    },
+    {
+     "fixture": "clean-control",
+     "code": "schema-website-search",
+     "severity": "warning",
+     "reason": "Fails the homepage for missing WebSite schema; WebSite/SearchAction is optional and Google retired the sitelinks search box in 2024."
+    },
+    {
+     "fixture": "clean-control",
+     "code": "geo-llms-txt",
+     "severity": "warning",
+     "reason": "Says no llms.txt reference was found; /llms.txt exists and is valid."
+    },
+    {
+     "fixture": "vite-react-spa",
+     "code": "technical-www-redirect",
+     "severity": "error",
+     "reason": "Says www and non-www are both accessible; an IP address has no www host."
+    },
+    {
+     "fixture": "vite-react-spa",
+     "code": "technical-404-page",
+     "severity": "error",
+     "reason": "Says the 404 page is a default server error page and flags it on every page; the fixtures serve a styled 404 page with a title and noindex."
+    },
+    {
+     "fixture": "vite-react-spa",
+     "code": "schema-website-search",
+     "severity": "warning",
+     "reason": "Fails the homepage for missing WebSite schema; WebSite/SearchAction is optional and Google retired the sitelinks search box in 2024."
+    },
+    {
+     "fixture": "nextjs-app-router",
+     "code": "technical-404-page",
+     "severity": "error",
+     "reason": "Says the 404 page is a default server error page and flags it on every page; the fixtures serve a styled 404 page with a title and noindex."
+    },
+    {
+     "fixture": "nextjs-app-router",
+     "code": "technical-www-redirect",
+     "severity": "warning",
+     "reason": "Says www and non-www are both accessible; an IP address has no www host."
+    },
+    {
+     "fixture": "nextjs-app-router",
+     "code": "schema-website-search",
+     "severity": "warning",
+     "reason": "Fails the homepage for missing WebSite schema; WebSite/SearchAction is optional and Google retired the sitelinks search box in 2024."
+    },
+    {
+     "fixture": "nextjs-app-router",
+     "code": "geo-llms-txt",
+     "severity": "warning",
+     "reason": "Says no llms.txt reference was found; /llms.txt exists and is valid."
+    },
+    {
+     "fixture": "nuxt-spa",
+     "code": "technical-www-redirect",
+     "severity": "error",
+     "reason": "Says www and non-www are both accessible; an IP address has no www host."
+    },
+    {
+     "fixture": "nuxt-spa",
+     "code": "technical-404-page",
+     "severity": "error",
+     "reason": "Says the 404 page is a default server error page and flags it on every page; the fixtures serve a styled 404 page with a title and noindex."
+    },
+    {
+     "fixture": "nuxt-spa",
+     "code": "schema-website-search",
+     "severity": "warning",
+     "reason": "Fails the homepage for missing WebSite schema; WebSite/SearchAction is optional and Google retired the sitelinks search box in 2024."
+    },
+    {
+     "fixture": "nuxt-spa",
+     "code": "geo-llms-txt",
+     "severity": "warning",
+     "reason": "Says no llms.txt reference was found; /llms.txt exists and is valid."
+    },
+    {
+     "fixture": "astro-no-site",
+     "code": "technical-www-redirect",
+     "severity": "error",
+     "reason": "Says www and non-www are both accessible; an IP address has no www host."
+    },
+    {
+     "fixture": "astro-no-site",
+     "code": "technical-404-page",
+     "severity": "error",
+     "reason": "Says the 404 page is a default server error page and flags it on every page; the fixtures serve a styled 404 page with a title and noindex."
+    },
+    {
+     "fixture": "astro-no-site",
+     "code": "schema-website-search",
+     "severity": "warning",
+     "reason": "Fails the homepage for missing WebSite schema; WebSite/SearchAction is optional and Google retired the sitelinks search box in 2024."
+    },
+    {
+     "fixture": "astro-no-site",
+     "code": "geo-llms-txt",
+     "severity": "warning",
+     "reason": "Says no llms.txt reference was found; /llms.txt exists and is valid."
+    },
+    {
+     "fixture": "sveltekit-ssr-false",
+     "code": "technical-www-redirect",
+     "severity": "error",
+     "reason": "Says www and non-www are both accessible; an IP address has no www host."
+    },
+    {
+     "fixture": "sveltekit-ssr-false",
+     "code": "technical-404-page",
+     "severity": "error",
+     "reason": "Says the 404 page is a default server error page and flags it on every page; the fixtures serve a styled 404 page with a title and noindex."
+    },
+    {
+     "fixture": "sveltekit-ssr-false",
+     "code": "schema-website-search",
+     "severity": "warning",
+     "reason": "Fails the homepage for missing WebSite schema; WebSite/SearchAction is optional and Google retired the sitelinks search box in 2024."
+    },
+    {
+     "fixture": "sveltekit-ssr-false",
+     "code": "geo-llms-txt",
+     "severity": "warning",
+     "reason": "Says no llms.txt reference was found; /llms.txt exists and is valid."
+    },
+    {
+     "fixture": "builder-spa",
+     "code": "technical-www-redirect",
+     "severity": "error",
+     "reason": "Says www and non-www are both accessible; an IP address has no www host."
+    },
+    {
+     "fixture": "builder-spa",
+     "code": "technical-404-page",
+     "severity": "error",
+     "reason": "Says the 404 page is a default server error page and flags it on every page; the fixtures serve a styled 404 page with a title and noindex."
+    },
+    {
+     "fixture": "builder-spa",
+     "code": "schema-website-search",
+     "severity": "warning",
+     "reason": "Fails the homepage for missing WebSite schema; WebSite/SearchAction is optional and Google retired the sitelinks search box in 2024."
+    },
+    {
+     "fixture": "wordpress-static",
+     "code": "technical-404-page",
+     "severity": "error",
+     "reason": "Says the 404 page is a default server error page and flags it on every page; the fixtures serve a styled 404 page with a title and noindex."
+    },
+    {
+     "fixture": "wordpress-static",
+     "code": "technical-www-redirect",
+     "severity": "warning",
+     "reason": "Says www and non-www are both accessible; an IP address has no www host."
+    },
+    {
+     "fixture": "wordpress-static",
+     "code": "schema-website-search",
+     "severity": "warning",
+     "reason": "Fails the homepage for missing WebSite schema; WebSite/SearchAction is optional and Google retired the sitelinks search box in 2024."
+    }
+   ],
+   "cleanControlWarnings": 29,
+   "cleanControlList": [
+    "core-description-length",
+    "technical-404-page (false)",
+    "perf-brotli",
+    "links-chrome-inbound",
+    "security-coop",
+    "security-csp-xss",
+    "security-trusted-types",
+    "schema-required-fields",
+    "schema-organization",
+    "schema-website-search (false)",
+    "schema-entity-id",
+    "schema-breadcrumb",
+    "a11y-skip-link",
+    "content-word-count",
+    "content-article-links",
+    "content-heading-length",
+    "social-share-buttons",
+    "social-profiles",
+    "eeat-author-byline",
+    "eeat-contact-page",
+    "eeat-privacy-policy",
+    "url-stop-words",
+    "geo-semantic-html",
+    "geo-content-structure",
+    "geo-llms-txt (false)",
+    "geo-agents-md",
+    "geo-well-known",
+    "geo-markdown-response",
+    "geo-markdown-page"
+   ],
+   "findingsWarningPlus": 403,
+   "recall": 66
+  },
+  "seoskill": {
+   "label": "SEO Skill (seo crawl)",
+   "version": "0.113.0",
+   "found": 22,
+   "total": 29,
+   "frameworkFound": 8,
+   "frameworkTotal": 11,
+   "frameworkFixRight": 0,
+   "falsePositives": 0,
+   "falsePositivesAllSeverities": 0,
+   "falseList": [],
+   "cleanControlWarnings": 0,
+   "cleanControlList": [],
+   "findingsWarningPlus": 24,
+   "recall": 76
+  }
+ },
+ "perFixture": {},
+ "planted": [
+  {
+   "tool": "rankcli",
+   "fixture": "vite-react-spa",
+   "id": "vite-empty-html",
+   "category": "empty-server-html",
+   "framework": true,
+   "found": true,
+   "by": [
+    "CLIENT_SIDE_RENDERING"
+   ],
+   "frameworkFix": true
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "vite-react-spa",
+   "id": "vite-default-title",
+   "category": "boilerplate-metadata",
+   "framework": true,
+   "found": false,
+   "by": [],
+   "frameworkFix": false
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "vite-react-spa",
+   "id": "vite-soft-404",
+   "category": "soft-404",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "vite-react-spa",
+   "id": "vite-sitemap-shell",
+   "category": "sitemap-shell",
+   "framework": false,
+   "found": true,
+   "by": [
+    "SITEMAP_MISSING"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "vite-react-spa",
+   "id": "vite-llms-shell",
+   "category": "llms-shell",
+   "framework": false,
+   "found": true,
+   "by": [
+    "LLMS_TXT_MISSING"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "nextjs-app-router",
+   "id": "next-client-metadata",
+   "category": "boilerplate-metadata",
+   "framework": true,
+   "found": false,
+   "by": [],
+   "frameworkFix": false
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "nextjs-app-router",
+   "id": "next-canonical-staging",
+   "category": "canonical-staging",
+   "framework": false,
+   "found": true,
+   "by": [
+    "CANONICAL_CROSS_DOMAIN"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "nextjs-app-router",
+   "id": "next-og-image-404",
+   "category": "og-image-404",
+   "framework": false,
+   "found": true,
+   "by": [
+    "SOCIAL_IMAGE_UNREACHABLE"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "nextjs-app-router",
+   "id": "next-broken-link",
+   "category": "broken-internal-link",
+   "framework": false,
+   "found": true,
+   "by": [
+    "BROKEN_INTERNAL_LINK"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "nuxt-spa",
+   "id": "nuxt-ssr-false",
+   "category": "empty-server-html",
+   "framework": true,
+   "found": true,
+   "by": [
+    "EMPTY_BODY_CONTENT",
+    "NUXT_SPA_MODE",
+    "AI_KEY_CONTENT_NOT_IN_HTML",
+    "HIGH_JS_RENDERING_RATIO"
+   ],
+   "frameworkFix": true
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "nuxt-spa",
+   "id": "nuxt-robots-ai-search",
+   "category": "robots-blocks-ai-search",
+   "framework": false,
+   "found": true,
+   "by": [
+    "AI_SEARCH_BOTS_DISALLOWED"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "nuxt-spa",
+   "id": "nuxt-soft-404",
+   "category": "soft-404",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "astro-no-site",
+   "id": "astro-relative-canonical",
+   "category": "canonical-relative",
+   "framework": true,
+   "found": false,
+   "by": [],
+   "frameworkFix": false
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "astro-no-site",
+   "id": "astro-no-sitemap",
+   "category": "sitemap-missing",
+   "framework": true,
+   "found": true,
+   "by": [
+    "SITEMAP_MISSING"
+   ],
+   "frameworkFix": false
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "astro-no-site",
+   "id": "astro-noindex-pricing",
+   "category": "noindex-key-page",
+   "framework": false,
+   "found": true,
+   "by": [
+    "NOINDEX_TAG"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "astro-no-site",
+   "id": "astro-jsonld-invalid",
+   "category": "jsonld-invalid",
+   "framework": false,
+   "found": true,
+   "by": [
+    "SCHEMA_INVALID",
+    "SCHEMA_ORG_INVALID"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "astro-no-site",
+   "id": "astro-broken-link",
+   "category": "broken-internal-link",
+   "framework": false,
+   "found": true,
+   "by": [
+    "BROKEN_INTERNAL_LINK"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "sveltekit-ssr-false",
+   "id": "sveltekit-ssr-false",
+   "category": "empty-server-html",
+   "framework": true,
+   "found": true,
+   "by": [
+    "AI_KEY_CONTENT_NOT_IN_HTML",
+    "HIGH_JS_RENDERING_RATIO"
+   ],
+   "frameworkFix": false
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "sveltekit-ssr-false",
+   "id": "sveltekit-no-title",
+   "category": "title-missing",
+   "framework": true,
+   "found": true,
+   "by": [
+    "TITLE_MISSING"
+   ],
+   "frameworkFix": false
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "sveltekit-ssr-false",
+   "id": "sveltekit-soft-404",
+   "category": "soft-404",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "builder-spa",
+   "id": "builder-empty-html",
+   "category": "empty-server-html",
+   "framework": true,
+   "found": true,
+   "by": [
+    "CLIENT_SIDE_RENDERING"
+   ],
+   "frameworkFix": true
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "builder-spa",
+   "id": "builder-default-metadata",
+   "category": "boilerplate-metadata",
+   "framework": true,
+   "found": false,
+   "by": [],
+   "frameworkFix": false
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "builder-spa",
+   "id": "builder-og-image-404",
+   "category": "og-image-404",
+   "framework": false,
+   "found": true,
+   "by": [
+    "SOCIAL_IMAGE_UNREACHABLE"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "builder-spa",
+   "id": "builder-soft-404",
+   "category": "soft-404",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "builder-spa",
+   "id": "builder-sitemap-shell",
+   "category": "sitemap-shell",
+   "framework": false,
+   "found": true,
+   "by": [
+    "SITEMAP_MISSING"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "builder-spa",
+   "id": "builder-llms-shell",
+   "category": "llms-shell",
+   "framework": false,
+   "found": true,
+   "by": [
+    "LLMS_TXT_MISSING"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "wordpress-static",
+   "id": "wp-discourage-noindex",
+   "category": "noindex-key-page",
+   "framework": true,
+   "found": true,
+   "by": [
+    "NOINDEX_TAG"
+   ],
+   "frameworkFix": false
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "wordpress-static",
+   "id": "wp-canonical-staging",
+   "category": "canonical-staging",
+   "framework": false,
+   "found": true,
+   "by": [
+    "CANONICAL_CROSS_DOMAIN"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "wordpress-static",
+   "id": "wp-broken-link",
+   "category": "broken-internal-link",
+   "framework": false,
+   "found": true,
+   "by": [
+    "BROKEN_INTERNAL_LINK"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "lighthouse",
+   "fixture": "vite-react-spa",
+   "id": "vite-empty-html",
+   "category": "empty-server-html",
+   "framework": true,
+   "found": false,
+   "by": [],
+   "frameworkFix": false
+  },
+  {
+   "tool": "lighthouse",
+   "fixture": "vite-react-spa",
+   "id": "vite-default-title",
+   "category": "boilerplate-metadata",
+   "framework": true,
+   "found": false,
+   "by": [],
+   "frameworkFix": false
+  },
+  {
+   "tool": "lighthouse",
+   "fixture": "vite-react-spa",
+   "id": "vite-soft-404",
+   "category": "soft-404",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "lighthouse",
+   "fixture": "vite-react-spa",
+   "id": "vite-sitemap-shell",
+   "category": "sitemap-shell",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "lighthouse",
+   "fixture": "vite-react-spa",
+   "id": "vite-llms-shell",
+   "category": "llms-shell",
+   "framework": false,
+   "found": true,
+   "by": [
+    "llms-txt"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "lighthouse",
+   "fixture": "nextjs-app-router",
+   "id": "next-client-metadata",
+   "category": "boilerplate-metadata",
+   "framework": true,
+   "found": false,
+   "by": [],
+   "frameworkFix": false
+  },
+  {
+   "tool": "lighthouse",
+   "fixture": "nextjs-app-router",
+   "id": "next-canonical-staging",
+   "category": "canonical-staging",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "lighthouse",
+   "fixture": "nextjs-app-router",
+   "id": "next-og-image-404",
+   "category": "og-image-404",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "lighthouse",
+   "fixture": "nextjs-app-router",
+   "id": "next-broken-link",
+   "category": "broken-internal-link",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "lighthouse",
+   "fixture": "nuxt-spa",
+   "id": "nuxt-ssr-false",
+   "category": "empty-server-html",
+   "framework": true,
+   "found": false,
+   "by": [],
+   "frameworkFix": false
+  },
+  {
+   "tool": "lighthouse",
+   "fixture": "nuxt-spa",
+   "id": "nuxt-robots-ai-search",
+   "category": "robots-blocks-ai-search",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "lighthouse",
+   "fixture": "nuxt-spa",
+   "id": "nuxt-soft-404",
+   "category": "soft-404",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "lighthouse",
+   "fixture": "astro-no-site",
+   "id": "astro-relative-canonical",
+   "category": "canonical-relative",
+   "framework": true,
+   "found": true,
+   "by": [
+    "canonical"
+   ],
+   "frameworkFix": false
+  },
+  {
+   "tool": "lighthouse",
+   "fixture": "astro-no-site",
+   "id": "astro-no-sitemap",
+   "category": "sitemap-missing",
+   "framework": true,
+   "found": false,
+   "by": [],
+   "frameworkFix": false
+  },
+  {
+   "tool": "lighthouse",
+   "fixture": "astro-no-site",
+   "id": "astro-noindex-pricing",
+   "category": "noindex-key-page",
+   "framework": false,
+   "found": true,
+   "by": [
+    "is-crawlable"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "lighthouse",
+   "fixture": "astro-no-site",
+   "id": "astro-jsonld-invalid",
+   "category": "jsonld-invalid",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "lighthouse",
+   "fixture": "astro-no-site",
+   "id": "astro-broken-link",
+   "category": "broken-internal-link",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "lighthouse",
+   "fixture": "sveltekit-ssr-false",
+   "id": "sveltekit-ssr-false",
+   "category": "empty-server-html",
+   "framework": true,
+   "found": false,
+   "by": [],
+   "frameworkFix": false
+  },
+  {
+   "tool": "lighthouse",
+   "fixture": "sveltekit-ssr-false",
+   "id": "sveltekit-no-title",
+   "category": "title-missing",
+   "framework": true,
+   "found": false,
+   "by": [],
+   "frameworkFix": false
+  },
+  {
+   "tool": "lighthouse",
+   "fixture": "sveltekit-ssr-false",
+   "id": "sveltekit-soft-404",
+   "category": "soft-404",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "lighthouse",
+   "fixture": "builder-spa",
+   "id": "builder-empty-html",
+   "category": "empty-server-html",
+   "framework": true,
+   "found": false,
+   "by": [],
+   "frameworkFix": false
+  },
+  {
+   "tool": "lighthouse",
+   "fixture": "builder-spa",
+   "id": "builder-default-metadata",
+   "category": "boilerplate-metadata",
+   "framework": true,
+   "found": false,
+   "by": [],
+   "frameworkFix": false
+  },
+  {
+   "tool": "lighthouse",
+   "fixture": "builder-spa",
+   "id": "builder-og-image-404",
+   "category": "og-image-404",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "lighthouse",
+   "fixture": "builder-spa",
+   "id": "builder-soft-404",
+   "category": "soft-404",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "lighthouse",
+   "fixture": "builder-spa",
+   "id": "builder-sitemap-shell",
+   "category": "sitemap-shell",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "lighthouse",
+   "fixture": "builder-spa",
+   "id": "builder-llms-shell",
+   "category": "llms-shell",
+   "framework": false,
+   "found": true,
+   "by": [
+    "llms-txt"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "lighthouse",
+   "fixture": "wordpress-static",
+   "id": "wp-discourage-noindex",
+   "category": "noindex-key-page",
+   "framework": true,
+   "found": true,
+   "by": [
+    "is-crawlable"
+   ],
+   "frameworkFix": false
+  },
+  {
+   "tool": "lighthouse",
+   "fixture": "wordpress-static",
+   "id": "wp-canonical-staging",
+   "category": "canonical-staging",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "lighthouse",
+   "fixture": "wordpress-static",
+   "id": "wp-broken-link",
+   "category": "broken-internal-link",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "squirrelscan",
+   "fixture": "vite-react-spa",
+   "id": "vite-empty-html",
+   "category": "empty-server-html",
+   "framework": true,
+   "found": false,
+   "by": [],
+   "frameworkFix": false
+  },
+  {
+   "tool": "squirrelscan",
+   "fixture": "vite-react-spa",
+   "id": "vite-default-title",
+   "category": "boilerplate-metadata",
+   "framework": true,
+   "found": false,
+   "by": [],
+   "frameworkFix": false
+  },
+  {
+   "tool": "squirrelscan",
+   "fixture": "vite-react-spa",
+   "id": "vite-soft-404",
+   "category": "soft-404",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "squirrelscan",
+   "fixture": "vite-react-spa",
+   "id": "vite-sitemap-shell",
+   "category": "sitemap-shell",
+   "framework": false,
+   "found": true,
+   "by": [
+    "crawl/sitemap-valid"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "squirrelscan",
+   "fixture": "vite-react-spa",
+   "id": "vite-llms-shell",
+   "category": "llms-shell",
+   "framework": false,
+   "found": true,
+   "by": [
+    "ax/llms-txt"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "squirrelscan",
+   "fixture": "nextjs-app-router",
+   "id": "next-client-metadata",
+   "category": "boilerplate-metadata",
+   "framework": true,
+   "found": true,
+   "by": [
+    "content/duplicate-title",
+    "core/title-unique",
+    "content/duplicate-description"
+   ],
+   "frameworkFix": false
+  },
+  {
+   "tool": "squirrelscan",
+   "fixture": "nextjs-app-router",
+   "id": "next-canonical-staging",
+   "category": "canonical-staging",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "squirrelscan",
+   "fixture": "nextjs-app-router",
+   "id": "next-og-image-404",
+   "category": "og-image-404",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "squirrelscan",
+   "fixture": "nextjs-app-router",
+   "id": "next-broken-link",
+   "category": "broken-internal-link",
+   "framework": false,
+   "found": true,
+   "by": [
+    "links/broken-links"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "squirrelscan",
+   "fixture": "nuxt-spa",
+   "id": "nuxt-ssr-false",
+   "category": "empty-server-html",
+   "framework": true,
+   "found": false,
+   "by": [],
+   "frameworkFix": false
+  },
+  {
+   "tool": "squirrelscan",
+   "fixture": "nuxt-spa",
+   "id": "nuxt-robots-ai-search",
+   "category": "robots-blocks-ai-search",
+   "framework": false,
+   "found": true,
+   "by": [
+    "ax/ai-crawlers"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "squirrelscan",
+   "fixture": "nuxt-spa",
+   "id": "nuxt-soft-404",
+   "category": "soft-404",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "squirrelscan",
+   "fixture": "astro-no-site",
+   "id": "astro-relative-canonical",
+   "category": "canonical-relative",
+   "framework": true,
+   "found": true,
+   "by": [
+    "core/canonical"
+   ],
+   "frameworkFix": false
+  },
+  {
+   "tool": "squirrelscan",
+   "fixture": "astro-no-site",
+   "id": "astro-no-sitemap",
+   "category": "sitemap-missing",
+   "framework": true,
+   "found": true,
+   "by": [
+    "crawl/sitemap-exists"
+   ],
+   "frameworkFix": false
+  },
+  {
+   "tool": "squirrelscan",
+   "fixture": "astro-no-site",
+   "id": "astro-noindex-pricing",
+   "category": "noindex-key-page",
+   "framework": false,
+   "found": true,
+   "by": [
+    "core/robots-meta"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "squirrelscan",
+   "fixture": "astro-no-site",
+   "id": "astro-jsonld-invalid",
+   "category": "jsonld-invalid",
+   "framework": false,
+   "found": true,
+   "by": [
+    "schema/json-ld-valid"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "squirrelscan",
+   "fixture": "astro-no-site",
+   "id": "astro-broken-link",
+   "category": "broken-internal-link",
+   "framework": false,
+   "found": true,
+   "by": [
+    "links/broken-links"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "squirrelscan",
+   "fixture": "sveltekit-ssr-false",
+   "id": "sveltekit-ssr-false",
+   "category": "empty-server-html",
+   "framework": true,
+   "found": false,
+   "by": [],
+   "frameworkFix": false
+  },
+  {
+   "tool": "squirrelscan",
+   "fixture": "sveltekit-ssr-false",
+   "id": "sveltekit-no-title",
+   "category": "title-missing",
+   "framework": true,
+   "found": true,
+   "by": [
+    "core/meta-title"
+   ],
+   "frameworkFix": false
+  },
+  {
+   "tool": "squirrelscan",
+   "fixture": "sveltekit-ssr-false",
+   "id": "sveltekit-soft-404",
+   "category": "soft-404",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "squirrelscan",
+   "fixture": "builder-spa",
+   "id": "builder-empty-html",
+   "category": "empty-server-html",
+   "framework": true,
+   "found": false,
+   "by": [],
+   "frameworkFix": false
+  },
+  {
+   "tool": "squirrelscan",
+   "fixture": "builder-spa",
+   "id": "builder-default-metadata",
+   "category": "boilerplate-metadata",
+   "framework": true,
+   "found": false,
+   "by": [],
+   "frameworkFix": false
+  },
+  {
+   "tool": "squirrelscan",
+   "fixture": "builder-spa",
+   "id": "builder-og-image-404",
+   "category": "og-image-404",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "squirrelscan",
+   "fixture": "builder-spa",
+   "id": "builder-soft-404",
+   "category": "soft-404",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "squirrelscan",
+   "fixture": "builder-spa",
+   "id": "builder-sitemap-shell",
+   "category": "sitemap-shell",
+   "framework": false,
+   "found": true,
+   "by": [
+    "crawl/sitemap-exists"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "squirrelscan",
+   "fixture": "builder-spa",
+   "id": "builder-llms-shell",
+   "category": "llms-shell",
+   "framework": false,
+   "found": true,
+   "by": [
+    "ax/llms-txt"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "squirrelscan",
+   "fixture": "wordpress-static",
+   "id": "wp-discourage-noindex",
+   "category": "noindex-key-page",
+   "framework": true,
+   "found": true,
+   "by": [
+    "core/robots-meta"
+   ],
+   "frameworkFix": false
+  },
+  {
+   "tool": "squirrelscan",
+   "fixture": "wordpress-static",
+   "id": "wp-canonical-staging",
+   "category": "canonical-staging",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "squirrelscan",
+   "fixture": "wordpress-static",
+   "id": "wp-broken-link",
+   "category": "broken-internal-link",
+   "framework": false,
+   "found": true,
+   "by": [
+    "links/broken-links"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seomator",
+   "fixture": "vite-react-spa",
+   "id": "vite-empty-html",
+   "category": "empty-server-html",
+   "framework": true,
+   "found": true,
+   "by": [
+    "js-ssr-check"
+   ],
+   "frameworkFix": true
+  },
+  {
+   "tool": "seomator",
+   "fixture": "vite-react-spa",
+   "id": "vite-default-title",
+   "category": "boilerplate-metadata",
+   "framework": true,
+   "found": false,
+   "by": [],
+   "frameworkFix": false
+  },
+  {
+   "tool": "seomator",
+   "fixture": "vite-react-spa",
+   "id": "vite-soft-404",
+   "category": "soft-404",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seomator",
+   "fixture": "vite-react-spa",
+   "id": "vite-sitemap-shell",
+   "category": "sitemap-shell",
+   "framework": false,
+   "found": true,
+   "by": [
+    "technical-sitemap-valid",
+    "crawl-sitemap-domain"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seomator",
+   "fixture": "vite-react-spa",
+   "id": "vite-llms-shell",
+   "category": "llms-shell",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seomator",
+   "fixture": "nextjs-app-router",
+   "id": "next-client-metadata",
+   "category": "boilerplate-metadata",
+   "framework": true,
+   "found": false,
+   "by": [],
+   "frameworkFix": false
+  },
+  {
+   "tool": "seomator",
+   "fixture": "nextjs-app-router",
+   "id": "next-canonical-staging",
+   "category": "canonical-staging",
+   "framework": false,
+   "found": true,
+   "by": [
+    "core-canonical-loop",
+    "crawl-sitemap-non-canonical"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seomator",
+   "fixture": "nextjs-app-router",
+   "id": "next-og-image-404",
+   "category": "og-image-404",
+   "framework": false,
+   "found": true,
+   "by": [
+    "social-og-image-reachable"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seomator",
+   "fixture": "nextjs-app-router",
+   "id": "next-broken-link",
+   "category": "broken-internal-link",
+   "framework": false,
+   "found": true,
+   "by": [
+    "links-broken-internal"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seomator",
+   "fixture": "nuxt-spa",
+   "id": "nuxt-ssr-false",
+   "category": "empty-server-html",
+   "framework": true,
+   "found": true,
+   "by": [
+    "js-ssr-check"
+   ],
+   "frameworkFix": false
+  },
+  {
+   "tool": "seomator",
+   "fixture": "nuxt-spa",
+   "id": "nuxt-robots-ai-search",
+   "category": "robots-blocks-ai-search",
+   "framework": false,
+   "found": true,
+   "by": [
+    "geo-ai-bot-access"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seomator",
+   "fixture": "nuxt-spa",
+   "id": "nuxt-soft-404",
+   "category": "soft-404",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seomator",
+   "fixture": "astro-no-site",
+   "id": "astro-relative-canonical",
+   "category": "canonical-relative",
+   "framework": true,
+   "found": true,
+   "by": [
+    "core-canonical-valid"
+   ],
+   "frameworkFix": false
+  },
+  {
+   "tool": "seomator",
+   "fixture": "astro-no-site",
+   "id": "astro-no-sitemap",
+   "category": "sitemap-missing",
+   "framework": true,
+   "found": true,
+   "by": [
+    "technical-sitemap-exists"
+   ],
+   "frameworkFix": false
+  },
+  {
+   "tool": "seomator",
+   "fixture": "astro-no-site",
+   "id": "astro-noindex-pricing",
+   "category": "noindex-key-page",
+   "framework": false,
+   "found": true,
+   "by": [
+    "core-robots-meta"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seomator",
+   "fixture": "astro-no-site",
+   "id": "astro-jsonld-invalid",
+   "category": "jsonld-invalid",
+   "framework": false,
+   "found": true,
+   "by": [
+    "schema-valid"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seomator",
+   "fixture": "astro-no-site",
+   "id": "astro-broken-link",
+   "category": "broken-internal-link",
+   "framework": false,
+   "found": true,
+   "by": [
+    "links-broken-internal"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seomator",
+   "fixture": "sveltekit-ssr-false",
+   "id": "sveltekit-ssr-false",
+   "category": "empty-server-html",
+   "framework": true,
+   "found": false,
+   "by": [],
+   "frameworkFix": false
+  },
+  {
+   "tool": "seomator",
+   "fixture": "sveltekit-ssr-false",
+   "id": "sveltekit-no-title",
+   "category": "title-missing",
+   "framework": true,
+   "found": true,
+   "by": [
+    "core-title-present"
+   ],
+   "frameworkFix": false
+  },
+  {
+   "tool": "seomator",
+   "fixture": "sveltekit-ssr-false",
+   "id": "sveltekit-soft-404",
+   "category": "soft-404",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seomator",
+   "fixture": "builder-spa",
+   "id": "builder-empty-html",
+   "category": "empty-server-html",
+   "framework": true,
+   "found": true,
+   "by": [
+    "js-ssr-check"
+   ],
+   "frameworkFix": true
+  },
+  {
+   "tool": "seomator",
+   "fixture": "builder-spa",
+   "id": "builder-default-metadata",
+   "category": "boilerplate-metadata",
+   "framework": true,
+   "found": false,
+   "by": [],
+   "frameworkFix": false
+  },
+  {
+   "tool": "seomator",
+   "fixture": "builder-spa",
+   "id": "builder-og-image-404",
+   "category": "og-image-404",
+   "framework": false,
+   "found": true,
+   "by": [
+    "social-og-image-reachable"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seomator",
+   "fixture": "builder-spa",
+   "id": "builder-soft-404",
+   "category": "soft-404",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seomator",
+   "fixture": "builder-spa",
+   "id": "builder-sitemap-shell",
+   "category": "sitemap-shell",
+   "framework": false,
+   "found": true,
+   "by": [
+    "technical-sitemap-valid",
+    "crawl-sitemap-domain"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seomator",
+   "fixture": "builder-spa",
+   "id": "builder-llms-shell",
+   "category": "llms-shell",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seomator",
+   "fixture": "wordpress-static",
+   "id": "wp-discourage-noindex",
+   "category": "noindex-key-page",
+   "framework": true,
+   "found": true,
+   "by": [
+    "core-robots-meta"
+   ],
+   "frameworkFix": false
+  },
+  {
+   "tool": "seomator",
+   "fixture": "wordpress-static",
+   "id": "wp-canonical-staging",
+   "category": "canonical-staging",
+   "framework": false,
+   "found": true,
+   "by": [
+    "core-canonical-loop",
+    "crawl-sitemap-non-canonical",
+    "core-canonical-to-noindex"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seomator",
+   "fixture": "wordpress-static",
+   "id": "wp-broken-link",
+   "category": "broken-internal-link",
+   "framework": false,
+   "found": true,
+   "by": [
+    "links-broken-internal"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seoskill",
+   "fixture": "vite-react-spa",
+   "id": "vite-empty-html",
+   "category": "empty-server-html",
+   "framework": true,
+   "found": true,
+   "by": [
+    "near_empty_content"
+   ],
+   "frameworkFix": false
+  },
+  {
+   "tool": "seoskill",
+   "fixture": "vite-react-spa",
+   "id": "vite-default-title",
+   "category": "boilerplate-metadata",
+   "framework": true,
+   "found": false,
+   "by": [],
+   "frameworkFix": false
+  },
+  {
+   "tool": "seoskill",
+   "fixture": "vite-react-spa",
+   "id": "vite-soft-404",
+   "category": "soft-404",
+   "framework": false,
+   "found": true,
+   "by": [
+    "soft_404"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seoskill",
+   "fixture": "vite-react-spa",
+   "id": "vite-sitemap-shell",
+   "category": "sitemap-shell",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seoskill",
+   "fixture": "vite-react-spa",
+   "id": "vite-llms-shell",
+   "category": "llms-shell",
+   "framework": false,
+   "found": true,
+   "by": [
+    "llms_txt_missing"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seoskill",
+   "fixture": "nextjs-app-router",
+   "id": "next-client-metadata",
+   "category": "boilerplate-metadata",
+   "framework": true,
+   "found": true,
+   "by": [
+    "title_duplicate",
+    "meta_description_duplicate"
+   ],
+   "frameworkFix": false
+  },
+  {
+   "tool": "seoskill",
+   "fixture": "nextjs-app-router",
+   "id": "next-canonical-staging",
+   "category": "canonical-staging",
+   "framework": false,
+   "found": true,
+   "by": [
+    "canonicalized_page"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seoskill",
+   "fixture": "nextjs-app-router",
+   "id": "next-og-image-404",
+   "category": "og-image-404",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seoskill",
+   "fixture": "nextjs-app-router",
+   "id": "next-broken-link",
+   "category": "broken-internal-link",
+   "framework": false,
+   "found": true,
+   "by": [
+    "broken_internal_link",
+    "client_error"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seoskill",
+   "fixture": "nuxt-spa",
+   "id": "nuxt-ssr-false",
+   "category": "empty-server-html",
+   "framework": true,
+   "found": true,
+   "by": [
+    "near_empty_content"
+   ],
+   "frameworkFix": false
+  },
+  {
+   "tool": "seoskill",
+   "fixture": "nuxt-spa",
+   "id": "nuxt-robots-ai-search",
+   "category": "robots-blocks-ai-search",
+   "framework": false,
+   "found": true,
+   "by": [
+    "ai_search_bot_blocked"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seoskill",
+   "fixture": "nuxt-spa",
+   "id": "nuxt-soft-404",
+   "category": "soft-404",
+   "framework": false,
+   "found": true,
+   "by": [
+    "soft_404"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seoskill",
+   "fixture": "astro-no-site",
+   "id": "astro-relative-canonical",
+   "category": "canonical-relative",
+   "framework": true,
+   "found": true,
+   "by": [
+    "canonical_non_absolute"
+   ],
+   "frameworkFix": false
+  },
+  {
+   "tool": "seoskill",
+   "fixture": "astro-no-site",
+   "id": "astro-no-sitemap",
+   "category": "sitemap-missing",
+   "framework": true,
+   "found": false,
+   "by": [],
+   "frameworkFix": false
+  },
+  {
+   "tool": "seoskill",
+   "fixture": "astro-no-site",
+   "id": "astro-noindex-pricing",
+   "category": "noindex-key-page",
+   "framework": false,
+   "found": true,
+   "by": [
+    "noindex"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seoskill",
+   "fixture": "astro-no-site",
+   "id": "astro-jsonld-invalid",
+   "category": "jsonld-invalid",
+   "framework": false,
+   "found": true,
+   "by": [
+    "jsonld_invalid"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seoskill",
+   "fixture": "astro-no-site",
+   "id": "astro-broken-link",
+   "category": "broken-internal-link",
+   "framework": false,
+   "found": true,
+   "by": [
+    "broken_internal_link",
+    "client_error"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seoskill",
+   "fixture": "sveltekit-ssr-false",
+   "id": "sveltekit-ssr-false",
+   "category": "empty-server-html",
+   "framework": true,
+   "found": true,
+   "by": [
+    "near_empty_content"
+   ],
+   "frameworkFix": false
+  },
+  {
+   "tool": "seoskill",
+   "fixture": "sveltekit-ssr-false",
+   "id": "sveltekit-no-title",
+   "category": "title-missing",
+   "framework": true,
+   "found": true,
+   "by": [
+    "missing_title"
+   ],
+   "frameworkFix": false
+  },
+  {
+   "tool": "seoskill",
+   "fixture": "sveltekit-ssr-false",
+   "id": "sveltekit-soft-404",
+   "category": "soft-404",
+   "framework": false,
+   "found": true,
+   "by": [
+    "soft_404"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seoskill",
+   "fixture": "builder-spa",
+   "id": "builder-empty-html",
+   "category": "empty-server-html",
+   "framework": true,
+   "found": true,
+   "by": [
+    "near_empty_content"
+   ],
+   "frameworkFix": false
+  },
+  {
+   "tool": "seoskill",
+   "fixture": "builder-spa",
+   "id": "builder-default-metadata",
+   "category": "boilerplate-metadata",
+   "framework": true,
+   "found": false,
+   "by": [],
+   "frameworkFix": false
+  },
+  {
+   "tool": "seoskill",
+   "fixture": "builder-spa",
+   "id": "builder-og-image-404",
+   "category": "og-image-404",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seoskill",
+   "fixture": "builder-spa",
+   "id": "builder-soft-404",
+   "category": "soft-404",
+   "framework": false,
+   "found": true,
+   "by": [
+    "soft_404"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seoskill",
+   "fixture": "builder-spa",
+   "id": "builder-sitemap-shell",
+   "category": "sitemap-shell",
+   "framework": false,
+   "found": false,
+   "by": [],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seoskill",
+   "fixture": "builder-spa",
+   "id": "builder-llms-shell",
+   "category": "llms-shell",
+   "framework": false,
+   "found": true,
+   "by": [
+    "llms_txt_missing"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seoskill",
+   "fixture": "wordpress-static",
+   "id": "wp-discourage-noindex",
+   "category": "noindex-key-page",
+   "framework": true,
+   "found": true,
+   "by": [
+    "noindex"
+   ],
+   "frameworkFix": false
+  },
+  {
+   "tool": "seoskill",
+   "fixture": "wordpress-static",
+   "id": "wp-canonical-staging",
+   "category": "canonical-staging",
+   "framework": false,
+   "found": true,
+   "by": [
+    "canonical_mismatch"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "seoskill",
+   "fixture": "wordpress-static",
+   "id": "wp-broken-link",
+   "category": "broken-internal-link",
+   "framework": false,
+   "found": true,
+   "by": [
+    "broken_internal_link",
+    "client_error"
+   ],
+   "frameworkFix": null
+  }
+ ]
+}

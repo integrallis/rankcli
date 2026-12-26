@@ -1,0 +1,10 @@
+{
+  "name": "rankcli-competitive-benchmark-tools",
+  "private": true,
+  "description": "The third-party tools the competitive benchmark runs, pinned. Not part of the pnpm workspace.",
+  "dependencies": {
+    "@seomator/seo-audit": "8.1.0",
+    "lighthouse": "13.9.1",
+    "seo": "0.113.0"
+  }
+}

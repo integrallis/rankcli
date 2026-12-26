@@ -1,0 +1,2730 @@
+{
+ "tools": {
+  "rankcli": {
+   "label": "RankCLI",
+   "version": "0.0.65 (built from this checkout)"
+  }
+ },
+ "runs": {
+  "rankcli/clean-control": {
+   "findings": [
+    {
+     "code": "META_DESC_TOO_SHORT",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Meta description too short",
+     "fix": "Expand to 150-160 characters with a compelling call-to-action. Meta description is less than 120 characters. {\"description\":\"Example Co checks every deploy for problems that cost you traffic, and tells you how to fix them.\",\"length\":97}"
+    },
+    {
+     "code": "H2_MISSING",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "No H2 headings found",
+     "fix": "Break your content into logical sections using H2 headings. Include relevant keywords naturally in your H2 tags. No H2 tags were found on the page. H2 headings help structure content and improve readability. {}"
+    },
+    {
+     "code": "THIN_CONTENT",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Thin content",
+     "fix": "Add more valuable, relevant content to the page. Page has less than 300 words of text content. {\"wordCount\":118}"
+    },
+    {
+     "code": "SOCIAL_PROFILES_NOT_LINKED",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "No social profile links found",
+     "fix": "Add links to your social media profiles (Facebook, Twitter, LinkedIn, etc.). Page has no links to social media profiles. {}"
+    },
+    {
+     "code": "NO_CONTEXTUAL_INTERNAL_LINKS",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "No contextual internal links",
+     "fix": "Add relevant internal links within your main content to related pages. All internal links are in navigation/footer. No editorial links in content. {\"navigationLinks\":3,\"contentLinks\":0,\"footerLinks\":0}"
+    },
+    {
+     "code": "COMMERCIAL_NO_TRUST_BADGES",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Commercial content without trust signals",
+     "fix": "Add \"As seen in [Press]\" logos, certifications, or customer testimonials with ratings. Product/service page lacks \"As seen in\", certifications, or trust badges. {}"
+    },
+    {
+     "code": "NO_CONTENT_INTERNAL_LINKS",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "No internal links in page content",
+     "fix": "Add 3-5 contextual internal links within your content to related pages. The main content area has no links to other pages on your site. {}"
+    },
+    {
+     "code": "NO_SAMEAS_REFERENCES",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "Entity schema missing sameAs references",
+     "fix": "Add sameAs array with links to Wikipedia, Wikidata, LinkedIn, Twitter, Crunchbase, etc. Entity schema found but no sameAs links to authoritative sources. {\"hasOrganization\":true,\"hasPerson\":false}"
+    },
+    {
+     "code": "NO_MAIN_ENTITY_OF_PAGE",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "Schema missing mainEntityOfPage property",
+     "fix": "Add mainEntityOfPage property pointing to the current URL or a @id reference. Entity schema doesn't specify what the page is primarily about. {}"
+    },
+    {
+     "code": "AI_LOW_STRUCTURE_SCORE",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Content structure not optimized for AI parsing",
+     "fix": "Give the assistant something to quote whole: a table for data or comparisons, a numbered list for steps, and a short paragraph that answers each question heading. AI structure score: 35/100. Content lacks structured elements that AI can easily parse and quote. {\"structureScore\":35,\"hasTable\":false,\"hasOrderedList\":false,\"hasUnorderedList\":false,\"hasQAFormat\":false}"
+    },
+    {
+     "code": "AI_NO_AUTHOR_EXPERTISE",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "No author expertise signals",
+     "fix": "Add author byline with credentials: name, title, years of experience, certifications, or relevant expertise. No author byline or credentials found. AI values content from identifiable experts. {}"
+    },
+    {
+     "code": "URL_SAFETY_SUSPICIOUS_DOMAIN",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Website URL has suspicious characteristics",
+     "fix": "Use a trustworthy domain structure. Avoid patterns that mimic other brands. Your URL shows patterns associated with malicious sites: Uses IP address instead of domain {\"reasons\":[\"Uses IP address instead of domain\"]}"
+    },
+    {
+     "code": "NOT_HTTPS",
+     "severity": "error",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Page not served over HTTPS",
+     "fix": "Install SSL certificate and redirect HTTP to HTTPS. Page is accessible via HTTP instead of HTTPS. {}"
+    },
+    {
+     "code": "RESPONSIVE_NO_MEDIA_QUERIES",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "No CSS media queries detected",
+     "fix": "Add CSS media queries to adapt layout for different screen sizes. Consider using a mobile-first approach with min-width breakpoints. No @media or @container queries and no fluid sizing (clamp, min, max) found in inline styles or first-party stylesheets. {\"suggestion\":\"Common breakpoints: 480px (mobile), 768px (tablet), 1024px (desktop)\",\"stylesheetsScanned\":0}"
+    },
+    {
+     "code": "DMARC_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing DMARC record",
+     "fix": "Add a DMARC record to your DNS: _dmarc.yourdomain.com TXT \"v=DMARC1; p=none\" No DMARC DNS record found for email authentication. {}"
+    },
+    {
+     "code": "SPF_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing SPF record",
+     "fix": "Add an SPF record to your DNS with authorized mail servers. No SPF DNS record found for email authentication. {}"
+    },
+    {
+     "code": "APPLE_TOUCH_ICON_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing Apple Touch Icon",
+     "fix": "Add <link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png\"> No apple-touch-icon link found. {}"
+    },
+    {
+     "code": "INDEXNOW_NOT_IMPLEMENTED",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "IndexNow not implemented",
+     "fix": "Create a key at indexnow.org, add the key file to your root directory, and submit URLs via the IndexNow API. Site does not appear to have IndexNow instant indexing set up. {\"cmsPlugin\":null}"
+    },
+    {
+     "code": "NO_ORGANIZATION_SCHEMA",
+     "severity": "notice",
+     "paths": [
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing Organization schema",
+     "fix": "Add Organization schema with name, logo, contact, and social profiles. No Organization structured data found. {}"
+    },
+    {
+     "code": "COMMERCIAL_NO_FORM",
+     "severity": "notice",
+     "paths": [
+      "/pricing"
+     ],
+     "message": "Commercial page without lead capture form",
+     "fix": "Add a contact form, quote request, or signup form visible without scrolling. This commercial page lacks a visible form for lead capture. {}"
+    },
+    {
+     "code": "NO_SOCIAL_PROOF",
+     "severity": "notice",
+     "paths": [
+      "/pricing"
+     ],
+     "message": "No testimonials or reviews found",
+     "fix": "Add customer testimonials, reviews, ratings, or case studies to build trust. Page lacks testimonials, reviews, or other social proof. {\"socialProofScore\":0}"
+    },
+    {
+     "code": "NO_BREADCRUMBS",
+     "severity": "notice",
+     "paths": [
+      "/pricing",
+      "/about"
+     ],
+     "message": "No breadcrumb navigation detected",
+     "fix": "Add breadcrumb navigation with Schema.org BreadcrumbList markup. Page lacks breadcrumb navigation for hierarchical context. {}"
+    },
+    {
+     "code": "NO_INTERACTIVE_TOOLS",
+     "severity": "notice",
+     "paths": [
+      "/pricing"
+     ],
+     "message": "Service page lacks interactive tools",
+     "fix": "Add a relevant calculator (ROI, cost estimator, savings) or product configurator to the page. This service/product page has no interactive elements like calculators or configurators. {\"pageType\":\"service/product\",\"recommendation\":\"Consider adding a pricing calculator, ROI estimator, or product configurator\"}"
+    },
+    {
+     "code": "NO_ENTITY_SCHEMA",
+     "severity": "warning",
+     "paths": [
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing entity schema (Organization/Person/Product)",
+     "fix": "Add Organization, Person, or Product schema with complete properties. No schema markup defining the primary entity on this page. {}"
+    },
+    {
+     "code": "LOW_ENTITY_CONSISTENCY",
+     "severity": "notice",
+     "paths": [
+      "/pricing",
+      "/about"
+     ],
+     "message": "Entity name not consistently used",
+     "fix": "Ensure the exact entity name appears in title, H1, and first paragraph. The primary entity name doesn't appear consistently across title, H1, and content. {\"entityMentionCount\":1}"
+    },
+    {
+     "code": "ADDRESS_NOT_DETECTED",
+     "severity": "notice",
+     "paths": [
+      "/about"
+     ],
+     "message": "No business address detected",
+     "fix": "Add your business address in a visible location and in LocalBusiness schema. Could not find a physical address on this page. {}"
+    },
+    {
+     "code": "PHONE_NOT_DETECTED",
+     "severity": "notice",
+     "paths": [
+      "/about"
+     ],
+     "message": "No phone number detected",
+     "fix": "Add your phone number in visible location and in LocalBusiness schema. Could not find a phone number on this page. {}"
+    },
+    {
+     "code": "NO_KEYWORDS_IN_TITLE",
+     "severity": "warning",
+     "paths": [
+      "/about"
+     ],
+     "message": "Top keywords not in title",
+     "fix": "Include your primary keyword in the title tag. Most common page keywords are not present in the title tag. {\"topKeywords\":[\"page\",\"pricing\",\"home\",\"explains\",\"product\"],\"title\":\"about example co who builds it and why\",\"recommendation\":\"Consider including \\\"page\\\" in your title\"}"
+    },
+    {
+     "code": "NO_KEYWORDS_IN_H1",
+     "severity": "notice",
+     "paths": [
+      "/about"
+     ],
+     "message": "Top keywords not in H1",
+     "fix": "Include your primary keyword in the H1 heading. Most common page keywords are not present in the H1 heading. {\"topKeywords\":[\"page\",\"pricing\",\"home\",\"explains\",\"product\"],\"h1\":\"about us\",\"recommendation\":\"Consider including \\\"page\\\" in your H1\"}"
+    }
+   ],
+   "errors": [],
+   "seconds": 8.5
+  },
+  "rankcli/vite-react-spa": {
+   "findings": [
+    {
+     "code": "SITEMAP_MISSING",
+     "severity": "warning",
+     "paths": [
+      "/sitemap.xml"
+     ],
+     "message": "Missing XML sitemap",
+     "fix": "Create an XML sitemap and submit it to search engines. No sitemap.xml found at standard locations. {}"
+    },
+    {
+     "code": "TITLE_PLACEHOLDER",
+     "severity": "warning",
+     "paths": [
+      "/"
+     ],
+     "message": "Title is a framework placeholder",
+     "fix": "This is the <title> from the Vite template's index.html. Replace it in index.html with the site's own title and add a meta description there, then give each route its own title in the server HTML by prerendering (vite-plugin-prerender, Vike) rather than setting document.title in the browser. The title is \"Vite + React + TS\", the placeholder from the Vite starter template. {\"title\":\"Vite + React + TS\",\"source\":\"the Vite starter template\"}"
+    },
+    {
+     "code": "META_DESC_MISSING",
+     "severity": "warning",
+     "paths": [
+      "/"
+     ],
+     "message": "Missing meta description",
+     "fix": "Add a compelling meta description (150-160 characters). No meta description tag found. {}"
+    },
+    {
+     "code": "CANONICAL_MISSING",
+     "severity": "warning",
+     "paths": [
+      "/"
+     ],
+     "message": "Missing canonical tag",
+     "fix": "Add a self-referencing canonical tag or point to the preferred URL. No canonical URL specified for this page. {}"
+    },
+    {
+     "code": "H1_MISSING",
+     "severity": "error",
+     "paths": [
+      "/"
+     ],
+     "message": "Missing H1 heading",
+     "fix": "Add exactly one H1 tag that describes the main content. No H1 tag found on the page. {}"
+    },
+    {
+     "code": "SCHEMA_MISSING",
+     "severity": "warning",
+     "paths": [
+      "/"
+     ],
+     "message": "No structured data found",
+     "fix": "Add appropriate Schema.org markup for your content type. Page has no JSON-LD or microdata. {\"suggestedTypes\":[\"Organization\",\"WebSite\"]}"
+    },
+    {
+     "code": "OG_TITLE_MISSING",
+     "severity": "warning",
+     "paths": [
+      "/"
+     ],
+     "message": "Missing Open Graph title",
+     "fix": "Add <meta property=\"og:title\" content=\"Your Title\"> No og:title meta tag found. {}"
+    },
+    {
+     "code": "OG_DESCRIPTION_MISSING",
+     "severity": "warning",
+     "paths": [
+      "/"
+     ],
+     "message": "Missing Open Graph description",
+     "fix": "Add <meta property=\"og:description\" content=\"Your description\"> No og:description meta tag found. {}"
+    },
+    {
+     "code": "OG_IMAGE_MISSING",
+     "severity": "warning",
+     "paths": [
+      "/"
+     ],
+     "message": "Missing Open Graph image",
+     "fix": "Add <meta property=\"og:image\" content=\"https://yoursite.com/image.jpg\"> No og:image meta tag found. {}"
+    },
+    {
+     "code": "OG_URL_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "Missing Open Graph URL",
+     "fix": "Add <meta property=\"og:url\" content=\"https://yoursite.com/page\"> No og:url meta tag found. {}"
+    },
+    {
+     "code": "OG_TYPE_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "Missing Open Graph type",
+     "fix": "Add <meta property=\"og:type\" content=\"website\"> (or article, product, etc.) No og:type meta tag found. {}"
+    },
+    {
+     "code": "TWITTER_CARD_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "Missing Twitter Card tags",
+     "fix": "Add <meta name=\"twitter:card\" content=\"summary_large_image\"> No twitter:card meta tag found. {}"
+    },
+    {
+     "code": "TWITTER_IMAGE_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "Missing Twitter Card image",
+     "fix": "Add <meta name=\"twitter:image\" content=\"https://yoursite.com/image.jpg\"> No twitter:image meta tag found. {}"
+    },
+    {
+     "code": "SOCIAL_PROFILES_NOT_LINKED",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "No social profile links found",
+     "fix": "Add links to your social media profiles (Facebook, Twitter, LinkedIn, etc.). Page has no links to social media profiles. {}"
+    },
+    {
+     "code": "RENDER_BLOCKING_RESOURCES",
+     "severity": "warning",
+     "paths": [
+      "/"
+     ],
+     "message": "Render-blocking resources detected",
+     "fix": "Inline critical CSS, defer non-critical JS, or use async/defer attributes. CSS or JavaScript files block initial page render. {\"cssFiles\":[\"/assets/index-D2pL8mZa.css\"],\"jsFiles\":[],\"totalCount\":1,\"recommendation\":\"Inline the critical CSS and load the rest with media=\\\"print\\\" onload, or preload it; add async or defer to the scripts\"}"
+    },
+    {
+     "code": "NO_INTERNAL_LINKS",
+     "severity": "error",
+     "paths": [
+      "/"
+     ],
+     "message": "No internal links found",
+     "fix": "Add relevant internal links to related content. Page has no internal links to other pages on the site. {}"
+    },
+    {
+     "code": "NO_CRITICAL_RESOURCE_PRELOAD",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "No critical resources preloaded",
+     "fix": "Consider preloading critical CSS, fonts, or hero images. Page has render-blocking resources but no preload hints. {}"
+    },
+    {
+     "code": "ES_MODULES_NO_MODULEPRELOAD",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "ES modules without modulepreload",
+     "fix": "Add <link rel=\"modulepreload\" href=\"critical-module.js\"> for critical modules. Page uses ES modules but no modulepreload hints are present. {}"
+    },
+    {
+     "code": "CLIENT_SIDE_RENDERING",
+     "severity": "error",
+     "paths": [
+      "/"
+     ],
+     "message": "Page relies on client-side rendering",
+     "fix": "Use Vike (vike.dev) for SSR/SSG with Vite-based frameworks, or use a framework with built-in SSR support (Next.js, Nuxt, Remix, SvelteKit). This page appears to render content primarily via JavaScript. Search engines may not see your content. {\"confidence\":\"high\",\"framework\":null,\"signals\":[{\"indicator\":\"/<div id=\\\"root\\\"><\\\\/div>/i\",\"suggests\":\"csr\",\"weight\":3},{\"indicator\":\"/<body[^>]*>\\\\s*<(?:div|script)[^>]*>\\\\s*<\\\\/(?:div|script)>\\\\s*<\\\\/body>/i\",\"suggests\":\"csr\",\"weight\":4},{\"indicator\":\"Body text only 0 chars\",\"suggests\":\"csr\",\"weight\":4}]}"
+    },
+    {
+     "code": "FIRST_PARA_NO_KEYWORD",
+     "severity": "warning",
+     "paths": [
+      "/"
+     ],
+     "message": "Primary keyword not in first paragraph",
+     "fix": "Add the primary keyword naturally within the first 100 words of your content. The target keyword doesn't appear in the opening paragraph. {\"preview\":\"\"}"
+    },
+    {
+     "code": "LOW_ENTITY_CONSISTENCY",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "Entity name not consistently used",
+     "fix": "Ensure the exact entity name appears in title, H1, and first paragraph. The primary entity name doesn't appear consistently across title, H1, and content. {\"entityMentionCount\":0}"
+    },
+    {
+     "code": "AI_LOW_STRUCTURE_SCORE",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "Content structure not optimized for AI parsing",
+     "fix": "Give the assistant something to quote whole: a table for data or comparisons, a numbered list for steps, and a short paragraph that answers each question heading. AI structure score: 30/100. Content lacks structured elements that AI can easily parse and quote. {\"structureScore\":30,\"hasTable\":false,\"hasOrderedList\":false,\"hasUnorderedList\":false,\"hasQAFormat\":false}"
+    },
+    {
+     "code": "AI_NO_AUTHOR_EXPERTISE",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "No author expertise signals",
+     "fix": "Add author byline with credentials: name, title, years of experience, certifications, or relevant expertise. No author byline or credentials found. AI values content from identifiable experts. {}"
+    },
+    {
+     "code": "URL_SAFETY_SUSPICIOUS_DOMAIN",
+     "severity": "warning",
+     "paths": [
+      "/"
+     ],
+     "message": "Website URL has suspicious characteristics",
+     "fix": "Use a trustworthy domain structure. Avoid patterns that mimic other brands. Your URL shows patterns associated with malicious sites: Uses IP address instead of domain {\"reasons\":[\"Uses IP address instead of domain\"]}"
+    },
+    {
+     "code": "NOT_HTTPS",
+     "severity": "error",
+     "paths": [
+      "/"
+     ],
+     "message": "Page not served over HTTPS",
+     "fix": "Install SSL certificate and redirect HTTP to HTTPS. Page is accessible via HTTP instead of HTTPS. {}"
+    },
+    {
+     "code": "JS_NOT_MINIFIED",
+     "severity": "warning",
+     "paths": [
+      "/assets/index-B7f3kQ9x.js"
+     ],
+     "message": "JavaScript files not minified",
+     "fix": "Use a JS minifier like Terser, UglifyJS, or build tools (Vite, Webpack, esbuild) to minify JavaScript. Most bundlers do this automatically in production builds. 1 JavaScript file(s) appear to not be minified. Minification removes whitespace, comments, and shortens variable names. {\"files\":[{\"url\":\"http://127.0.0.1:4101/assets/index-B7f3kQ9x.js\",\"size\":\"3KB\",\"avgLineLength\":342,\"whitespaceRatio\":\"15%\",\"hasComments\":false}]}"
+    },
+    {
+     "code": "RESPONSIVE_NO_MEDIA_QUERIES",
+     "severity": "warning",
+     "paths": [
+      "/"
+     ],
+     "message": "No CSS media queries detected",
+     "fix": "Add CSS media queries to adapt layout for different screen sizes. Consider using a mobile-first approach with min-width breakpoints. No @media or @container queries and no fluid sizing (clamp, min, max) found in inline styles or first-party stylesheets. {\"suggestion\":\"Common breakpoints: 480px (mobile), 768px (tablet), 1024px (desktop)\",\"stylesheetsScanned\":1}"
+    },
+    {
+     "code": "LLMS_TXT_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/llms.txt"
+     ],
+     "message": "No llms.txt",
+     "fix": "For a documentation site, publish /llms.txt: an H1 with the project name, a one-line blockquote description, then markdown links with a short description each (the Lighthouse criteria). For a marketing site, ignore this notice. No /llms.txt. It is a convention for coding agents and documentation sites (Lighthouse 13.3 audits it; Anthropic, OpenAI, Stripe, Vercel and Supabase publish one for their docs). No search engine or answer engine reads it: Google says it neither helps nor harms, and in a 137,000-domain study 97 percent of the files received no request in a month. {}"
+    },
+    {
+     "code": "DMARC_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "Missing DMARC record",
+     "fix": "Add a DMARC record to your DNS: _dmarc.yourdomain.com TXT \"v=DMARC1; p=none\" No DMARC DNS record found for email authentication. {}"
+    },
+    {
+     "code": "SPF_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "Missing SPF record",
+     "fix": "Add an SPF record to your DNS with authorized mail servers. No SPF DNS record found for email authentication. {}"
+    },
+    {
+     "code": "APPLE_TOUCH_ICON_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "Missing Apple Touch Icon",
+     "fix": "Add <link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png\"> No apple-touch-icon link found. {}"
+    },
+    {
+     "code": "SOFT_404_CATCH_ALL",
+     "severity": "warning",
+     "paths": [
+      "/"
+     ],
+     "message": "Made-up URLs answer 200",
+     "fix": "Answer unknown paths with status 404. In a server-rendered framework, add a not-found route that sets the status (Next.js notFound()/not-found.tsx, Nuxt createError({ statusCode: 404 }), SvelteKit error(404), Astro src/pages/404.astro). On a static host, ship a 404.html and turn off the rewrite of every path to index.html (Netlify, Vercel, Cloudflare Pages and GitHub Pages all serve 404.html with a 404 status). If the app must stay a client-side SPA, at least render <meta name=\"robots\" content=\"noindex\"> on its not-found view. A URL that cannot exist on this site answered 200 with an HTML page instead of 404. The server (or the host's single-page-app fallback) serves a normal page for every unknown path. {\"probeUrl\":\"http://127.0.0.1:4101/__rankcli_soft404_dtykituc\",\"status\":200,\"finalUrl\":\"http://127.0.0.1:4101/__rankcli_soft404_dtykituc\"}"
+    }
+   ],
+   "errors": [],
+   "framework": "React",
+   "seconds": 8.4
+  },
+  "rankcli/nextjs-app-router": {
+   "findings": [
+    {
+     "code": "META_DESC_TOO_SHORT",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "Meta description too short",
+     "fix": "Expand to 150-160 characters with a compelling call-to-action. Meta description is less than 120 characters. {\"description\":\"Acme Cloud builds a preview of every pull request so reviewers see the change before it ships.\",\"length\":94}"
+    },
+    {
+     "code": "H2_MISSING",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "No H2 headings found",
+     "fix": "Break your content into logical sections using H2 headings. Include relevant keywords naturally in your H2 tags. No H2 tags were found on the page. H2 headings help structure content and improve readability. {}"
+    },
+    {
+     "code": "THIN_CONTENT",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Thin content",
+     "fix": "Add more valuable, relevant content to the page. Page has less than 300 words of text content. {\"wordCount\":123}"
+    },
+    {
+     "code": "SOCIAL_PROFILES_NOT_LINKED",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "No social profile links found",
+     "fix": "Add links to your social media profiles (Facebook, Twitter, LinkedIn, etc.). Page has no links to social media profiles. {}"
+    },
+    {
+     "code": "RENDER_BLOCKING_RESOURCES",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Render-blocking resources detected",
+     "fix": "Inline critical CSS, defer non-critical JS, or use async/defer attributes. CSS or JavaScript files block initial page render. {\"cssFiles\":[\"/_next/static/css/app-layout.css\"],\"jsFiles\":[],\"totalCount\":1,\"recommendation\":\"Inline the critical CSS and load the rest with media=\\\"print\\\" onload, or preload it; add async or defer to the scripts\"}"
+    },
+    {
+     "code": "LOW_EDITORIAL_LINKS",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "Few editorial internal links",
+     "fix": "Add 2-5 relevant internal links within your body content. Only 0 editorial (in-content) internal links found. {}"
+    },
+    {
+     "code": "NO_CRITICAL_RESOURCE_PRELOAD",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "No critical resources preloaded",
+     "fix": "Consider preloading critical CSS, fonts, or hero images. Page has render-blocking resources but no preload hints. {}"
+    },
+    {
+     "code": "NO_ORGANIZATION_SCHEMA",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing Organization schema",
+     "fix": "Add Organization schema with name, logo, contact, and social profiles. No Organization structured data found. {}"
+    },
+    {
+     "code": "COMMERCIAL_NO_TRUST_BADGES",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Commercial content without trust signals",
+     "fix": "Add \"As seen in [Press]\" logos, certifications, or customer testimonials with ratings. Product/service page lacks \"As seen in\", certifications, or trust badges. {}"
+    },
+    {
+     "code": "FEW_CONTENT_INTERNAL_LINKS",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "Few internal links in content",
+     "fix": "Add relevant internal links where they naturally fit in your content. Only 1 internal link(s) in the main content area. {\"currentCount\":1,\"recommended\":\"3-5 minimum\"}"
+    },
+    {
+     "code": "NO_ENTITY_SCHEMA",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing entity schema (Organization/Person/Product)",
+     "fix": "Add Organization, Person, or Product schema with complete properties. No schema markup defining the primary entity on this page. {}"
+    },
+    {
+     "code": "AI_NO_NUMBERED_STEPS",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "Procedural content without numbered steps",
+     "fix": "Convert step-by-step instructions to <ol> (ordered list) format with clear, actionable items. Your content appears to be a guide or how-to but doesn't use numbered lists. AI prefers numbered lists for step-by-step content. {}"
+    },
+    {
+     "code": "AI_LOW_STRUCTURE_SCORE",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Content structure not optimized for AI parsing",
+     "fix": "Give the assistant something to quote whole: a table for data or comparisons, a numbered list for steps, and a short paragraph that answers each question heading. AI structure score: 35/100. Content lacks structured elements that AI can easily parse and quote. {\"structureScore\":35,\"hasTable\":false,\"hasOrderedList\":false,\"hasUnorderedList\":false,\"hasQAFormat\":false}"
+    },
+    {
+     "code": "AI_NO_EXTERNAL_CITATIONS",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "No external sources linked",
+     "fix": "Add relevant external links to support your claims. Link to studies, official documentation, or authoritative sources. Content has no external links. AI values content that references and links to authoritative sources. {}"
+    },
+    {
+     "code": "AI_NO_AUTHOR_EXPERTISE",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "No author expertise signals",
+     "fix": "Add author byline with credentials: name, title, years of experience, certifications, or relevant expertise. No author byline or credentials found. AI values content from identifiable experts. {}"
+    },
+    {
+     "code": "URL_SAFETY_SUSPICIOUS_DOMAIN",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Website URL has suspicious characteristics",
+     "fix": "Use a trustworthy domain structure. Avoid patterns that mimic other brands. Your URL shows patterns associated with malicious sites: Uses IP address instead of domain {\"reasons\":[\"Uses IP address instead of domain\"]}"
+    },
+    {
+     "code": "BROKEN_INTERNAL_LINK",
+     "severity": "error",
+     "paths": [
+      "/"
+     ],
+     "message": "Broken internal link",
+     "fix": "Fix the broken link or remove it. Internal link points to a page that returns 4XX error. {\"brokenLink\":\"http://127.0.0.1:4102/docs/getting-started\"}"
+    },
+    {
+     "code": "SOCIAL_IMAGE_UNREACHABLE",
+     "severity": "error",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Social preview image is unreachable",
+     "fix": "Verify the og:image / twitter:image path exists in your deployed static assets and returns HTTP 200 with an image/* Content-Type. Social preview image failed to load: og:image (http://127.0.0.1:4102/opengraph-image.png: HTTP 404). {\"unreachable\":[{\"tag\":\"og:image\",\"url\":\"http://127.0.0.1:4102/opengraph-image.png\",\"status\":404,\"contentType\":\"text/html; charset=utf-8\",\"reason\":\"HTTP 404\"}]}"
+    },
+    {
+     "code": "NOT_HTTPS",
+     "severity": "error",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Page not served over HTTPS",
+     "fix": "Install SSL certificate and redirect HTTP to HTTPS. Page is accessible via HTTP instead of HTTPS. {}"
+    },
+    {
+     "code": "RESPONSIVE_NO_MEDIA_QUERIES",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "No CSS media queries detected",
+     "fix": "Add CSS media queries to adapt layout for different screen sizes. Consider using a mobile-first approach with min-width breakpoints. No @media or @container queries and no fluid sizing (clamp, min, max) found in inline styles or first-party stylesheets. {\"suggestion\":\"Common breakpoints: 480px (mobile), 768px (tablet), 1024px (desktop)\",\"stylesheetsScanned\":1}"
+    },
+    {
+     "code": "DMARC_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing DMARC record",
+     "fix": "Add a DMARC record to your DNS: _dmarc.yourdomain.com TXT \"v=DMARC1; p=none\" No DMARC DNS record found for email authentication. {}"
+    },
+    {
+     "code": "SPF_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing SPF record",
+     "fix": "Add an SPF record to your DNS with authorized mail servers. No SPF DNS record found for email authentication. {}"
+    },
+    {
+     "code": "APPLE_TOUCH_ICON_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing Apple Touch Icon",
+     "fix": "Add <link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png\"> No apple-touch-icon link found. {}"
+    },
+    {
+     "code": "INDEXNOW_NOT_IMPLEMENTED",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "IndexNow not implemented",
+     "fix": "Create a key at indexnow.org, add the key file to your root directory, and submit URLs via the IndexNow API. Site does not appear to have IndexNow instant indexing set up. {\"cmsPlugin\":null}"
+    },
+    {
+     "code": "TITLE_PLACEHOLDER",
+     "severity": "warning",
+     "paths": [
+      "/pricing",
+      "/about"
+     ],
+     "message": "Title is a framework placeholder",
+     "fix": "This is the default from create-next-app's app/layout.tsx. A page that shows it sets its real title in a client component (document.title or a useEffect), which crawlers that read the server HTML never see. Export the metadata from the page or layout instead: `export const metadata: Metadata = { title: '...', description: '...' }`, or `export async function generateMetadata({ params })` for dynamic pages. The title is \"Create Next App\", the placeholder from create-next-app. {\"title\":\"Create Next App\",\"source\":\"create-next-app\"}"
+    },
+    {
+     "code": "META_DESC_PLACEHOLDER",
+     "severity": "warning",
+     "paths": [
+      "/pricing",
+      "/about"
+     ],
+     "message": "Meta description is a template placeholder",
+     "fix": "This is the default from create-next-app's app/layout.tsx. A page that shows it sets its real title in a client component (document.title or a useEffect), which crawlers that read the server HTML never see. Export the metadata from the page or layout instead: `export const metadata: Metadata = { title: '...', description: '...' }`, or `export async function generateMetadata({ params })` for dynamic pages. The meta description is \"Generated by create next app\", the placeholder from create-next-app. {\"description\":\"Generated by create next app\",\"source\":\"create-next-app\"}"
+    },
+    {
+     "code": "NO_KEYWORDS_IN_TITLE",
+     "severity": "warning",
+     "paths": [
+      "/pricing",
+      "/about"
+     ],
+     "message": "Top keywords not in title",
+     "fix": "Include your primary keyword in the title tag. Most common page keywords are not present in the title tag. {\"topKeywords\":[\"pricing\",\"page\",\"home\",\"explains\",\"product\"],\"title\":\"create next app\",\"recommendation\":\"Consider including \\\"pricing\\\" in your title\"}"
+    },
+    {
+     "code": "NO_CONTEXTUAL_INTERNAL_LINKS",
+     "severity": "warning",
+     "paths": [
+      "/pricing",
+      "/about"
+     ],
+     "message": "No contextual internal links",
+     "fix": "Add relevant internal links within your main content to related pages. All internal links are in navigation/footer. No editorial links in content. {\"navigationLinks\":3,\"contentLinks\":0,\"footerLinks\":0}"
+    },
+    {
+     "code": "TITLE_H1_KEYWORD_MISMATCH",
+     "severity": "warning",
+     "paths": [
+      "/pricing",
+      "/about"
+     ],
+     "message": "Title and H1 target different keywords",
+     "fix": "Align title and H1 to target the same primary keyword or topic. The title tag and H1 heading have no overlapping keywords. {\"titleKeywords\":[\"create\",\"next\"],\"h1Keywords\":[\"pricing\"]}"
+    },
+    {
+     "code": "COMMERCIAL_NO_FORM",
+     "severity": "notice",
+     "paths": [
+      "/pricing"
+     ],
+     "message": "Commercial page without lead capture form",
+     "fix": "Add a contact form, quote request, or signup form visible without scrolling. This commercial page lacks a visible form for lead capture. {}"
+    },
+    {
+     "code": "NO_SOCIAL_PROOF",
+     "severity": "notice",
+     "paths": [
+      "/pricing"
+     ],
+     "message": "No testimonials or reviews found",
+     "fix": "Add customer testimonials, reviews, ratings, or case studies to build trust. Page lacks testimonials, reviews, or other social proof. {\"socialProofScore\":0}"
+    },
+    {
+     "code": "NO_CONTENT_INTERNAL_LINKS",
+     "severity": "warning",
+     "paths": [
+      "/pricing",
+      "/about"
+     ],
+     "message": "No internal links in page content",
+     "fix": "Add 3-5 contextual internal links within your content to related pages. The main content area has no links to other pages on your site. {}"
+    },
+    {
+     "code": "NO_BREADCRUMBS",
+     "severity": "notice",
+     "paths": [
+      "/pricing",
+      "/about"
+     ],
+     "message": "No breadcrumb navigation detected",
+     "fix": "Add breadcrumb navigation with Schema.org BreadcrumbList markup. Page lacks breadcrumb navigation for hierarchical context. {}"
+    },
+    {
+     "code": "NO_INTERACTIVE_TOOLS",
+     "severity": "notice",
+     "paths": [
+      "/pricing"
+     ],
+     "message": "Service page lacks interactive tools",
+     "fix": "Add a relevant calculator (ROI, cost estimator, savings) or product configurator to the page. This service/product page has no interactive elements like calculators or configurators. {\"pageType\":\"service/product\",\"recommendation\":\"Consider adding a pricing calculator, ROI estimator, or product configurator\"}"
+    },
+    {
+     "code": "LOW_ENTITY_CONSISTENCY",
+     "severity": "notice",
+     "paths": [
+      "/pricing",
+      "/about"
+     ],
+     "message": "Entity name not consistently used",
+     "fix": "Ensure the exact entity name appears in title, H1, and first paragraph. The primary entity name doesn't appear consistently across title, H1, and content. {\"entityMentionCount\":0}"
+    },
+    {
+     "code": "CANONICAL_CROSS_DOMAIN",
+     "severity": "warning",
+     "paths": [
+      "/about"
+     ],
+     "message": "Cross-domain canonical",
+     "fix": "Verify cross-domain canonical is intentional or update to same domain. Canonical points to a different domain. {\"canonical\":\"https://staging.acme-cloud.test/about\",\"sourceDomain\":\"127.0.0.1\",\"targetDomain\":\"staging.acme-cloud.test\"}"
+    },
+    {
+     "code": "HTTP_ERROR_STATUS",
+     "severity": "error",
+     "paths": [
+      "/docs/getting-started"
+     ],
+     "message": "Page returns HTTP 404",
+     "fix": "Make the URL return 200. For a moved page use a 301 to its new address; for a server error check the application logs. The audited URL answered with HTTP 404 Not Found. Page content checks were skipped - they would only be grading the error page. {\"statusCode\":404}"
+    },
+    {
+     "code": "TITLE_DUPLICATE",
+     "severity": "warning",
+     "paths": [
+      "/pricing",
+      "/about"
+     ],
+     "message": "Duplicate title tag",
+     "fix": "Ensure each page has a unique, descriptive title. 2 audited pages share a title: \"Create Next App\" on http://127.0.0.1:4102/pricing, http://127.0.0.1:4102/about. {\"duplicates\":[{\"title\":\"Create Next App\",\"urls\":[\"http://127.0.0.1:4102/pricing\",\"http://127.0.0.1:4102/about\"]}]}"
+    },
+    {
+     "code": "META_DESC_DUPLICATE",
+     "severity": "warning",
+     "paths": [
+      "/pricing",
+      "/about"
+     ],
+     "message": "Duplicate meta description",
+     "fix": "Write unique meta descriptions for each page. 2 audited pages share a meta description: \"Generated by create next app\" on http://127.0.0.1:4102/pricing, http://127.0.0.1:4102/about. {\"duplicates\":[{\"description\":\"Generated by create next app\",\"urls\":[\"http://127.0.0.1:4102/pricing\",\"http://127.0.0.1:4102/about\"]}]}"
+    }
+   ],
+   "errors": [],
+   "framework": "Next.js",
+   "seconds": 8.5
+  },
+  "rankcli/nuxt-spa": {
+   "findings": [
+    {
+     "code": "TITLE_TOO_SHORT",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Title tag too short",
+     "fix": "Expand the title to 50-60 characters with relevant keywords. Title tag is less than 30 characters. {\"title\":\"Harbor\",\"length\":6}"
+    },
+    {
+     "code": "META_DESC_MISSING",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing meta description",
+     "fix": "Add a compelling meta description (150-160 characters). No meta description tag found. {}"
+    },
+    {
+     "code": "CANONICAL_MISSING",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing canonical tag",
+     "fix": "Add a self-referencing canonical tag or point to the preferred URL. No canonical URL specified for this page. {}"
+    },
+    {
+     "code": "H1_MISSING",
+     "severity": "error",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing H1 heading",
+     "fix": "Add exactly one H1 tag that describes the main content. No H1 tag found on the page. {}"
+    },
+    {
+     "code": "SCHEMA_MISSING",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "No structured data found",
+     "fix": "Add appropriate Schema.org markup for your content type. Page has no JSON-LD or microdata. {\"suggestedTypes\":[\"Organization\",\"WebSite\"]}"
+    },
+    {
+     "code": "OG_TITLE_MISSING",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing Open Graph title",
+     "fix": "Add <meta property=\"og:title\" content=\"Your Title\"> No og:title meta tag found. {}"
+    },
+    {
+     "code": "OG_DESCRIPTION_MISSING",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing Open Graph description",
+     "fix": "Add <meta property=\"og:description\" content=\"Your description\"> No og:description meta tag found. {}"
+    },
+    {
+     "code": "OG_IMAGE_MISSING",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing Open Graph image",
+     "fix": "Add <meta property=\"og:image\" content=\"https://yoursite.com/image.jpg\"> No og:image meta tag found. {}"
+    },
+    {
+     "code": "OG_URL_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing Open Graph URL",
+     "fix": "Add <meta property=\"og:url\" content=\"https://yoursite.com/page\"> No og:url meta tag found. {}"
+    },
+    {
+     "code": "OG_TYPE_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing Open Graph type",
+     "fix": "Add <meta property=\"og:type\" content=\"website\"> (or article, product, etc.) No og:type meta tag found. {}"
+    },
+    {
+     "code": "TWITTER_CARD_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing Twitter Card tags",
+     "fix": "Add <meta name=\"twitter:card\" content=\"summary_large_image\"> No twitter:card meta tag found. {}"
+    },
+    {
+     "code": "TWITTER_IMAGE_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing Twitter Card image",
+     "fix": "Add <meta name=\"twitter:image\" content=\"https://yoursite.com/image.jpg\"> No twitter:image meta tag found. {}"
+    },
+    {
+     "code": "FAVICON_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing favicon",
+     "fix": "Add a favicon.ico or link rel=\"icon\" to your pages. No favicon.ico or link rel=\"icon\" found. {}"
+    },
+    {
+     "code": "SOCIAL_PROFILES_NOT_LINKED",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "No social profile links found",
+     "fix": "Add links to your social media profiles (Facebook, Twitter, LinkedIn, etc.). Page has no links to social media profiles. {}"
+    },
+    {
+     "code": "RENDER_BLOCKING_RESOURCES",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Render-blocking resources detected",
+     "fix": "Inline critical CSS, defer non-critical JS, or use async/defer attributes. CSS or JavaScript files block initial page render. {\"cssFiles\":[\"/_nuxt/entry.Bx9.css\"],\"jsFiles\":[],\"totalCount\":1,\"recommendation\":\"Inline the critical CSS and load the rest with media=\\\"print\\\" onload, or preload it; add async or defer to the scripts\"}"
+    },
+    {
+     "code": "NO_INTERNAL_LINKS",
+     "severity": "error",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "No internal links found",
+     "fix": "Add relevant internal links to related content. Page has no internal links to other pages on the site. {}"
+    },
+    {
+     "code": "NO_CRITICAL_RESOURCE_PRELOAD",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "No critical resources preloaded",
+     "fix": "Consider preloading critical CSS, fonts, or hero images. Page has render-blocking resources but no preload hints. {}"
+    },
+    {
+     "code": "CLIENT_SIDE_RENDERING",
+     "severity": "error",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Page relies on client-side rendering",
+     "fix": "Server rendering is turned off. Remove `ssr: false` from nuxt.config.ts (or set `routeRules: { '/**': { prerender: true } }`, or build with `nuxi generate`). Wrap browser-only components in <ClientOnly> instead of disabling SSR for the whole app. This page appears to render content primarily via JavaScript. Search engines may not see your content. {\"confidence\":\"high\",\"framework\":\"Nuxt\",\"signals\":[{\"indicator\":\"/<div id=\\\"__nuxt\\\"><\\\\/div>/i\",\"suggests\":\"csr\",\"weight\":2},{\"indicator\":\"/data-ssr=[\\\"']false[\\\"']/i\",\"suggests\":\"csr\",\"weight\":4},{\"indicator\":\"Body text only 0 chars\",\"suggests\":\"csr\",\"weight\":4}]}"
+    },
+    {
+     "code": "FIRST_PARA_NO_KEYWORD",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Primary keyword not in first paragraph",
+     "fix": "Add the primary keyword naturally within the first 100 words of your content. The target keyword doesn't appear in the opening paragraph. {\"preview\":\"\"}"
+    },
+    {
+     "code": "LOW_ENTITY_CONSISTENCY",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Entity name not consistently used",
+     "fix": "Ensure the exact entity name appears in title, H1, and first paragraph. The primary entity name doesn't appear consistently across title, H1, and content. {\"entityMentionCount\":0}"
+    },
+    {
+     "code": "AI_LOW_STRUCTURE_SCORE",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Content structure not optimized for AI parsing",
+     "fix": "Give the assistant something to quote whole: a table for data or comparisons, a numbered list for steps, and a short paragraph that answers each question heading. AI structure score: 30/100. Content lacks structured elements that AI can easily parse and quote. {\"structureScore\":30,\"hasTable\":false,\"hasOrderedList\":false,\"hasUnorderedList\":false,\"hasQAFormat\":false}"
+    },
+    {
+     "code": "AI_NO_AUTHOR_EXPERTISE",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "No author expertise signals",
+     "fix": "Add author byline with credentials: name, title, years of experience, certifications, or relevant expertise. No author byline or credentials found. AI values content from identifiable experts. {}"
+    },
+    {
+     "code": "URL_SAFETY_SUSPICIOUS_DOMAIN",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Website URL has suspicious characteristics",
+     "fix": "Use a trustworthy domain structure. Avoid patterns that mimic other brands. Your URL shows patterns associated with malicious sites: Uses IP address instead of domain {\"reasons\":[\"Uses IP address instead of domain\"]}"
+    },
+    {
+     "code": "NOT_HTTPS",
+     "severity": "error",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Page not served over HTTPS",
+     "fix": "Install SSL certificate and redirect HTTP to HTTPS. Page is accessible via HTTP instead of HTTPS. {}"
+    },
+    {
+     "code": "JS_NOT_MINIFIED",
+     "severity": "warning",
+     "paths": [
+      "/_nuxt/entry.Cq3vY1.js"
+     ],
+     "message": "JavaScript files not minified",
+     "fix": "Use a JS minifier like Terser, UglifyJS, or build tools (Vite, Webpack, esbuild) to minify JavaScript. Most bundlers do this automatically in production builds. 1 JavaScript file(s) appear to not be minified. Minification removes whitespace, comments, and shortens variable names. {\"files\":[{\"url\":\"http://127.0.0.1:4103/_nuxt/entry.Cq3vY1.js\",\"size\":\"3KB\",\"avgLineLength\":339,\"whitespaceRatio\":\"15%\",\"hasComments\":false}]}"
+    },
+    {
+     "code": "RESPONSIVE_NO_MEDIA_QUERIES",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "No CSS media queries detected",
+     "fix": "Add CSS media queries to adapt layout for different screen sizes. Consider using a mobile-first approach with min-width breakpoints. No @media or @container queries and no fluid sizing (clamp, min, max) found in inline styles or first-party stylesheets. {\"suggestion\":\"Common breakpoints: 480px (mobile), 768px (tablet), 1024px (desktop)\",\"stylesheetsScanned\":1}"
+    },
+    {
+     "code": "AI_SEARCH_BOTS_DISALLOWED",
+     "severity": "warning",
+     "paths": [
+      "/robots.txt"
+     ],
+     "message": "robots.txt opts the site out of AI search answers",
+     "fix": "Allow the search crawlers explicitly (an Allow in their own group wins over a wildcard Disallow):\n\nUser-agent: OAI-SearchBot\nUser-agent: Claude-SearchBot\nUser-agent: PerplexityBot\nAllow: / robots.txt disallows OAI-SearchBot, Claude-SearchBot. These are the crawlers that build the index each assistant answers from. OpenAI: \"Sites that are opted out of OAI-SearchBot will not be shown in ChatGPT search answers\"; Anthropic documents the same for Claude-SearchBot; PerplexityBot is how Perplexity reads the web. {\"disallowed\":[\"OAI-SearchBot\",\"Claude-SearchBot\"]}"
+    },
+    {
+     "code": "DMARC_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing DMARC record",
+     "fix": "Add a DMARC record to your DNS: _dmarc.yourdomain.com TXT \"v=DMARC1; p=none\" No DMARC DNS record found for email authentication. {}"
+    },
+    {
+     "code": "SPF_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing SPF record",
+     "fix": "Add an SPF record to your DNS with authorized mail servers. No SPF DNS record found for email authentication. {}"
+    },
+    {
+     "code": "APPLE_TOUCH_ICON_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing Apple Touch Icon",
+     "fix": "Add <link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png\"> No apple-touch-icon link found. {}"
+    },
+    {
+     "code": "INDEXNOW_NOT_IMPLEMENTED",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "IndexNow not implemented",
+     "fix": "Create a key at indexnow.org, add the key file to your root directory, and submit URLs via the IndexNow API. Site does not appear to have IndexNow instant indexing set up. {\"cmsPlugin\":null}"
+    },
+    {
+     "code": "COMMERCIAL_NO_FORM",
+     "severity": "notice",
+     "paths": [
+      "/pricing"
+     ],
+     "message": "Commercial page without lead capture form",
+     "fix": "Add a contact form, quote request, or signup form visible without scrolling. This commercial page lacks a visible form for lead capture. {}"
+    },
+    {
+     "code": "NO_SOCIAL_PROOF",
+     "severity": "notice",
+     "paths": [
+      "/pricing"
+     ],
+     "message": "No testimonials or reviews found",
+     "fix": "Add customer testimonials, reviews, ratings, or case studies to build trust. Page lacks testimonials, reviews, or other social proof. {\"socialProofScore\":0}"
+    },
+    {
+     "code": "NO_BREADCRUMBS",
+     "severity": "notice",
+     "paths": [
+      "/pricing",
+      "/about"
+     ],
+     "message": "No breadcrumb navigation detected",
+     "fix": "Add breadcrumb navigation with Schema.org BreadcrumbList markup. Page lacks breadcrumb navigation for hierarchical context. {}"
+    },
+    {
+     "code": "NO_INTERACTIVE_TOOLS",
+     "severity": "notice",
+     "paths": [
+      "/pricing"
+     ],
+     "message": "Service page lacks interactive tools",
+     "fix": "Add a relevant calculator (ROI, cost estimator, savings) or product configurator to the page. This service/product page has no interactive elements like calculators or configurators. {\"pageType\":\"service/product\",\"recommendation\":\"Consider adding a pricing calculator, ROI estimator, or product configurator\"}"
+    },
+    {
+     "code": "ORPHAN_PAGES",
+     "severity": "warning",
+     "paths": [
+      "/pricing",
+      "/about"
+     ],
+     "message": "2 of 2 sitemap pages have no incoming link",
+     "fix": "Link each one from a related page or a hub. A page not worth a link may not be worth a sitemap entry either. Every page in the sitemap was audited, and these have no link from any of them in the HTML, before JavaScript: http://127.0.0.1:4103/pricing, http://127.0.0.1:4103/about. {\"orphans\":[\"http://127.0.0.1:4103/pricing\",\"http://127.0.0.1:4103/about\"],\"coverage\":{\"audited\":3,\"sitemap\":2,\"complete\":true}}"
+    },
+    {
+     "code": "TITLE_DUPLICATE",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Duplicate title tag",
+     "fix": "Ensure each page has a unique, descriptive title. 3 audited pages share a title: \"Harbor\" on http://127.0.0.1:4103/, http://127.0.0.1:4103/pricing, http://127.0.0.1:4103/about. {\"duplicates\":[{\"title\":\"Harbor\",\"urls\":[\"http://127.0.0.1:4103/\",\"http://127.0.0.1:4103/pricing\",\"http://127.0.0.1:4103/about\"]}]}"
+    },
+    {
+     "code": "SOFT_404_CATCH_ALL",
+     "severity": "warning",
+     "paths": [
+      "/"
+     ],
+     "message": "Made-up URLs answer 200",
+     "fix": "Answer unknown paths with status 404. In a server-rendered framework, add a not-found route that sets the status (Next.js notFound()/not-found.tsx, Nuxt createError({ statusCode: 404 }), SvelteKit error(404), Astro src/pages/404.astro). On a static host, ship a 404.html and turn off the rewrite of every path to index.html (Netlify, Vercel, Cloudflare Pages and GitHub Pages all serve 404.html with a 404 status). If the app must stay a client-side SPA, at least render <meta name=\"robots\" content=\"noindex\"> on its not-found view. A URL that cannot exist on this site answered 200 with an HTML page instead of 404. The server (or the host's single-page-app fallback) serves a normal page for every unknown path. {\"probeUrl\":\"http://127.0.0.1:4103/__rankcli_soft404_kafcb0sv\",\"status\":200,\"finalUrl\":\"http://127.0.0.1:4103/__rankcli_soft404_kafcb0sv\"}"
+    }
+   ],
+   "errors": [],
+   "framework": "Nuxt",
+   "seconds": 8.4
+  },
+  "rankcli/astro-no-site": {
+   "findings": [
+    {
+     "code": "SITEMAP_MISSING",
+     "severity": "warning",
+     "paths": [
+      "/sitemap.xml"
+     ],
+     "message": "Missing XML sitemap",
+     "fix": "Create an XML sitemap and submit it to search engines. No sitemap.xml found at standard locations. {}"
+    },
+    {
+     "code": "META_DESC_TOO_SHORT",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/blog",
+      "/blog/first-post"
+     ],
+     "message": "Meta description too short",
+     "fix": "Expand to 150-160 characters with a compelling call-to-action. Meta description is less than 120 characters. {\"description\":\"Stellar Docs is a fast documentation theme with search, versioning and dark mode out of the box.\",\"length\":96}"
+    },
+    {
+     "code": "CANONICAL_RELATIVE",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/blog",
+      "/blog/first-post"
+     ],
+     "message": "Canonical URL is relative",
+     "fix": "Set `site` in astro.config.mjs (export default defineConfig({ site: 'https://example.com' })) and build the canonical from it: new URL(Astro.url.pathname, Astro.site). Without `site`, Astro.site is undefined, canonicals and og:url come out relative, and @astrojs/sitemap writes no sitemap. The canonical link is a relative path, not an absolute URL. {\"canonical\":\"/\",\"framework\":\"astro\"}"
+    },
+    {
+     "code": "H2_MISSING",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/blog",
+      "/blog/first-post"
+     ],
+     "message": "No H2 headings found",
+     "fix": "Break your content into logical sections using H2 headings. Include relevant keywords naturally in your H2 tags. No H2 tags were found on the page. H2 headings help structure content and improve readability. {}"
+    },
+    {
+     "code": "THIN_CONTENT",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/blog",
+      "/blog/first-post"
+     ],
+     "message": "Thin content",
+     "fix": "Add more valuable, relevant content to the page. Page has less than 300 words of text content. {\"wordCount\":123}"
+    },
+    {
+     "code": "SOCIAL_PROFILES_NOT_LINKED",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/blog",
+      "/blog/first-post"
+     ],
+     "message": "No social profile links found",
+     "fix": "Add links to your social media profiles (Facebook, Twitter, LinkedIn, etc.). Page has no links to social media profiles. {}"
+    },
+    {
+     "code": "RENDER_BLOCKING_RESOURCES",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/blog",
+      "/blog/first-post"
+     ],
+     "message": "Render-blocking resources detected",
+     "fix": "Inline critical CSS, defer non-critical JS, or use async/defer attributes. CSS or JavaScript files block initial page render. {\"cssFiles\":[\"/_astro/index.Dk2a9.css\"],\"jsFiles\":[],\"totalCount\":1,\"recommendation\":\"Inline the critical CSS and load the rest with media=\\\"print\\\" onload, or preload it; add async or defer to the scripts\"}"
+    },
+    {
+     "code": "LOW_EDITORIAL_LINKS",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "Few editorial internal links",
+     "fix": "Add 2-5 relevant internal links within your body content. Only 0 editorial (in-content) internal links found. {}"
+    },
+    {
+     "code": "NO_CRITICAL_RESOURCE_PRELOAD",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/blog",
+      "/blog/first-post"
+     ],
+     "message": "No critical resources preloaded",
+     "fix": "Consider preloading critical CSS, fonts, or hero images. Page has render-blocking resources but no preload hints. {}"
+    },
+    {
+     "code": "NO_ORGANIZATION_SCHEMA",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/blog"
+     ],
+     "message": "Missing Organization schema",
+     "fix": "Add Organization schema with name, logo, contact, and social profiles. No Organization structured data found. {}"
+    },
+    {
+     "code": "COMMERCIAL_NO_TRUST_BADGES",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/blog",
+      "/blog/first-post"
+     ],
+     "message": "Commercial content without trust signals",
+     "fix": "Add \"As seen in [Press]\" logos, certifications, or customer testimonials with ratings. Product/service page lacks \"As seen in\", certifications, or trust badges. {}"
+    },
+    {
+     "code": "FEW_CONTENT_INTERNAL_LINKS",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "Few internal links in content",
+     "fix": "Add relevant internal links where they naturally fit in your content. Only 1 internal link(s) in the main content area. {\"currentCount\":1,\"recommended\":\"3-5 minimum\"}"
+    },
+    {
+     "code": "NO_ENTITY_SCHEMA",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/blog"
+     ],
+     "message": "Missing entity schema (Organization/Person/Product)",
+     "fix": "Add Organization, Person, or Product schema with complete properties. No schema markup defining the primary entity on this page. {}"
+    },
+    {
+     "code": "AI_LOW_STRUCTURE_SCORE",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/blog",
+      "/blog/first-post"
+     ],
+     "message": "Content structure not optimized for AI parsing",
+     "fix": "Give the assistant something to quote whole: a table for data or comparisons, a numbered list for steps, and a short paragraph that answers each question heading. AI structure score: 35/100. Content lacks structured elements that AI can easily parse and quote. {\"structureScore\":35,\"hasTable\":false,\"hasOrderedList\":false,\"hasUnorderedList\":false,\"hasQAFormat\":false}"
+    },
+    {
+     "code": "AI_NO_EXTERNAL_CITATIONS",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "No external sources linked",
+     "fix": "Add relevant external links to support your claims. Link to studies, official documentation, or authoritative sources. Content has no external links. AI values content that references and links to authoritative sources. {}"
+    },
+    {
+     "code": "AI_NO_AUTHOR_EXPERTISE",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/blog",
+      "/blog/first-post"
+     ],
+     "message": "No author expertise signals",
+     "fix": "Add author byline with credentials: name, title, years of experience, certifications, or relevant expertise. No author byline or credentials found. AI values content from identifiable experts. {}"
+    },
+    {
+     "code": "URL_SAFETY_SUSPICIOUS_DOMAIN",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/blog",
+      "/blog/first-post"
+     ],
+     "message": "Website URL has suspicious characteristics",
+     "fix": "Use a trustworthy domain structure. Avoid patterns that mimic other brands. Your URL shows patterns associated with malicious sites: Uses IP address instead of domain {\"reasons\":[\"Uses IP address instead of domain\"]}"
+    },
+    {
+     "code": "BROKEN_INTERNAL_LINK",
+     "severity": "error",
+     "paths": [
+      "/"
+     ],
+     "message": "Broken internal link",
+     "fix": "Fix the broken link or remove it. Internal link points to a page that returns 4XX error. {\"brokenLink\":\"http://127.0.0.1:4104/blog/second-post/\"}"
+    },
+    {
+     "code": "NOT_HTTPS",
+     "severity": "error",
+     "paths": [
+      "/",
+      "/pricing",
+      "/blog",
+      "/blog/first-post"
+     ],
+     "message": "Page not served over HTTPS",
+     "fix": "Install SSL certificate and redirect HTTP to HTTPS. Page is accessible via HTTP instead of HTTPS. {}"
+    },
+    {
+     "code": "RESPONSIVE_NO_MEDIA_QUERIES",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/blog",
+      "/blog/first-post"
+     ],
+     "message": "No CSS media queries detected",
+     "fix": "Add CSS media queries to adapt layout for different screen sizes. Consider using a mobile-first approach with min-width breakpoints. No @media or @container queries and no fluid sizing (clamp, min, max) found in inline styles or first-party stylesheets. {\"suggestion\":\"Common breakpoints: 480px (mobile), 768px (tablet), 1024px (desktop)\",\"stylesheetsScanned\":1}"
+    },
+    {
+     "code": "DMARC_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/blog",
+      "/blog/first-post"
+     ],
+     "message": "Missing DMARC record",
+     "fix": "Add a DMARC record to your DNS: _dmarc.yourdomain.com TXT \"v=DMARC1; p=none\" No DMARC DNS record found for email authentication. {}"
+    },
+    {
+     "code": "SPF_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/blog",
+      "/blog/first-post"
+     ],
+     "message": "Missing SPF record",
+     "fix": "Add an SPF record to your DNS with authorized mail servers. No SPF DNS record found for email authentication. {}"
+    },
+    {
+     "code": "APPLE_TOUCH_ICON_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/blog",
+      "/blog/first-post"
+     ],
+     "message": "Missing Apple Touch Icon",
+     "fix": "Add <link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png\"> No apple-touch-icon link found. {}"
+    },
+    {
+     "code": "NOINDEX_TAG",
+     "severity": "warning",
+     "paths": [
+      "/pricing"
+     ],
+     "message": "Page has noindex meta tag",
+     "fix": "Remove the noindex directive from the robots meta tag if you want this page indexed. The page contains a robots/googlebot meta tag with noindex (or none). {\"metaRobots\":\"noindex\",\"siteRoot\":false,\"searchOnlyFindingsSkipped\":24}"
+    },
+    {
+     "code": "NO_CONTEXTUAL_INTERNAL_LINKS",
+     "severity": "warning",
+     "paths": [
+      "/blog",
+      "/blog/first-post"
+     ],
+     "message": "No contextual internal links",
+     "fix": "Add relevant internal links within your main content to related pages. All internal links are in navigation/footer. No editorial links in content. {\"navigationLinks\":4,\"contentLinks\":0,\"footerLinks\":0}"
+    },
+    {
+     "code": "NO_SOCIAL_PROOF",
+     "severity": "notice",
+     "paths": [
+      "/blog",
+      "/blog/first-post"
+     ],
+     "message": "No testimonials or reviews found",
+     "fix": "Add customer testimonials, reviews, ratings, or case studies to build trust. Page lacks testimonials, reviews, or other social proof. {\"socialProofScore\":0}"
+    },
+    {
+     "code": "NO_CONTENT_INTERNAL_LINKS",
+     "severity": "warning",
+     "paths": [
+      "/blog",
+      "/blog/first-post"
+     ],
+     "message": "No internal links in page content",
+     "fix": "Add 3-5 contextual internal links within your content to related pages. The main content area has no links to other pages on your site. {}"
+    },
+    {
+     "code": "NO_BREADCRUMBS",
+     "severity": "notice",
+     "paths": [
+      "/blog",
+      "/blog/first-post"
+     ],
+     "message": "No breadcrumb navigation detected",
+     "fix": "Add breadcrumb navigation with Schema.org BreadcrumbList markup. Page lacks breadcrumb navigation for hierarchical context. {}"
+    },
+    {
+     "code": "BLOG_NO_VIDEO",
+     "severity": "notice",
+     "paths": [
+      "/blog",
+      "/blog/first-post"
+     ],
+     "message": "Blog post lacks video content",
+     "fix": "Create and embed a YouTube video that summarizes or expands on the blog content. This blog post has no embedded video content. {}"
+    },
+    {
+     "code": "LOW_ENTITY_CONSISTENCY",
+     "severity": "notice",
+     "paths": [
+      "/blog"
+     ],
+     "message": "Entity name not consistently used",
+     "fix": "Ensure the exact entity name appears in title, H1, and first paragraph. The primary entity name doesn't appear consistently across title, H1, and content. {\"entityMentionCount\":0}"
+    },
+    {
+     "code": "NO_VISIBLE_DATE",
+     "severity": "notice",
+     "paths": [
+      "/blog",
+      "/blog/first-post"
+     ],
+     "message": "No visible publish/update date",
+     "fix": "Display publish date and last updated date on the page. Content page lacks a visible date for users. {}"
+    },
+    {
+     "code": "H1_DUPLICATE_OF_TITLE",
+     "severity": "notice",
+     "paths": [
+      "/blog/first-post"
+     ],
+     "message": "H1 identical to title tag",
+     "fix": "Consider varying the H1 to cover related keywords. The H1 heading is exactly the same as the title tag. {\"h1\":\"Writing docs people actually read\",\"title\":\"Writing docs people actually read\"}"
+    },
+    {
+     "code": "SCHEMA_INVALID",
+     "severity": "error",
+     "paths": [
+      "/blog/first-post"
+     ],
+     "message": "Invalid structured data",
+     "fix": "Fix JSON syntax errors and validate with Google Rich Results Test. JSON-LD contains syntax errors. {\"error\":\"Expected double-quoted property name in JSON at position 131 (line 1 column 132)\",\"content\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@type\\\":\\\"BlogPosting\\\",\\\"headline\\\":\\\"Writing docs people actually read\\\",\\\"datePublished\\\":\\\"2026-11-02\\\",}\"}"
+    },
+    {
+     "code": "SCHEMA_MISSING",
+     "severity": "warning",
+     "paths": [
+      "/blog/first-post"
+     ],
+     "message": "No structured data found",
+     "fix": "Add appropriate Schema.org markup for your content type. Page has no JSON-LD or microdata. {\"suggestedTypes\":[\"Article\",\"BlogPosting\"]}"
+    },
+    {
+     "code": "TOFU_AI_OVERVIEW_RISK",
+     "severity": "notice",
+     "paths": [
+      "/blog/first-post"
+     ],
+     "message": "Content at risk of AI overview displacement",
+     "fix": "Add unique value: original data, expert opinions, case studies, or interactive tools that AI cannot replicate. This informational content may be answered directly by AI overviews, reducing click-through. {\"funnelStage\":\"tofu\",\"aiOverviewRisk\":\"high\",\"recommendation\":\"Focus on MOFU/BOFU content or add unique differentiating content\"}"
+    },
+    {
+     "code": "SCHEMA_ORG_INVALID",
+     "severity": "error",
+     "paths": [
+      "/blog/first-post"
+     ],
+     "message": "Invalid JSON-LD structured data",
+     "fix": "Fix the JSON syntax errors in your structured data. Use the Rich Results Test to validate. One or more JSON-LD scripts contain invalid JSON. This will prevent search engines from parsing your structured data. {}"
+    },
+    {
+     "code": "HTTP_ERROR_STATUS",
+     "severity": "error",
+     "paths": [
+      "/blog/second-post"
+     ],
+     "message": "Page returns HTTP 404",
+     "fix": "Make the URL return 200. For a moved page use a 301 to its new address; for a server error check the application logs. The audited URL answered with HTTP 404 Not Found. Page content checks were skipped - they would only be grading the error page. {\"statusCode\":404}"
+    }
+   ],
+   "errors": [],
+   "framework": "Astro",
+   "seconds": 8.5
+  },
+  "rankcli/sveltekit-ssr-false": {
+   "findings": [
+    {
+     "code": "TITLE_MISSING",
+     "severity": "error",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing title tag",
+     "fix": "Add a descriptive title tag (50-60 characters). The page has no title tag. {}"
+    },
+    {
+     "code": "META_DESC_MISSING",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing meta description",
+     "fix": "Add a compelling meta description (150-160 characters). No meta description tag found. {}"
+    },
+    {
+     "code": "CANONICAL_MISSING",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing canonical tag",
+     "fix": "Add a self-referencing canonical tag or point to the preferred URL. No canonical URL specified for this page. {}"
+    },
+    {
+     "code": "H1_MISSING",
+     "severity": "error",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing H1 heading",
+     "fix": "Add exactly one H1 tag that describes the main content. No H1 tag found on the page. {}"
+    },
+    {
+     "code": "SCHEMA_MISSING",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "No structured data found",
+     "fix": "Add appropriate Schema.org markup for your content type. Page has no JSON-LD or microdata. {\"suggestedTypes\":[\"Organization\",\"WebSite\"]}"
+    },
+    {
+     "code": "OG_TITLE_MISSING",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing Open Graph title",
+     "fix": "Add <meta property=\"og:title\" content=\"Your Title\"> No og:title meta tag found. {}"
+    },
+    {
+     "code": "OG_DESCRIPTION_MISSING",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing Open Graph description",
+     "fix": "Add <meta property=\"og:description\" content=\"Your description\"> No og:description meta tag found. {}"
+    },
+    {
+     "code": "OG_IMAGE_MISSING",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing Open Graph image",
+     "fix": "Add <meta property=\"og:image\" content=\"https://yoursite.com/image.jpg\"> No og:image meta tag found. {}"
+    },
+    {
+     "code": "OG_URL_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing Open Graph URL",
+     "fix": "Add <meta property=\"og:url\" content=\"https://yoursite.com/page\"> No og:url meta tag found. {}"
+    },
+    {
+     "code": "OG_TYPE_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing Open Graph type",
+     "fix": "Add <meta property=\"og:type\" content=\"website\"> (or article, product, etc.) No og:type meta tag found. {}"
+    },
+    {
+     "code": "TWITTER_CARD_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing Twitter Card tags",
+     "fix": "Add <meta name=\"twitter:card\" content=\"summary_large_image\"> No twitter:card meta tag found. {}"
+    },
+    {
+     "code": "TWITTER_IMAGE_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing Twitter Card image",
+     "fix": "Add <meta name=\"twitter:image\" content=\"https://yoursite.com/image.jpg\"> No twitter:image meta tag found. {}"
+    },
+    {
+     "code": "SOCIAL_PROFILES_NOT_LINKED",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "No social profile links found",
+     "fix": "Add links to your social media profiles (Facebook, Twitter, LinkedIn, etc.). Page has no links to social media profiles. {}"
+    },
+    {
+     "code": "NO_INTERNAL_LINKS",
+     "severity": "error",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "No internal links found",
+     "fix": "Add relevant internal links to related content. Page has no internal links to other pages on the site. {}"
+    },
+    {
+     "code": "CLIENT_SIDE_RENDERING",
+     "severity": "error",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Page relies on client-side rendering",
+     "fix": "Server rendering is turned off. Remove `export const ssr = false` from src/routes/+layout.ts (or the +page.ts that sets it), or prerender the page with `export const prerender = true`. Keep browser-only code in onMount or behind `browser` from $app/environment. This page appears to render content primarily via JavaScript. Search engines may not see your content. {\"confidence\":\"medium\",\"framework\":\"SvelteKit\",\"signals\":[{\"indicator\":\"Body text only 0 chars\",\"suggests\":\"csr\",\"weight\":4}]}"
+    },
+    {
+     "code": "FIRST_PARA_NO_KEYWORD",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Primary keyword not in first paragraph",
+     "fix": "Add the primary keyword naturally within the first 100 words of your content. The target keyword doesn't appear in the opening paragraph. {\"preview\":\"\"}"
+    },
+    {
+     "code": "LOW_ENTITY_CONSISTENCY",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Entity name not consistently used",
+     "fix": "Ensure the exact entity name appears in title, H1, and first paragraph. The primary entity name doesn't appear consistently across title, H1, and content. {\"entityMentionCount\":0}"
+    },
+    {
+     "code": "AI_LOW_STRUCTURE_SCORE",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Content structure not optimized for AI parsing",
+     "fix": "Give the assistant something to quote whole: a table for data or comparisons, a numbered list for steps, and a short paragraph that answers each question heading. AI structure score: 30/100. Content lacks structured elements that AI can easily parse and quote. {\"structureScore\":30,\"hasTable\":false,\"hasOrderedList\":false,\"hasUnorderedList\":false,\"hasQAFormat\":false}"
+    },
+    {
+     "code": "AI_NO_AUTHOR_EXPERTISE",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "No author expertise signals",
+     "fix": "Add author byline with credentials: name, title, years of experience, certifications, or relevant expertise. No author byline or credentials found. AI values content from identifiable experts. {}"
+    },
+    {
+     "code": "URL_SAFETY_SUSPICIOUS_DOMAIN",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Website URL has suspicious characteristics",
+     "fix": "Use a trustworthy domain structure. Avoid patterns that mimic other brands. Your URL shows patterns associated with malicious sites: Uses IP address instead of domain {\"reasons\":[\"Uses IP address instead of domain\"]}"
+    },
+    {
+     "code": "NOT_HTTPS",
+     "severity": "error",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Page not served over HTTPS",
+     "fix": "Install SSL certificate and redirect HTTP to HTTPS. Page is accessible via HTTP instead of HTTPS. {}"
+    },
+    {
+     "code": "SVELTEKIT_NO_LAYOUT_HEAD",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing svelte:head in layout",
+     "fix": "Add svelte:head to your layout:\n\n```svelte\n<!-- src/routes/+layout.svelte -->\n<script>\n  import { page } from '$app/stores';\n</script>\n\n<svelte:head>\n  <title>{$page.data.title ?? 'Your Site'}</title>\n  <meta name=\"description\" content={$page.data.description ?? 'Default description'} />\n  <link rel=\"canonical\" href={$page.url.href} />\n</svelte:head>\n\n<slot />\n```\n Common meta tags should be in a layout for consistency. {\"framework\":\"SvelteKit\",\"frameworkCategory\":\"meta-framework\"}"
+    },
+    {
+     "code": "RESPONSIVE_NO_MEDIA_QUERIES",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "No CSS media queries detected",
+     "fix": "Add CSS media queries to adapt layout for different screen sizes. Consider using a mobile-first approach with min-width breakpoints. No @media or @container queries and no fluid sizing (clamp, min, max) found in inline styles or first-party stylesheets. {\"suggestion\":\"Common breakpoints: 480px (mobile), 768px (tablet), 1024px (desktop)\",\"stylesheetsScanned\":0}"
+    },
+    {
+     "code": "DMARC_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing DMARC record",
+     "fix": "Add a DMARC record to your DNS: _dmarc.yourdomain.com TXT \"v=DMARC1; p=none\" No DMARC DNS record found for email authentication. {}"
+    },
+    {
+     "code": "SPF_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing SPF record",
+     "fix": "Add an SPF record to your DNS with authorized mail servers. No SPF DNS record found for email authentication. {}"
+    },
+    {
+     "code": "APPLE_TOUCH_ICON_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "Missing Apple Touch Icon",
+     "fix": "Add <link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png\"> No apple-touch-icon link found. {}"
+    },
+    {
+     "code": "INDEXNOW_NOT_IMPLEMENTED",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/pricing",
+      "/about"
+     ],
+     "message": "IndexNow not implemented",
+     "fix": "Create a key at indexnow.org, add the key file to your root directory, and submit URLs via the IndexNow API. Site does not appear to have IndexNow instant indexing set up. {\"cmsPlugin\":null}"
+    },
+    {
+     "code": "AI_LLMS_TXT_TOO_SHORT",
+     "severity": "notice",
+     "paths": [
+      "/llms.txt"
+     ],
+     "message": "llms.txt content is very short",
+     "fix": "Expand your llms.txt with more sections, descriptions, and links to key content. Your llms.txt is only 198 characters. Consider adding more context about your site. {}"
+    },
+    {
+     "code": "COMMERCIAL_NO_FORM",
+     "severity": "notice",
+     "paths": [
+      "/pricing"
+     ],
+     "message": "Commercial page without lead capture form",
+     "fix": "Add a contact form, quote request, or signup form visible without scrolling. This commercial page lacks a visible form for lead capture. {}"
+    },
+    {
+     "code": "NO_SOCIAL_PROOF",
+     "severity": "notice",
+     "paths": [
+      "/pricing"
+     ],
+     "message": "No testimonials or reviews found",
+     "fix": "Add customer testimonials, reviews, ratings, or case studies to build trust. Page lacks testimonials, reviews, or other social proof. {\"socialProofScore\":0}"
+    },
+    {
+     "code": "TITLE_KEYWORD_MISMATCH",
+     "severity": "warning",
+     "paths": [
+      "/pricing",
+      "/about"
+     ],
+     "message": "Title tag missing exact keyword match",
+     "fix": "Include the exact target keyword phrase in the title, preferably near the beginning. The title tag doesn't contain the exact target keyword phrase. {\"titleMatchScore\":0,\"position\":\"none\"}"
+    },
+    {
+     "code": "NO_BREADCRUMBS",
+     "severity": "notice",
+     "paths": [
+      "/pricing",
+      "/about"
+     ],
+     "message": "No breadcrumb navigation detected",
+     "fix": "Add breadcrumb navigation with Schema.org BreadcrumbList markup. Page lacks breadcrumb navigation for hierarchical context. {}"
+    },
+    {
+     "code": "NO_INTERACTIVE_TOOLS",
+     "severity": "notice",
+     "paths": [
+      "/pricing"
+     ],
+     "message": "Service page lacks interactive tools",
+     "fix": "Add a relevant calculator (ROI, cost estimator, savings) or product configurator to the page. This service/product page has no interactive elements like calculators or configurators. {\"pageType\":\"service/product\",\"recommendation\":\"Consider adding a pricing calculator, ROI estimator, or product configurator\"}"
+    },
+    {
+     "code": "ORPHAN_PAGES",
+     "severity": "warning",
+     "paths": [
+      "/pricing",
+      "/about"
+     ],
+     "message": "2 of 2 sitemap pages have no incoming link",
+     "fix": "Link each one from a related page or a hub. A page not worth a link may not be worth a sitemap entry either. Every page in the sitemap was audited, and these have no link from any of them in the HTML, before JavaScript: http://127.0.0.1:4105/pricing, http://127.0.0.1:4105/about. {\"orphans\":[\"http://127.0.0.1:4105/pricing\",\"http://127.0.0.1:4105/about\"],\"coverage\":{\"audited\":3,\"sitemap\":2,\"complete\":true}}"
+    },
+    {
+     "code": "SOFT_404_CATCH_ALL",
+     "severity": "warning",
+     "paths": [
+      "/"
+     ],
+     "message": "Made-up URLs answer 200",
+     "fix": "Answer unknown paths with status 404. In a server-rendered framework, add a not-found route that sets the status (Next.js notFound()/not-found.tsx, Nuxt createError({ statusCode: 404 }), SvelteKit error(404), Astro src/pages/404.astro). On a static host, ship a 404.html and turn off the rewrite of every path to index.html (Netlify, Vercel, Cloudflare Pages and GitHub Pages all serve 404.html with a 404 status). If the app must stay a client-side SPA, at least render <meta name=\"robots\" content=\"noindex\"> on its not-found view. A URL that cannot exist on this site answered 200 with an HTML page instead of 404. The server (or the host's single-page-app fallback) serves a normal page for every unknown path. {\"probeUrl\":\"http://127.0.0.1:4105/__rankcli_soft404_hlz2pyft\",\"status\":200,\"finalUrl\":\"http://127.0.0.1:4105/__rankcli_soft404_hlz2pyft\"}"
+    }
+   ],
+   "errors": [],
+   "framework": "SvelteKit",
+   "seconds": 8.5
+  },
+  "rankcli/builder-spa": {
+   "findings": [
+    {
+     "code": "SITEMAP_MISSING",
+     "severity": "warning",
+     "paths": [
+      "/sitemap.xml"
+     ],
+     "message": "Missing XML sitemap",
+     "fix": "Create an XML sitemap and submit it to search engines. No sitemap.xml found at standard locations. {}"
+    },
+    {
+     "code": "TITLE_TOO_SHORT",
+     "severity": "warning",
+     "paths": [
+      "/"
+     ],
+     "message": "Title tag too short",
+     "fix": "Expand the title to 50-60 characters with relevant keywords. Title tag is less than 30 characters. {\"title\":\"glow-task-flow\",\"length\":14}"
+    },
+    {
+     "code": "META_DESC_PLACEHOLDER",
+     "severity": "warning",
+     "paths": [
+      "/"
+     ],
+     "message": "Meta description is a template placeholder",
+     "fix": "This is the description Lovable writes into a new project's index.html. Replace the <title>, the meta description, the author meta and the og:title/og:description/og:image tags in index.html (or ask Lovable to: \"set the site title, description and social tags in index.html to ...\"). The meta description is \"Lovable Generated Project\", the placeholder from the Lovable project template (author meta: \"Lovable\"). {\"description\":\"Lovable Generated Project\",\"source\":\"the Lovable project template\",\"author\":\"Lovable\"}"
+    },
+    {
+     "code": "CANONICAL_MISSING",
+     "severity": "warning",
+     "paths": [
+      "/"
+     ],
+     "message": "Missing canonical tag",
+     "fix": "Add a self-referencing canonical tag or point to the preferred URL. No canonical URL specified for this page. {}"
+    },
+    {
+     "code": "H1_MISSING",
+     "severity": "error",
+     "paths": [
+      "/"
+     ],
+     "message": "Missing H1 heading",
+     "fix": "Add exactly one H1 tag that describes the main content. No H1 tag found on the page. {}"
+    },
+    {
+     "code": "SCHEMA_MISSING",
+     "severity": "warning",
+     "paths": [
+      "/"
+     ],
+     "message": "No structured data found",
+     "fix": "Add appropriate Schema.org markup for your content type. Page has no JSON-LD or microdata. {\"suggestedTypes\":[\"Organization\",\"WebSite\"]}"
+    },
+    {
+     "code": "OG_URL_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "Missing Open Graph URL",
+     "fix": "Add <meta property=\"og:url\" content=\"https://yoursite.com/page\"> No og:url meta tag found. {}"
+    },
+    {
+     "code": "FAVICON_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "Missing favicon",
+     "fix": "Add a favicon.ico or link rel=\"icon\" to your pages. No favicon.ico or link rel=\"icon\" found. {}"
+    },
+    {
+     "code": "SOCIAL_PROFILES_NOT_LINKED",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "No social profile links found",
+     "fix": "Add links to your social media profiles (Facebook, Twitter, LinkedIn, etc.). Page has no links to social media profiles. {}"
+    },
+    {
+     "code": "RENDER_BLOCKING_RESOURCES",
+     "severity": "warning",
+     "paths": [
+      "/"
+     ],
+     "message": "Render-blocking resources detected",
+     "fix": "Inline critical CSS, defer non-critical JS, or use async/defer attributes. CSS or JavaScript files block initial page render. {\"cssFiles\":[\"/assets/index-Bq2.css\"],\"jsFiles\":[],\"totalCount\":1,\"recommendation\":\"Inline the critical CSS and load the rest with media=\\\"print\\\" onload, or preload it; add async or defer to the scripts\"}"
+    },
+    {
+     "code": "NO_INTERNAL_LINKS",
+     "severity": "error",
+     "paths": [
+      "/"
+     ],
+     "message": "No internal links found",
+     "fix": "Add relevant internal links to related content. Page has no internal links to other pages on the site. {}"
+    },
+    {
+     "code": "NO_CRITICAL_RESOURCE_PRELOAD",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "No critical resources preloaded",
+     "fix": "Consider preloading critical CSS, fonts, or hero images. Page has render-blocking resources but no preload hints. {}"
+    },
+    {
+     "code": "ES_MODULES_NO_MODULEPRELOAD",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "ES modules without modulepreload",
+     "fix": "Add <link rel=\"modulepreload\" href=\"critical-module.js\"> for critical modules. Page uses ES modules but no modulepreload hints are present. {}"
+    },
+    {
+     "code": "CLIENT_SIDE_RENDERING",
+     "severity": "error",
+     "paths": [
+      "/"
+     ],
+     "message": "Page relies on client-side rendering",
+     "fix": "Use Vike (vike.dev) for SSR/SSG with Vite-based frameworks, or use a framework with built-in SSR support (Next.js, Nuxt, Remix, SvelteKit). This page appears to render content primarily via JavaScript. Search engines may not see your content. {\"confidence\":\"high\",\"framework\":null,\"signals\":[{\"indicator\":\"/<div id=\\\"root\\\"><\\\\/div>/i\",\"suggests\":\"csr\",\"weight\":3},{\"indicator\":\"/<body[^>]*>\\\\s*<(?:div|script)[^>]*>\\\\s*<\\\\/(?:div|script)>\\\\s*<\\\\/body>/i\",\"suggests\":\"csr\",\"weight\":4},{\"indicator\":\"Body text only 0 chars\",\"suggests\":\"csr\",\"weight\":4}]}"
+    },
+    {
+     "code": "FIRST_PARA_NO_KEYWORD",
+     "severity": "warning",
+     "paths": [
+      "/"
+     ],
+     "message": "Primary keyword not in first paragraph",
+     "fix": "Add the primary keyword naturally within the first 100 words of your content. The target keyword doesn't appear in the opening paragraph. {\"preview\":\"\"}"
+    },
+    {
+     "code": "LOW_ENTITY_CONSISTENCY",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "Entity name not consistently used",
+     "fix": "Ensure the exact entity name appears in title, H1, and first paragraph. The primary entity name doesn't appear consistently across title, H1, and content. {\"entityMentionCount\":0}"
+    },
+    {
+     "code": "AI_LOW_STRUCTURE_SCORE",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "Content structure not optimized for AI parsing",
+     "fix": "Give the assistant something to quote whole: a table for data or comparisons, a numbered list for steps, and a short paragraph that answers each question heading. AI structure score: 30/100. Content lacks structured elements that AI can easily parse and quote. {\"structureScore\":30,\"hasTable\":false,\"hasOrderedList\":false,\"hasUnorderedList\":false,\"hasQAFormat\":false}"
+    },
+    {
+     "code": "AI_NO_AUTHOR_EXPERTISE",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "No author expertise signals",
+     "fix": "Add author byline with credentials: name, title, years of experience, certifications, or relevant expertise. No author byline or credentials found. AI values content from identifiable experts. {}"
+    },
+    {
+     "code": "URL_SAFETY_SUSPICIOUS_DOMAIN",
+     "severity": "warning",
+     "paths": [
+      "/"
+     ],
+     "message": "Website URL has suspicious characteristics",
+     "fix": "Use a trustworthy domain structure. Avoid patterns that mimic other brands. Your URL shows patterns associated with malicious sites: Uses IP address instead of domain {\"reasons\":[\"Uses IP address instead of domain\"]}"
+    },
+    {
+     "code": "SOCIAL_IMAGE_UNREACHABLE",
+     "severity": "error",
+     "paths": [
+      "/"
+     ],
+     "message": "Social preview image is unreachable",
+     "fix": "Verify the og:image / twitter:image path exists in your deployed static assets and returns HTTP 200 with an image/* Content-Type. Social preview image failed to load: og:image (http://127.0.0.1:4106/opengraph-image.png: Returned text/html instead of an image (likely SPA catch-all fallback)). {\"unreachable\":[{\"tag\":\"og:image\",\"url\":\"http://127.0.0.1:4106/opengraph-image.png\",\"status\":200,\"contentType\":\"text/html; charset=utf-8\",\"reason\":\"Returned text/html instead of an image (likely SPA catch-all fallback)\"}]}"
+    },
+    {
+     "code": "NOT_HTTPS",
+     "severity": "error",
+     "paths": [
+      "/"
+     ],
+     "message": "Page not served over HTTPS",
+     "fix": "Install SSL certificate and redirect HTTP to HTTPS. Page is accessible via HTTP instead of HTTPS. {}"
+    },
+    {
+     "code": "JS_NOT_MINIFIED",
+     "severity": "warning",
+     "paths": [
+      "/assets/index-Cw8vT1.js"
+     ],
+     "message": "JavaScript files not minified",
+     "fix": "Use a JS minifier like Terser, UglifyJS, or build tools (Vite, Webpack, esbuild) to minify JavaScript. Most bundlers do this automatically in production builds. 1 JavaScript file(s) appear to not be minified. Minification removes whitespace, comments, and shortens variable names. {\"files\":[{\"url\":\"http://127.0.0.1:4106/assets/index-Cw8vT1.js\",\"size\":\"3KB\",\"avgLineLength\":341,\"whitespaceRatio\":\"15%\",\"hasComments\":false}]}"
+    },
+    {
+     "code": "RESPONSIVE_NO_MEDIA_QUERIES",
+     "severity": "warning",
+     "paths": [
+      "/"
+     ],
+     "message": "No CSS media queries detected",
+     "fix": "Add CSS media queries to adapt layout for different screen sizes. Consider using a mobile-first approach with min-width breakpoints. No @media or @container queries and no fluid sizing (clamp, min, max) found in inline styles or first-party stylesheets. {\"suggestion\":\"Common breakpoints: 480px (mobile), 768px (tablet), 1024px (desktop)\",\"stylesheetsScanned\":1}"
+    },
+    {
+     "code": "LLMS_TXT_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/llms.txt"
+     ],
+     "message": "No llms.txt",
+     "fix": "For a documentation site, publish /llms.txt: an H1 with the project name, a one-line blockquote description, then markdown links with a short description each (the Lighthouse criteria). For a marketing site, ignore this notice. No /llms.txt. It is a convention for coding agents and documentation sites (Lighthouse 13.3 audits it; Anthropic, OpenAI, Stripe, Vercel and Supabase publish one for their docs). No search engine or answer engine reads it: Google says it neither helps nor harms, and in a 137,000-domain study 97 percent of the files received no request in a month. {}"
+    },
+    {
+     "code": "DMARC_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "Missing DMARC record",
+     "fix": "Add a DMARC record to your DNS: _dmarc.yourdomain.com TXT \"v=DMARC1; p=none\" No DMARC DNS record found for email authentication. {}"
+    },
+    {
+     "code": "SPF_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "Missing SPF record",
+     "fix": "Add an SPF record to your DNS with authorized mail servers. No SPF DNS record found for email authentication. {}"
+    },
+    {
+     "code": "APPLE_TOUCH_ICON_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "Missing Apple Touch Icon",
+     "fix": "Add <link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png\"> No apple-touch-icon link found. {}"
+    },
+    {
+     "code": "SOFT_404_CATCH_ALL",
+     "severity": "warning",
+     "paths": [
+      "/"
+     ],
+     "message": "Made-up URLs answer 200",
+     "fix": "Answer unknown paths with status 404. In a server-rendered framework, add a not-found route that sets the status (Next.js notFound()/not-found.tsx, Nuxt createError({ statusCode: 404 }), SvelteKit error(404), Astro src/pages/404.astro). On a static host, ship a 404.html and turn off the rewrite of every path to index.html (Netlify, Vercel, Cloudflare Pages and GitHub Pages all serve 404.html with a 404 status). If the app must stay a client-side SPA, at least render <meta name=\"robots\" content=\"noindex\"> on its not-found view. A URL that cannot exist on this site answered 200 with an HTML page instead of 404. The server (or the host's single-page-app fallback) serves a normal page for every unknown path. {\"probeUrl\":\"http://127.0.0.1:4106/__rankcli_soft404_pxvjri8r\",\"status\":200,\"finalUrl\":\"http://127.0.0.1:4106/__rankcli_soft404_pxvjri8r\"}"
+    }
+   ],
+   "errors": [],
+   "framework": "React",
+   "seconds": 8.4
+  },
+  "rankcli/wordpress-static": {
+   "findings": [
+    {
+     "code": "META_DESC_TOO_SHORT",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "Meta description too short",
+     "fix": "Expand to 150-160 characters with a compelling call-to-action. Meta description is less than 120 characters. {\"description\":\"Harbor Bakery bakes sourdough, croissants and seasonal pastries every morning. Order online for pickup.\",\"length\":103}"
+    },
+    {
+     "code": "H2_MISSING",
+     "severity": "warning",
+     "paths": [
+      "/"
+     ],
+     "message": "No H2 headings found",
+     "fix": "Break your content into logical sections using H2 headings. Include relevant keywords naturally in your H2 tags. No H2 tags were found on the page. H2 headings help structure content and improve readability. {}"
+    },
+    {
+     "code": "THIN_CONTENT",
+     "severity": "warning",
+     "paths": [
+      "/"
+     ],
+     "message": "Thin content",
+     "fix": "Add more valuable, relevant content to the page. Page has less than 300 words of text content. {\"wordCount\":120}"
+    },
+    {
+     "code": "NOINDEX_TAG",
+     "severity": "error",
+     "paths": [
+      "/",
+      "/services/",
+      "/contact/"
+     ],
+     "message": "Page has noindex meta tag",
+     "fix": "In WordPress, open Settings > Reading and untick \"Discourage search engines from indexing this site\" (Search engine visibility), then save. That setting adds this noindex, nofollow to every page; it is often left on after a site moves from staging. The page contains a robots/googlebot meta tag with noindex (or none). {\"metaRobots\":\"noindex, nofollow\",\"siteRoot\":true}"
+    },
+    {
+     "code": "ADDRESS_NOT_DETECTED",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "No business address detected",
+     "fix": "Add your business address in a visible location and in LocalBusiness schema. Could not find a physical address on this page. {}"
+    },
+    {
+     "code": "PHONE_NOT_DETECTED",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "No phone number detected",
+     "fix": "Add your phone number in visible location and in LocalBusiness schema. Could not find a phone number on this page. {}"
+    },
+    {
+     "code": "SOCIAL_PROFILES_NOT_LINKED",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "No social profile links found",
+     "fix": "Add links to your social media profiles (Facebook, Twitter, LinkedIn, etc.). Page has no links to social media profiles. {}"
+    },
+    {
+     "code": "RENDER_BLOCKING_RESOURCES",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/services/",
+      "/contact/"
+     ],
+     "message": "Render-blocking resources detected",
+     "fix": "Inline critical CSS, defer non-critical JS, or use async/defer attributes. CSS or JavaScript files block initial page render. {\"cssFiles\":[\"/wp-includes/css/dist/block-library/style.min.css?ver=6.7.1\"],\"jsFiles\":[],\"totalCount\":1,\"recommendation\":\"Inline the critical CSS and load the rest with media=\\\"print\\\" onload, or preload it; add async or defer to the scripts\"}"
+    },
+    {
+     "code": "NO_CONTEXTUAL_INTERNAL_LINKS",
+     "severity": "warning",
+     "paths": [
+      "/"
+     ],
+     "message": "No contextual internal links",
+     "fix": "Add relevant internal links within your main content to related pages. All internal links are in navigation/footer. No editorial links in content. {\"navigationLinks\":4,\"contentLinks\":0,\"footerLinks\":0}"
+    },
+    {
+     "code": "NO_CRITICAL_RESOURCE_PRELOAD",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/services/",
+      "/contact/"
+     ],
+     "message": "No critical resources preloaded",
+     "fix": "Consider preloading critical CSS, fonts, or hero images. Page has render-blocking resources but no preload hints. {}"
+    },
+    {
+     "code": "NO_ORGANIZATION_SCHEMA",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "Missing Organization schema",
+     "fix": "Add Organization schema with name, logo, contact, and social profiles. No Organization structured data found. {}"
+    },
+    {
+     "code": "COMMERCIAL_NO_TRUST_BADGES",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "Commercial content without trust signals",
+     "fix": "Add \"As seen in [Press]\" logos, certifications, or customer testimonials with ratings. Product/service page lacks \"As seen in\", certifications, or trust badges. {}"
+    },
+    {
+     "code": "NO_CONTENT_INTERNAL_LINKS",
+     "severity": "warning",
+     "paths": [
+      "/"
+     ],
+     "message": "No internal links in page content",
+     "fix": "Add 3-5 contextual internal links within your content to related pages. The main content area has no links to other pages on your site. {}"
+    },
+    {
+     "code": "NO_ENTITY_SCHEMA",
+     "severity": "warning",
+     "paths": [
+      "/"
+     ],
+     "message": "Missing entity schema (Organization/Person/Product)",
+     "fix": "Add Organization, Person, or Product schema with complete properties. No schema markup defining the primary entity on this page. {}"
+    },
+    {
+     "code": "AI_LOW_STRUCTURE_SCORE",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "Content structure not optimized for AI parsing",
+     "fix": "Give the assistant something to quote whole: a table for data or comparisons, a numbered list for steps, and a short paragraph that answers each question heading. AI structure score: 35/100. Content lacks structured elements that AI can easily parse and quote. {\"structureScore\":35,\"hasTable\":false,\"hasOrderedList\":false,\"hasUnorderedList\":false,\"hasQAFormat\":false}"
+    },
+    {
+     "code": "AI_NO_AUTHOR_EXPERTISE",
+     "severity": "notice",
+     "paths": [
+      "/"
+     ],
+     "message": "No author expertise signals",
+     "fix": "Add author byline with credentials: name, title, years of experience, certifications, or relevant expertise. No author byline or credentials found. AI values content from identifiable experts. {}"
+    },
+    {
+     "code": "URL_SAFETY_SUSPICIOUS_DOMAIN",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/services/",
+      "/contact/"
+     ],
+     "message": "Website URL has suspicious characteristics",
+     "fix": "Use a trustworthy domain structure. Avoid patterns that mimic other brands. Your URL shows patterns associated with malicious sites: Uses IP address instead of domain {\"reasons\":[\"Uses IP address instead of domain\"]}"
+    },
+    {
+     "code": "BROKEN_INTERNAL_LINK",
+     "severity": "error",
+     "paths": [
+      "/",
+      "/services/",
+      "/contact/"
+     ],
+     "message": "Broken internal link",
+     "fix": "Fix the broken link or remove it. Internal link points to a page that returns 4XX error. {\"brokenLink\":\"http://127.0.0.1:4107/2026/11/spring-menu/\"}"
+    },
+    {
+     "code": "NOT_HTTPS",
+     "severity": "error",
+     "paths": [
+      "/",
+      "/services/",
+      "/contact/"
+     ],
+     "message": "Page not served over HTTPS",
+     "fix": "Install SSL certificate and redirect HTTP to HTTPS. Page is accessible via HTTP instead of HTTPS. {}"
+    },
+    {
+     "code": "WORDPRESS_NO_SEO_PLUGIN",
+     "severity": "warning",
+     "paths": [
+      "/"
+     ],
+     "message": "No SEO plugin detected",
+     "fix": "Install an SEO plugin:\n\n**Yoast SEO** (most popular):\n1. Go to Plugins > Add New\n2. Search \"Yoast SEO\"\n3. Install and activate\n\n**Rank Math** (feature-rich free tier):\n1. Go to Plugins > Add New\n2. Search \"Rank Math\"\n3. Install and activate\n\nBoth provide:\n- Meta title/description management\n- XML sitemap generation\n- Schema markup\n- Content analysis\n WordPress benefits greatly from an SEO plugin like Yoast or Rank Math. {\"framework\":\"WordPress\",\"frameworkCategory\":\"cms\"}"
+    },
+    {
+     "code": "CANONICAL_CROSS_DOMAIN",
+     "severity": "warning",
+     "paths": [
+      "/"
+     ],
+     "message": "Cross-domain canonical",
+     "fix": "Verify cross-domain canonical is intentional or update to same domain. Canonical points to a different domain. {\"canonical\":\"https://staging.harbor-bakery.test/\",\"sourceDomain\":\"127.0.0.1\",\"targetDomain\":\"staging.harbor-bakery.test\"}"
+    },
+    {
+     "code": "RESPONSIVE_NO_MEDIA_QUERIES",
+     "severity": "warning",
+     "paths": [
+      "/",
+      "/services/",
+      "/contact/"
+     ],
+     "message": "No CSS media queries detected",
+     "fix": "Add CSS media queries to adapt layout for different screen sizes. Consider using a mobile-first approach with min-width breakpoints. No @media or @container queries and no fluid sizing (clamp, min, max) found in inline styles or first-party stylesheets. {\"suggestion\":\"Common breakpoints: 480px (mobile), 768px (tablet), 1024px (desktop)\",\"stylesheetsScanned\":1}"
+    },
+    {
+     "code": "LLMS_TXT_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/llms.txt"
+     ],
+     "message": "No llms.txt",
+     "fix": "For a documentation site, publish /llms.txt: an H1 with the project name, a one-line blockquote description, then markdown links with a short description each (the Lighthouse criteria). For a marketing site, ignore this notice. No /llms.txt. It is a convention for coding agents and documentation sites (Lighthouse 13.3 audits it; Anthropic, OpenAI, Stripe, Vercel and Supabase publish one for their docs). No search engine or answer engine reads it: Google says it neither helps nor harms, and in a 137,000-domain study 97 percent of the files received no request in a month. {}"
+    },
+    {
+     "code": "DMARC_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/services/",
+      "/contact/"
+     ],
+     "message": "Missing DMARC record",
+     "fix": "Add a DMARC record to your DNS: _dmarc.yourdomain.com TXT \"v=DMARC1; p=none\" No DMARC DNS record found for email authentication. {}"
+    },
+    {
+     "code": "SPF_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/services/",
+      "/contact/"
+     ],
+     "message": "Missing SPF record",
+     "fix": "Add an SPF record to your DNS with authorized mail servers. No SPF DNS record found for email authentication. {}"
+    },
+    {
+     "code": "APPLE_TOUCH_ICON_MISSING",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/services/",
+      "/contact/"
+     ],
+     "message": "Missing Apple Touch Icon",
+     "fix": "Add <link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png\"> No apple-touch-icon link found. {}"
+    },
+    {
+     "code": "INDEXNOW_NOT_IMPLEMENTED",
+     "severity": "notice",
+     "paths": [
+      "/",
+      "/services/",
+      "/contact/"
+     ],
+     "message": "IndexNow not implemented",
+     "fix": "Your platform (WordPress (IndexNow plugins available)) may support IndexNow. Check for built-in support or plugins. Site does not appear to have IndexNow instant indexing set up. {\"cmsPlugin\":\"WordPress (IndexNow plugins available)\"}"
+    },
+    {
+     "code": "HTTP_ERROR_STATUS",
+     "severity": "error",
+     "paths": [
+      "/2026/11/spring-menu"
+     ],
+     "message": "Page returns HTTP 404",
+     "fix": "Make the URL return 200. For a moved page use a 301 to its new address; for a server error check the application logs. The audited URL answered with HTTP 404 Not Found. Page content checks were skipped - they would only be grading the error page. {\"statusCode\":404}"
+    }
+   ],
+   "errors": [],
+   "framework": "WordPress",
+   "seconds": 8.5
+  }
+ }
+}

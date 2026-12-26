@@ -1,0 +1,74 @@
+{
+ "disagreements": 33,
+ "byVerdict": {
+  "rankcli-false-positive": 4,
+  "rankcli-missed": 6,
+  "rankcli-right": 13,
+  "judgement": 10
+ },
+ "byFact": {
+  "sitemap-missing": {
+   "rankcli-false-positive": 3,
+   "rankcli-right": 4
+  },
+  "soft-404": {
+   "rankcli-missed": 5,
+   "rankcli-false-positive": 1
+  },
+  "title-missing-home": {
+   "rankcli-right": 1
+  },
+  "description-missing-home": {
+   "rankcli-right": 1,
+   "judgement": 1
+  },
+  "h1-missing-home": {
+   "rankcli-right": 1,
+   "judgement": 1
+  },
+  "canonical-missing-home": {
+   "rankcli-right": 2,
+   "judgement": 1
+  },
+  "og-image-missing-home": {
+   "rankcli-right": 1,
+   "judgement": 4
+  },
+  "llms-txt-missing": {
+   "rankcli-right": 1
+  },
+  "ai-search-crawler-blocked": {
+   "rankcli-right": 2,
+   "judgement": 1
+  },
+  "client-rendered-home": {
+   "rankcli-missed": 1,
+   "judgement": 1
+  },
+  "noindex-home": {
+   "judgement": 1
+  }
+ },
+ "toolAgreementWithCurl": {
+  "rankcli": {
+   "voted": 14,
+   "agreed": 8
+  },
+  "lighthouse": {
+   "voted": 0,
+   "agreed": 0
+  },
+  "squirrelscan": {
+   "voted": 8,
+   "agreed": 4
+  },
+  "seomator": {
+   "voted": 7,
+   "agreed": 3
+  },
+  "seoskill": {
+   "voted": 10,
+   "agreed": 9
+  }
+ }
+}

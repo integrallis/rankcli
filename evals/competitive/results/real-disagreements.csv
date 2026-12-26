@@ -1,0 +1,34 @@
+site,framework,fact,rankcli,lighthouse,squirrelscan,seomator,seoskill,curl,verdict,note
+vercel.com,nextjs,sitemap-missing,yes,n/a,no,no,n/a,no,rankcli-false-positive,robots.txt names https://vercel.com/crawled-sitemap.xml; which answers 200 with a valid sitemap. A re-run of RankCLI did not report SITEMAP_MISSING; so this was a transient fetch failure during the benchmark run.
+vercel.com,nextjs,soft-404,no,n/a,n/a,n/a,yes,yes,rankcli-missed,
+linear.app,nextjs,soft-404,no,n/a,n/a,n/a,yes,yes,rankcli-missed,
+vuejs.org,vitepress,soft-404,yes,n/a,n/a,n/a,no,no,rankcli-false-positive,RankCLI reported SOFT_404 on /error-reference/; a real page (Production Error Code Reference). The per-page check scores the word "error" in the title as an error-page signal. Issue filed.
+docs.astro.build,astro,title-missing-home,no,no,no,yes,no,yes,rankcli-right,The homepage is a 0-second meta refresh to /en/getting-started/; which Google treats as a redirect. RankCLI follows it and audits the real page; SEOmator reports the redirect stub's missing title; description; h1; canonical and og:image.
+docs.astro.build,astro,description-missing-home,no,no,no,yes,no,yes,rankcli-right,The homepage is a 0-second meta refresh to /en/getting-started/; which Google treats as a redirect. RankCLI follows it and audits the real page; SEOmator reports the redirect stub's missing title; description; h1; canonical and og:image.
+docs.astro.build,astro,h1-missing-home,no,n/a,no,yes,no,yes,rankcli-right,The homepage is a 0-second meta refresh to /en/getting-started/; which Google treats as a redirect. RankCLI follows it and audits the real page; SEOmator reports the redirect stub's missing title; description; h1; canonical and og:image.
+docs.astro.build,astro,canonical-missing-home,no,n/a,no,yes,no,yes,rankcli-right,The homepage is a 0-second meta refresh to /en/getting-started/; which Google treats as a redirect. RankCLI follows it and audits the real page; SEOmator reports the redirect stub's missing title; description; h1; canonical and og:image.
+docs.astro.build,astro,og-image-missing-home,no,n/a,no,yes,no,yes,rankcli-right,The homepage is a 0-second meta refresh to /en/getting-started/; which Google treats as a redirect. RankCLI follows it and audits the real page; SEOmator reports the redirect stub's missing title; description; h1; canonical and og:image.
+docs.astro.build,astro,sitemap-missing,yes,n/a,no,yes,n/a,no,rankcli-false-positive,/sitemap-index.xml (what @astrojs/sitemap writes) answers 200 with a sitemap index; RankCLI only tries /sitemap.xml and /sitemap_index.xml when robots.txt names none. Issue filed.
+starlight.astro.build,astro,sitemap-missing,yes,n/a,no,yes,n/a,no,rankcli-false-positive,Same as docs.astro.build: /sitemap-index.xml exists and the HTML links it with <link rel="sitemap">. Issue filed.
+svelte.dev,sveltekit,og-image-missing-home,no,n/a,yes,yes,yes,yes,judgement,The page has <meta name="og:image">; not property=. The Open Graph spec uses property; Facebook and most parsers accept name as well. RankCLI accepts it; squirrelscan; SEOmator and SEO Skill do not.
+kit.svelte.dev,sveltekit,canonical-missing-home,yes,n/a,no,yes,no,yes,rankcli-right,
+kit.svelte.dev,sveltekit,og-image-missing-home,no,n/a,no,yes,no,yes,judgement,Redirects to svelte.dev: same name="og:image" question.
+kit.svelte.dev,sveltekit,llms-txt-missing,yes,n/a,no,n/a,yes,yes,rankcli-right,
+kit.svelte.dev,sveltekit,sitemap-missing,yes,n/a,yes,no,n/a,yes,rankcli-right,
+kit.svelte.dev,sveltekit,soft-404,no,n/a,n/a,n/a,yes,yes,rankcli-missed,
+angular.dev,angular,soft-404,no,n/a,n/a,n/a,yes,yes,rankcli-missed,
+techcrunch.com,wordpress,ai-search-crawler-blocked,no,n/a,no,yes,no,no,rankcli-right,
+excalidraw.com,react-spa,sitemap-missing,no,n/a,yes,no,n/a,no,rankcli-right,
+excalidraw.com,react-spa,client-rendered-home,no,n/a,n/a,yes,yes,yes,rankcli-missed,
+www.tldraw.com,react-spa,ai-search-crawler-blocked,no,n/a,no,yes,no,yes,judgement,robots.txt is User-agent: * Disallow: / Allow: /$: every crawler may fetch the homepage and nothing else. Not an AI-specific block; whether to call it "AI search blocked" is a matter of definition.
+lovable.dev,react-spa,noindex-home,no,no,no,yes,no,?,judgement,
+lovable.dev,react-spa,description-missing-home,no,no,no,yes,no,?,judgement,
+lovable.dev,react-spa,h1-missing-home,no,n/a,no,yes,no,?,judgement,
+lovable.dev,react-spa,canonical-missing-home,no,n/a,no,yes,no,?,judgement,
+lovable.dev,react-spa,og-image-missing-home,no,n/a,no,yes,no,?,judgement,
+lovable.dev,react-spa,client-rendered-home,no,n/a,n/a,yes,no,?,judgement,
+developer.mozilla.org,other,og-image-missing-home,no,n/a,no,yes,no,yes,judgement,<meta name="og:image"> again.
+en.wikipedia.org,other,sitemap-missing,yes,n/a,no,no-run,n/a,yes,rankcli-right,
+animerm.ai,react-spa,ai-search-crawler-blocked,no,n/a,no,yes,no,no,rankcli-right,
+animerm.ai,react-spa,sitemap-missing,yes,n/a,yes,no,n/a,yes,rankcli-right,
+animerm.ai,react-spa,soft-404,no,n/a,n/a,n/a,yes,yes,rankcli-missed,

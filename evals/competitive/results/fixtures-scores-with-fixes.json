@@ -1,0 +1,383 @@
+{
+ "tools": {
+  "rankcli": {
+   "label": "RankCLI",
+   "version": "0.0.65 (built from this checkout)",
+   "found": 29,
+   "total": 29,
+   "frameworkFound": 11,
+   "frameworkTotal": 11,
+   "frameworkFixRight": 9,
+   "falsePositives": 0,
+   "falsePositivesAllSeverities": 0,
+   "falseList": [],
+   "cleanControlWarnings": 7,
+   "cleanControlList": [
+    "H2_MISSING",
+    "THIN_CONTENT",
+    "NO_CONTEXTUAL_INTERNAL_LINKS",
+    "NO_CONTENT_INTERNAL_LINKS",
+    "RESPONSIVE_NO_MEDIA_QUERIES",
+    "NO_ENTITY_SCHEMA",
+    "NO_KEYWORDS_IN_TITLE"
+   ],
+   "findingsWarningPlus": 112,
+   "recall": 100
+  }
+ },
+ "perFixture": {},
+ "planted": [
+  {
+   "tool": "rankcli",
+   "fixture": "vite-react-spa",
+   "id": "vite-empty-html",
+   "category": "empty-server-html",
+   "framework": true,
+   "found": true,
+   "by": [
+    "CLIENT_SIDE_RENDERING"
+   ],
+   "frameworkFix": true
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "vite-react-spa",
+   "id": "vite-default-title",
+   "category": "boilerplate-metadata",
+   "framework": true,
+   "found": true,
+   "by": [
+    "TITLE_PLACEHOLDER"
+   ],
+   "frameworkFix": true
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "vite-react-spa",
+   "id": "vite-soft-404",
+   "category": "soft-404",
+   "framework": false,
+   "found": true,
+   "by": [
+    "SOFT_404_CATCH_ALL"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "vite-react-spa",
+   "id": "vite-sitemap-shell",
+   "category": "sitemap-shell",
+   "framework": false,
+   "found": true,
+   "by": [
+    "SITEMAP_MISSING"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "vite-react-spa",
+   "id": "vite-llms-shell",
+   "category": "llms-shell",
+   "framework": false,
+   "found": true,
+   "by": [
+    "LLMS_TXT_MISSING"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "nextjs-app-router",
+   "id": "next-client-metadata",
+   "category": "boilerplate-metadata",
+   "framework": true,
+   "found": true,
+   "by": [
+    "TITLE_DUPLICATE",
+    "META_DESC_DUPLICATE",
+    "TITLE_PLACEHOLDER",
+    "META_DESC_PLACEHOLDER"
+   ],
+   "frameworkFix": true
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "nextjs-app-router",
+   "id": "next-canonical-staging",
+   "category": "canonical-staging",
+   "framework": false,
+   "found": true,
+   "by": [
+    "CANONICAL_CROSS_DOMAIN"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "nextjs-app-router",
+   "id": "next-og-image-404",
+   "category": "og-image-404",
+   "framework": false,
+   "found": true,
+   "by": [
+    "SOCIAL_IMAGE_UNREACHABLE"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "nextjs-app-router",
+   "id": "next-broken-link",
+   "category": "broken-internal-link",
+   "framework": false,
+   "found": true,
+   "by": [
+    "BROKEN_INTERNAL_LINK"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "nuxt-spa",
+   "id": "nuxt-ssr-false",
+   "category": "empty-server-html",
+   "framework": true,
+   "found": true,
+   "by": [
+    "CLIENT_SIDE_RENDERING"
+   ],
+   "frameworkFix": true
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "nuxt-spa",
+   "id": "nuxt-robots-ai-search",
+   "category": "robots-blocks-ai-search",
+   "framework": false,
+   "found": true,
+   "by": [
+    "AI_SEARCH_BOTS_DISALLOWED"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "nuxt-spa",
+   "id": "nuxt-soft-404",
+   "category": "soft-404",
+   "framework": false,
+   "found": true,
+   "by": [
+    "SOFT_404_CATCH_ALL"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "astro-no-site",
+   "id": "astro-relative-canonical",
+   "category": "canonical-relative",
+   "framework": true,
+   "found": true,
+   "by": [
+    "CANONICAL_RELATIVE"
+   ],
+   "frameworkFix": true
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "astro-no-site",
+   "id": "astro-no-sitemap",
+   "category": "sitemap-missing",
+   "framework": true,
+   "found": true,
+   "by": [
+    "SITEMAP_MISSING"
+   ],
+   "frameworkFix": false
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "astro-no-site",
+   "id": "astro-noindex-pricing",
+   "category": "noindex-key-page",
+   "framework": false,
+   "found": true,
+   "by": [
+    "NOINDEX_TAG"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "astro-no-site",
+   "id": "astro-jsonld-invalid",
+   "category": "jsonld-invalid",
+   "framework": false,
+   "found": true,
+   "by": [
+    "SCHEMA_INVALID",
+    "SCHEMA_ORG_INVALID"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "astro-no-site",
+   "id": "astro-broken-link",
+   "category": "broken-internal-link",
+   "framework": false,
+   "found": true,
+   "by": [
+    "BROKEN_INTERNAL_LINK"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "sveltekit-ssr-false",
+   "id": "sveltekit-ssr-false",
+   "category": "empty-server-html",
+   "framework": true,
+   "found": true,
+   "by": [
+    "CLIENT_SIDE_RENDERING"
+   ],
+   "frameworkFix": true
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "sveltekit-ssr-false",
+   "id": "sveltekit-no-title",
+   "category": "title-missing",
+   "framework": true,
+   "found": true,
+   "by": [
+    "TITLE_MISSING"
+   ],
+   "frameworkFix": false
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "sveltekit-ssr-false",
+   "id": "sveltekit-soft-404",
+   "category": "soft-404",
+   "framework": false,
+   "found": true,
+   "by": [
+    "SOFT_404_CATCH_ALL"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "builder-spa",
+   "id": "builder-empty-html",
+   "category": "empty-server-html",
+   "framework": true,
+   "found": true,
+   "by": [
+    "CLIENT_SIDE_RENDERING"
+   ],
+   "frameworkFix": true
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "builder-spa",
+   "id": "builder-default-metadata",
+   "category": "boilerplate-metadata",
+   "framework": true,
+   "found": true,
+   "by": [
+    "META_DESC_PLACEHOLDER"
+   ],
+   "frameworkFix": true
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "builder-spa",
+   "id": "builder-og-image-404",
+   "category": "og-image-404",
+   "framework": false,
+   "found": true,
+   "by": [
+    "SOCIAL_IMAGE_UNREACHABLE"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "builder-spa",
+   "id": "builder-soft-404",
+   "category": "soft-404",
+   "framework": false,
+   "found": true,
+   "by": [
+    "SOFT_404_CATCH_ALL"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "builder-spa",
+   "id": "builder-sitemap-shell",
+   "category": "sitemap-shell",
+   "framework": false,
+   "found": true,
+   "by": [
+    "SITEMAP_MISSING"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "builder-spa",
+   "id": "builder-llms-shell",
+   "category": "llms-shell",
+   "framework": false,
+   "found": true,
+   "by": [
+    "LLMS_TXT_MISSING"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "wordpress-static",
+   "id": "wp-discourage-noindex",
+   "category": "noindex-key-page",
+   "framework": true,
+   "found": true,
+   "by": [
+    "NOINDEX_TAG"
+   ],
+   "frameworkFix": true
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "wordpress-static",
+   "id": "wp-canonical-staging",
+   "category": "canonical-staging",
+   "framework": false,
+   "found": true,
+   "by": [
+    "CANONICAL_CROSS_DOMAIN"
+   ],
+   "frameworkFix": null
+  },
+  {
+   "tool": "rankcli",
+   "fixture": "wordpress-static",
+   "id": "wp-broken-link",
+   "category": "broken-internal-link",
+   "framework": false,
+   "found": true,
+   "by": [
+    "BROKEN_INTERNAL_LINK"
+   ],
+   "frameworkFix": null
+  }
+ ]
+}

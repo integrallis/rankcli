@@ -1,0 +1,2584 @@
+{
+ "nextjs.org": {
+  "votes": {
+   "noindex-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "title-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "description-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "h1-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "canonical-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-unreachable-home": {
+    "rankcli": false,
+    "seomator": false
+   },
+   "jsonld-invalid-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "ai-search-crawler-blocked": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "llms-txt-missing": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seoskill": false
+   },
+   "sitemap-missing": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false
+   },
+   "soft-404": {
+    "rankcli": false,
+    "seoskill": false
+   },
+   "client-rendered-home": {
+    "rankcli": false,
+    "seomator": false,
+    "seoskill": false
+   }
+  },
+  "truth": {}
+ },
+ "vercel.com": {
+  "votes": {
+   "noindex-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "title-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "description-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "h1-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "canonical-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-unreachable-home": {
+    "rankcli": false,
+    "seomator": false
+   },
+   "jsonld-invalid-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "ai-search-crawler-blocked": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "llms-txt-missing": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seoskill": false
+   },
+   "sitemap-missing": {
+    "rankcli": true,
+    "squirrelscan": false,
+    "seomator": false
+   },
+   "soft-404": {
+    "rankcli": false,
+    "seoskill": true
+   },
+   "client-rendered-home": {
+    "rankcli": false,
+    "seomator": false,
+    "seoskill": false
+   }
+  },
+  "truth": {
+   "_homeStatus": 200,
+   "noindex-home": false,
+   "title-missing-home": false,
+   "description-missing-home": false,
+   "h1-missing-home": false,
+   "canonical-missing-home": false,
+   "og-image-missing-home": false,
+   "og-image-unreachable-home": false,
+   "jsonld-invalid-home": false,
+   "client-rendered-home": false,
+   "ai-search-crawler-blocked": false,
+   "llms-txt-missing": false,
+   "sitemap-missing": false,
+   "soft-404": true
+  }
+ },
+ "react.dev": {
+  "votes": {
+   "noindex-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "title-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "description-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "h1-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "canonical-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-unreachable-home": {
+    "rankcli": false,
+    "seomator": false
+   },
+   "jsonld-invalid-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "ai-search-crawler-blocked": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "llms-txt-missing": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seoskill": false
+   },
+   "sitemap-missing": {
+    "rankcli": true,
+    "squirrelscan": true,
+    "seomator": true
+   },
+   "soft-404": {
+    "rankcli": false,
+    "seoskill": false
+   },
+   "client-rendered-home": {
+    "rankcli": false,
+    "seomator": false,
+    "seoskill": false
+   }
+  },
+  "truth": {}
+ },
+ "linear.app": {
+  "votes": {
+   "noindex-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "title-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "description-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "h1-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "canonical-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-unreachable-home": {
+    "rankcli": false,
+    "seomator": false
+   },
+   "jsonld-invalid-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "ai-search-crawler-blocked": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "llms-txt-missing": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seoskill": false
+   },
+   "sitemap-missing": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false
+   },
+   "soft-404": {
+    "rankcli": false,
+    "seoskill": true
+   },
+   "client-rendered-home": {
+    "rankcli": false,
+    "seomator": false,
+    "seoskill": false
+   }
+  },
+  "truth": {
+   "_homeStatus": 200,
+   "noindex-home": false,
+   "title-missing-home": false,
+   "description-missing-home": false,
+   "h1-missing-home": false,
+   "canonical-missing-home": false,
+   "og-image-missing-home": false,
+   "og-image-unreachable-home": false,
+   "jsonld-invalid-home": false,
+   "client-rendered-home": false,
+   "ai-search-crawler-blocked": false,
+   "llms-txt-missing": false,
+   "sitemap-missing": false,
+   "soft-404": true
+  }
+ },
+ "tailwindcss.com": {
+  "votes": {
+   "noindex-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "title-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "description-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "h1-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "canonical-missing-home": {
+    "rankcli": true,
+    "squirrelscan": true,
+    "seomator": true,
+    "seoskill": true
+   },
+   "og-image-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-unreachable-home": {
+    "rankcli": false,
+    "seomator": false
+   },
+   "jsonld-invalid-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "ai-search-crawler-blocked": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "llms-txt-missing": {
+    "rankcli": true,
+    "squirrelscan": true,
+    "seoskill": true
+   },
+   "sitemap-missing": {
+    "rankcli": true,
+    "squirrelscan": true,
+    "seomator": true
+   },
+   "soft-404": {
+    "rankcli": false,
+    "seoskill": false
+   },
+   "client-rendered-home": {
+    "rankcli": false,
+    "seomator": false,
+    "seoskill": false
+   }
+  },
+  "truth": {}
+ },
+ "nuxt.com": {
+  "votes": {
+   "noindex-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": null,
+    "seoskill": false
+   },
+   "title-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": null,
+    "seoskill": false
+   },
+   "description-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": null,
+    "seoskill": false
+   },
+   "h1-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": null,
+    "seoskill": false
+   },
+   "canonical-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": null,
+    "seoskill": false
+   },
+   "og-image-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": null,
+    "seoskill": false
+   },
+   "og-image-unreachable-home": {
+    "rankcli": false,
+    "seomator": null
+   },
+   "jsonld-invalid-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": null,
+    "seoskill": false
+   },
+   "ai-search-crawler-blocked": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": null,
+    "seoskill": false
+   },
+   "llms-txt-missing": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seoskill": false
+   },
+   "sitemap-missing": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": null
+   },
+   "soft-404": {
+    "rankcli": false,
+    "seoskill": false
+   },
+   "client-rendered-home": {
+    "rankcli": false,
+    "seomator": null,
+    "seoskill": false
+   }
+  },
+  "truth": {}
+ },
+ "ui.nuxt.com": {
+  "votes": {
+   "noindex-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "title-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "description-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "h1-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "canonical-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-unreachable-home": {
+    "rankcli": false,
+    "seomator": false
+   },
+   "jsonld-invalid-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "ai-search-crawler-blocked": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "llms-txt-missing": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seoskill": false
+   },
+   "sitemap-missing": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false
+   },
+   "soft-404": {
+    "rankcli": false,
+    "seoskill": false
+   },
+   "client-rendered-home": {
+    "rankcli": false,
+    "seomator": false,
+    "seoskill": false
+   }
+  },
+  "truth": {}
+ },
+ "vuejs.org": {
+  "votes": {
+   "noindex-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "title-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "description-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "h1-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "canonical-missing-home": {
+    "rankcli": true,
+    "squirrelscan": true,
+    "seomator": true,
+    "seoskill": true
+   },
+   "og-image-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-unreachable-home": {
+    "rankcli": false,
+    "seomator": false
+   },
+   "jsonld-invalid-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "ai-search-crawler-blocked": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "llms-txt-missing": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seoskill": false
+   },
+   "sitemap-missing": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false
+   },
+   "soft-404": {
+    "rankcli": true,
+    "seoskill": false
+   },
+   "client-rendered-home": {
+    "rankcli": false,
+    "seomator": false,
+    "seoskill": false
+   }
+  },
+  "truth": {
+   "_homeStatus": 200,
+   "noindex-home": false,
+   "title-missing-home": false,
+   "description-missing-home": false,
+   "h1-missing-home": false,
+   "canonical-missing-home": true,
+   "og-image-missing-home": false,
+   "og-image-unreachable-home": false,
+   "jsonld-invalid-home": false,
+   "client-rendered-home": false,
+   "ai-search-crawler-blocked": false,
+   "llms-txt-missing": false,
+   "sitemap-missing": false,
+   "soft-404": false
+  }
+ },
+ "vite.dev": {
+  "votes": {
+   "noindex-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "title-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "description-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "h1-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "canonical-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-unreachable-home": {
+    "rankcli": false,
+    "seomator": false
+   },
+   "jsonld-invalid-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "ai-search-crawler-blocked": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "llms-txt-missing": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seoskill": false
+   },
+   "sitemap-missing": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false
+   },
+   "soft-404": {
+    "rankcli": false,
+    "seoskill": false
+   },
+   "client-rendered-home": {
+    "rankcli": false,
+    "seomator": false,
+    "seoskill": false
+   }
+  },
+  "truth": {}
+ },
+ "astro.build": {
+  "votes": {
+   "noindex-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "title-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "description-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "h1-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "canonical-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-unreachable-home": {
+    "rankcli": false,
+    "seomator": false
+   },
+   "jsonld-invalid-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "ai-search-crawler-blocked": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "llms-txt-missing": {
+    "rankcli": true,
+    "squirrelscan": true,
+    "seoskill": true
+   },
+   "sitemap-missing": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false
+   },
+   "soft-404": {
+    "rankcli": false,
+    "seoskill": false
+   },
+   "client-rendered-home": {
+    "rankcli": false,
+    "seomator": false,
+    "seoskill": false
+   }
+  },
+  "truth": {}
+ },
+ "docs.astro.build": {
+  "votes": {
+   "noindex-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "title-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": true,
+    "seoskill": false
+   },
+   "description-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": true,
+    "seoskill": false
+   },
+   "h1-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": true,
+    "seoskill": false
+   },
+   "canonical-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": true,
+    "seoskill": false
+   },
+   "og-image-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": true,
+    "seoskill": false
+   },
+   "og-image-unreachable-home": {
+    "rankcli": false,
+    "seomator": false
+   },
+   "jsonld-invalid-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "ai-search-crawler-blocked": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "llms-txt-missing": {
+    "rankcli": true,
+    "squirrelscan": true,
+    "seoskill": true
+   },
+   "sitemap-missing": {
+    "rankcli": true,
+    "squirrelscan": false,
+    "seomator": true
+   },
+   "soft-404": {
+    "rankcli": false,
+    "seoskill": false
+   },
+   "client-rendered-home": {
+    "rankcli": false,
+    "seomator": false,
+    "seoskill": false
+   }
+  },
+  "truth": {
+   "_homeStatus": 200,
+   "noindex-home": false,
+   "title-missing-home": true,
+   "description-missing-home": true,
+   "h1-missing-home": true,
+   "canonical-missing-home": true,
+   "og-image-missing-home": true,
+   "og-image-unreachable-home": false,
+   "jsonld-invalid-home": false,
+   "client-rendered-home": true,
+   "ai-search-crawler-blocked": false,
+   "llms-txt-missing": true,
+   "sitemap-missing": false,
+   "soft-404": false
+  }
+ },
+ "starlight.astro.build": {
+  "votes": {
+   "noindex-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "title-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "description-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "h1-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "canonical-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-unreachable-home": {
+    "rankcli": false,
+    "seomator": false
+   },
+   "jsonld-invalid-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "ai-search-crawler-blocked": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "llms-txt-missing": {
+    "rankcli": true,
+    "squirrelscan": true,
+    "seoskill": true
+   },
+   "sitemap-missing": {
+    "rankcli": true,
+    "squirrelscan": false,
+    "seomator": true
+   },
+   "soft-404": {
+    "rankcli": false,
+    "seoskill": false
+   },
+   "client-rendered-home": {
+    "rankcli": false,
+    "seomator": false,
+    "seoskill": false
+   }
+  },
+  "truth": {
+   "_homeStatus": 200,
+   "noindex-home": false,
+   "title-missing-home": false,
+   "description-missing-home": false,
+   "h1-missing-home": false,
+   "canonical-missing-home": false,
+   "og-image-missing-home": false,
+   "og-image-unreachable-home": false,
+   "jsonld-invalid-home": false,
+   "client-rendered-home": false,
+   "ai-search-crawler-blocked": false,
+   "llms-txt-missing": true,
+   "sitemap-missing": false,
+   "soft-404": false
+  }
+ },
+ "svelte.dev": {
+  "votes": {
+   "noindex-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "title-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "description-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "h1-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "canonical-missing-home": {
+    "rankcli": true,
+    "squirrelscan": true,
+    "seomator": true,
+    "seoskill": true
+   },
+   "og-image-missing-home": {
+    "rankcli": false,
+    "squirrelscan": true,
+    "seomator": true,
+    "seoskill": true
+   },
+   "og-image-unreachable-home": {
+    "rankcli": false,
+    "seomator": false
+   },
+   "jsonld-invalid-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "ai-search-crawler-blocked": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "llms-txt-missing": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seoskill": false
+   },
+   "sitemap-missing": {
+    "rankcli": true,
+    "squirrelscan": true,
+    "seomator": true
+   },
+   "soft-404": {
+    "rankcli": false,
+    "seoskill": false
+   },
+   "client-rendered-home": {
+    "rankcli": false,
+    "seomator": false,
+    "seoskill": false
+   }
+  },
+  "truth": {
+   "_homeStatus": 200,
+   "noindex-home": false,
+   "title-missing-home": false,
+   "description-missing-home": false,
+   "h1-missing-home": false,
+   "canonical-missing-home": true,
+   "og-image-missing-home": true,
+   "og-image-unreachable-home": false,
+   "jsonld-invalid-home": false,
+   "client-rendered-home": false,
+   "ai-search-crawler-blocked": false,
+   "llms-txt-missing": false,
+   "sitemap-missing": true,
+   "soft-404": false
+  }
+ },
+ "kit.svelte.dev": {
+  "votes": {
+   "noindex-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "title-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "description-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "h1-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "canonical-missing-home": {
+    "rankcli": true,
+    "squirrelscan": false,
+    "seomator": true,
+    "seoskill": false
+   },
+   "og-image-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": true,
+    "seoskill": false
+   },
+   "og-image-unreachable-home": {
+    "rankcli": false,
+    "seomator": false
+   },
+   "jsonld-invalid-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "ai-search-crawler-blocked": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "llms-txt-missing": {
+    "rankcli": true,
+    "squirrelscan": false,
+    "seoskill": true
+   },
+   "sitemap-missing": {
+    "rankcli": true,
+    "squirrelscan": true,
+    "seomator": false
+   },
+   "soft-404": {
+    "rankcli": false,
+    "seoskill": true
+   },
+   "client-rendered-home": {
+    "rankcli": false,
+    "seomator": false,
+    "seoskill": false
+   }
+  },
+  "truth": {
+   "_homeStatus": 200,
+   "noindex-home": false,
+   "title-missing-home": false,
+   "description-missing-home": false,
+   "h1-missing-home": false,
+   "canonical-missing-home": true,
+   "og-image-missing-home": true,
+   "og-image-unreachable-home": false,
+   "jsonld-invalid-home": false,
+   "client-rendered-home": false,
+   "ai-search-crawler-blocked": false,
+   "llms-txt-missing": true,
+   "sitemap-missing": true,
+   "soft-404": true
+  }
+ },
+ "remix.run": {
+  "votes": {
+   "noindex-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "title-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "description-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "h1-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "canonical-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-unreachable-home": {
+    "rankcli": false,
+    "seomator": false
+   },
+   "jsonld-invalid-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "ai-search-crawler-blocked": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "llms-txt-missing": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seoskill": false
+   },
+   "sitemap-missing": {
+    "rankcli": true,
+    "squirrelscan": true,
+    "seomator": true
+   },
+   "soft-404": {
+    "rankcli": false,
+    "seoskill": false
+   },
+   "client-rendered-home": {
+    "rankcli": false,
+    "seomator": false,
+    "seoskill": false
+   }
+  },
+  "truth": {}
+ },
+ "www.gatsbyjs.com": {
+  "votes": {
+   "noindex-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "title-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "description-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "h1-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "canonical-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-unreachable-home": {
+    "rankcli": false,
+    "seomator": false
+   },
+   "jsonld-invalid-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "ai-search-crawler-blocked": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "llms-txt-missing": {
+    "rankcli": true,
+    "squirrelscan": true,
+    "seoskill": true
+   },
+   "sitemap-missing": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false
+   },
+   "soft-404": {
+    "rankcli": false,
+    "seoskill": false
+   },
+   "client-rendered-home": {
+    "rankcli": false,
+    "seomator": false,
+    "seoskill": false
+   }
+  },
+  "truth": {}
+ },
+ "angular.dev": {
+  "votes": {
+   "noindex-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "title-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "description-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "h1-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "canonical-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-unreachable-home": {
+    "rankcli": false,
+    "seomator": false
+   },
+   "jsonld-invalid-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "ai-search-crawler-blocked": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "llms-txt-missing": {
+    "rankcli": true,
+    "squirrelscan": true,
+    "seoskill": true
+   },
+   "sitemap-missing": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false
+   },
+   "soft-404": {
+    "rankcli": false,
+    "seoskill": true
+   },
+   "client-rendered-home": {
+    "rankcli": false,
+    "seomator": false,
+    "seoskill": false
+   }
+  },
+  "truth": {
+   "_homeStatus": 200,
+   "noindex-home": false,
+   "title-missing-home": false,
+   "description-missing-home": false,
+   "h1-missing-home": false,
+   "canonical-missing-home": false,
+   "og-image-missing-home": false,
+   "og-image-unreachable-home": false,
+   "jsonld-invalid-home": false,
+   "client-rendered-home": false,
+   "ai-search-crawler-blocked": false,
+   "llms-txt-missing": true,
+   "sitemap-missing": false,
+   "soft-404": true
+  }
+ },
+ "docusaurus.io": {
+  "votes": {
+   "noindex-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "title-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "description-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "h1-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "canonical-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-unreachable-home": {
+    "rankcli": false,
+    "seomator": false
+   },
+   "jsonld-invalid-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "ai-search-crawler-blocked": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "llms-txt-missing": {
+    "rankcli": true,
+    "squirrelscan": true,
+    "seoskill": true
+   },
+   "sitemap-missing": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false
+   },
+   "soft-404": {
+    "rankcli": false,
+    "seoskill": false
+   },
+   "client-rendered-home": {
+    "rankcli": false,
+    "seomator": false,
+    "seoskill": false
+   }
+  },
+  "truth": {}
+ },
+ "wordpress.org": {
+  "votes": {
+   "noindex-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "title-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "description-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "h1-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "canonical-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-unreachable-home": {
+    "rankcli": false,
+    "seomator": false
+   },
+   "jsonld-invalid-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "ai-search-crawler-blocked": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "llms-txt-missing": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seoskill": false
+   },
+   "sitemap-missing": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false
+   },
+   "soft-404": {
+    "rankcli": false,
+    "seoskill": false
+   },
+   "client-rendered-home": {
+    "rankcli": false,
+    "seomator": false,
+    "seoskill": false
+   }
+  },
+  "truth": {}
+ },
+ "techcrunch.com": {
+  "votes": {
+   "noindex-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "title-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "description-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "h1-missing-home": {
+    "rankcli": true,
+    "squirrelscan": true,
+    "seomator": true,
+    "seoskill": true
+   },
+   "canonical-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-unreachable-home": {
+    "rankcli": false,
+    "seomator": false
+   },
+   "jsonld-invalid-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "ai-search-crawler-blocked": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": true,
+    "seoskill": false
+   },
+   "llms-txt-missing": {
+    "rankcli": true,
+    "squirrelscan": true,
+    "seoskill": true
+   },
+   "sitemap-missing": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false
+   },
+   "soft-404": {
+    "rankcli": false,
+    "seoskill": false
+   },
+   "client-rendered-home": {
+    "rankcli": false,
+    "seomator": false,
+    "seoskill": false
+   }
+  },
+  "truth": {
+   "_homeStatus": 200,
+   "noindex-home": false,
+   "title-missing-home": false,
+   "description-missing-home": false,
+   "h1-missing-home": true,
+   "canonical-missing-home": false,
+   "og-image-missing-home": false,
+   "og-image-unreachable-home": false,
+   "jsonld-invalid-home": false,
+   "client-rendered-home": false,
+   "ai-search-crawler-blocked": false,
+   "llms-txt-missing": true,
+   "sitemap-missing": false,
+   "soft-404": false
+  }
+ },
+ "wordpress.com": {
+  "votes": {
+   "noindex-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": null,
+    "seomator": false,
+    "seoskill": false
+   },
+   "title-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": null,
+    "seomator": false,
+    "seoskill": false
+   },
+   "description-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": null,
+    "seomator": false,
+    "seoskill": false
+   },
+   "h1-missing-home": {
+    "rankcli": false,
+    "squirrelscan": null,
+    "seomator": false,
+    "seoskill": false
+   },
+   "canonical-missing-home": {
+    "rankcli": false,
+    "squirrelscan": null,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-missing-home": {
+    "rankcli": false,
+    "squirrelscan": null,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-unreachable-home": {
+    "rankcli": false,
+    "seomator": false
+   },
+   "jsonld-invalid-home": {
+    "rankcli": false,
+    "squirrelscan": null,
+    "seomator": false,
+    "seoskill": false
+   },
+   "ai-search-crawler-blocked": {
+    "rankcli": false,
+    "squirrelscan": null,
+    "seomator": false,
+    "seoskill": false
+   },
+   "llms-txt-missing": {
+    "rankcli": false,
+    "squirrelscan": null,
+    "seoskill": false
+   },
+   "sitemap-missing": {
+    "rankcli": false,
+    "squirrelscan": null,
+    "seomator": false
+   },
+   "soft-404": {
+    "rankcli": false,
+    "seoskill": false
+   },
+   "client-rendered-home": {
+    "rankcli": false,
+    "seomator": false,
+    "seoskill": false
+   }
+  },
+  "truth": {}
+ },
+ "excalidraw.com": {
+  "votes": {
+   "noindex-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "title-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "description-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "h1-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "canonical-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-unreachable-home": {
+    "rankcli": false,
+    "seomator": false
+   },
+   "jsonld-invalid-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "ai-search-crawler-blocked": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "llms-txt-missing": {
+    "rankcli": true,
+    "squirrelscan": true,
+    "seoskill": true
+   },
+   "sitemap-missing": {
+    "rankcli": false,
+    "squirrelscan": true,
+    "seomator": false
+   },
+   "soft-404": {
+    "rankcli": false,
+    "seoskill": false
+   },
+   "client-rendered-home": {
+    "rankcli": false,
+    "seomator": true,
+    "seoskill": true
+   }
+  },
+  "truth": {
+   "_homeStatus": 200,
+   "noindex-home": false,
+   "title-missing-home": false,
+   "description-missing-home": false,
+   "h1-missing-home": false,
+   "canonical-missing-home": false,
+   "og-image-missing-home": false,
+   "og-image-unreachable-home": false,
+   "jsonld-invalid-home": false,
+   "client-rendered-home": true,
+   "ai-search-crawler-blocked": false,
+   "llms-txt-missing": true,
+   "sitemap-missing": false,
+   "soft-404": false
+  }
+ },
+ "www.tldraw.com": {
+  "votes": {
+   "noindex-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "title-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "description-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "h1-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "canonical-missing-home": {
+    "rankcli": true,
+    "squirrelscan": true,
+    "seomator": true,
+    "seoskill": true
+   },
+   "og-image-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-unreachable-home": {
+    "rankcli": false,
+    "seomator": false
+   },
+   "jsonld-invalid-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "ai-search-crawler-blocked": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": true,
+    "seoskill": false
+   },
+   "llms-txt-missing": {
+    "rankcli": true,
+    "squirrelscan": true,
+    "seoskill": true
+   },
+   "sitemap-missing": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false
+   },
+   "soft-404": {
+    "rankcli": false,
+    "seoskill": false
+   },
+   "client-rendered-home": {
+    "rankcli": true,
+    "seomator": true,
+    "seoskill": true
+   }
+  },
+  "truth": {
+   "_homeStatus": 200,
+   "noindex-home": false,
+   "title-missing-home": false,
+   "description-missing-home": false,
+   "h1-missing-home": false,
+   "canonical-missing-home": true,
+   "og-image-missing-home": false,
+   "og-image-unreachable-home": false,
+   "jsonld-invalid-home": false,
+   "client-rendered-home": true,
+   "ai-search-crawler-blocked": true,
+   "llms-txt-missing": true,
+   "sitemap-missing": false,
+   "soft-404": false
+  }
+ },
+ "bolt.new": {
+  "votes": {
+   "noindex-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "title-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "description-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "h1-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "canonical-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-unreachable-home": {
+    "rankcli": false,
+    "seomator": false
+   },
+   "jsonld-invalid-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "ai-search-crawler-blocked": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "llms-txt-missing": {
+    "rankcli": true,
+    "squirrelscan": true,
+    "seoskill": true
+   },
+   "sitemap-missing": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false
+   },
+   "soft-404": {
+    "rankcli": false,
+    "seoskill": false
+   },
+   "client-rendered-home": {
+    "rankcli": false,
+    "seomator": false,
+    "seoskill": false
+   }
+  },
+  "truth": {}
+ },
+ "lovable.dev": {
+  "votes": {
+   "noindex-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": true,
+    "seoskill": false
+   },
+   "title-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "description-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": true,
+    "seoskill": false
+   },
+   "h1-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": true,
+    "seoskill": false
+   },
+   "canonical-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": true,
+    "seoskill": false
+   },
+   "og-image-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": true,
+    "seoskill": false
+   },
+   "og-image-unreachable-home": {
+    "rankcli": false,
+    "seomator": false
+   },
+   "jsonld-invalid-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "ai-search-crawler-blocked": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "llms-txt-missing": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seoskill": false
+   },
+   "sitemap-missing": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false
+   },
+   "soft-404": {
+    "rankcli": false,
+    "seoskill": false
+   },
+   "client-rendered-home": {
+    "rankcli": false,
+    "seomator": true,
+    "seoskill": false
+   }
+  },
+  "truth": {
+   "_homeStatus": 403
+  }
+ },
+ "github.com": {
+  "votes": {
+   "noindex-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "title-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "description-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "h1-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "canonical-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-unreachable-home": {
+    "rankcli": false,
+    "seomator": false
+   },
+   "jsonld-invalid-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "ai-search-crawler-blocked": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "llms-txt-missing": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seoskill": false
+   },
+   "sitemap-missing": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false
+   },
+   "soft-404": {
+    "rankcli": false,
+    "seoskill": false
+   },
+   "client-rendered-home": {
+    "rankcli": false,
+    "seomator": false,
+    "seoskill": false
+   }
+  },
+  "truth": {}
+ },
+ "developer.mozilla.org": {
+  "votes": {
+   "noindex-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "title-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "description-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "h1-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "canonical-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": true,
+    "seoskill": false
+   },
+   "og-image-unreachable-home": {
+    "rankcli": false,
+    "seomator": false
+   },
+   "jsonld-invalid-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "ai-search-crawler-blocked": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "llms-txt-missing": {
+    "rankcli": true,
+    "squirrelscan": true,
+    "seoskill": true
+   },
+   "sitemap-missing": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false
+   },
+   "soft-404": {
+    "rankcli": false,
+    "seoskill": false
+   },
+   "client-rendered-home": {
+    "rankcli": false,
+    "seomator": false,
+    "seoskill": false
+   }
+  },
+  "truth": {
+   "_homeStatus": 200,
+   "noindex-home": false,
+   "title-missing-home": false,
+   "description-missing-home": false,
+   "h1-missing-home": false,
+   "canonical-missing-home": false,
+   "og-image-missing-home": true,
+   "og-image-unreachable-home": false,
+   "jsonld-invalid-home": false,
+   "client-rendered-home": false,
+   "ai-search-crawler-blocked": false,
+   "llms-txt-missing": true,
+   "sitemap-missing": false,
+   "soft-404": false
+  }
+ },
+ "en.wikipedia.org": {
+  "votes": {
+   "noindex-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": null,
+    "seoskill": false
+   },
+   "title-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": null,
+    "seoskill": false
+   },
+   "description-missing-home": {
+    "rankcli": true,
+    "lighthouse": true,
+    "squirrelscan": true,
+    "seomator": null,
+    "seoskill": true
+   },
+   "h1-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": null,
+    "seoskill": false
+   },
+   "canonical-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": null,
+    "seoskill": false
+   },
+   "og-image-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": null,
+    "seoskill": false
+   },
+   "og-image-unreachable-home": {
+    "rankcli": false,
+    "seomator": null
+   },
+   "jsonld-invalid-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": null,
+    "seoskill": false
+   },
+   "ai-search-crawler-blocked": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": null,
+    "seoskill": false
+   },
+   "llms-txt-missing": {
+    "rankcli": true,
+    "squirrelscan": true,
+    "seoskill": true
+   },
+   "sitemap-missing": {
+    "rankcli": true,
+    "squirrelscan": false,
+    "seomator": null
+   },
+   "soft-404": {
+    "rankcli": false,
+    "seoskill": false
+   },
+   "client-rendered-home": {
+    "rankcli": false,
+    "seomator": null,
+    "seoskill": false
+   }
+  },
+  "truth": {
+   "_homeStatus": 200,
+   "noindex-home": false,
+   "title-missing-home": false,
+   "description-missing-home": true,
+   "h1-missing-home": false,
+   "canonical-missing-home": false,
+   "og-image-missing-home": false,
+   "og-image-unreachable-home": false,
+   "jsonld-invalid-home": false,
+   "client-rendered-home": false,
+   "ai-search-crawler-blocked": false,
+   "llms-txt-missing": true,
+   "sitemap-missing": true,
+   "soft-404": false
+  }
+ },
+ "rankcli.dev": {
+  "votes": {
+   "noindex-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "title-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "description-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "h1-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "canonical-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-missing-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "og-image-unreachable-home": {
+    "rankcli": false,
+    "seomator": false
+   },
+   "jsonld-invalid-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "ai-search-crawler-blocked": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "llms-txt-missing": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seoskill": false
+   },
+   "sitemap-missing": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false
+   },
+   "soft-404": {
+    "rankcli": false,
+    "seoskill": false
+   },
+   "client-rendered-home": {
+    "rankcli": false,
+    "seomator": false,
+    "seoskill": false
+   }
+  },
+  "truth": {}
+ },
+ "animerm.ai": {
+  "votes": {
+   "noindex-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "title-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "description-missing-home": {
+    "rankcli": false,
+    "lighthouse": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "h1-missing-home": {
+    "rankcli": true,
+    "squirrelscan": true,
+    "seomator": true,
+    "seoskill": true
+   },
+   "canonical-missing-home": {
+    "rankcli": true,
+    "squirrelscan": true,
+    "seomator": true,
+    "seoskill": true
+   },
+   "og-image-missing-home": {
+    "rankcli": true,
+    "squirrelscan": true,
+    "seomator": true,
+    "seoskill": true
+   },
+   "og-image-unreachable-home": {
+    "rankcli": false,
+    "seomator": false
+   },
+   "jsonld-invalid-home": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": false,
+    "seoskill": false
+   },
+   "ai-search-crawler-blocked": {
+    "rankcli": false,
+    "squirrelscan": false,
+    "seomator": true,
+    "seoskill": false
+   },
+   "llms-txt-missing": {
+    "rankcli": true,
+    "squirrelscan": true,
+    "seoskill": true
+   },
+   "sitemap-missing": {
+    "rankcli": true,
+    "squirrelscan": true,
+    "seomator": false
+   },
+   "soft-404": {
+    "rankcli": false,
+    "seoskill": true
+   },
+   "client-rendered-home": {
+    "rankcli": true,
+    "seomator": true,
+    "seoskill": true
+   }
+  },
+  "truth": {
+   "_homeStatus": 200,
+   "noindex-home": false,
+   "title-missing-home": false,
+   "description-missing-home": false,
+   "h1-missing-home": true,
+   "canonical-missing-home": true,
+   "og-image-missing-home": true,
+   "og-image-unreachable-home": false,
+   "jsonld-invalid-home": false,
+   "client-rendered-home": true,
+   "ai-search-crawler-blocked": false,
+   "llms-txt-missing": true,
+   "sitemap-missing": true,
+   "soft-404": true
+  }
+ }
+}

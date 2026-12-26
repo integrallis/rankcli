@@ -1,0 +1,14 @@
+{
+  "about": "Disagreements checked by hand (curl and reading the pages) where the automatic HTTP check in compare-real.mjs cannot settle them or gets them wrong. Each entry replaces the automatic verdict. Checked 2026-12-26.",
+  "overrides": [
+    { "site": "docs.astro.build", "facts": ["title-missing-home", "description-missing-home", "h1-missing-home", "canonical-missing-home", "og-image-missing-home"], "verdict": "rankcli-right", "note": "The homepage is a 0-second meta refresh to /en/getting-started/, which Google treats as a redirect. RankCLI follows it and audits the real page; SEOmator reports the redirect stub's missing title, description, h1, canonical and og:image." },
+    { "site": "docs.astro.build", "facts": ["sitemap-missing"], "verdict": "rankcli-false-positive", "note": "/sitemap-index.xml (what @astrojs/sitemap writes) answers 200 with a sitemap index; RankCLI only tries /sitemap.xml and /sitemap_index.xml when robots.txt names none. Issue filed." },
+    { "site": "starlight.astro.build", "facts": ["sitemap-missing"], "verdict": "rankcli-false-positive", "note": "Same as docs.astro.build: /sitemap-index.xml exists and the HTML links it with <link rel=\"sitemap\">. Issue filed." },
+    { "site": "vercel.com", "facts": ["sitemap-missing"], "verdict": "rankcli-false-positive", "note": "robots.txt names https://vercel.com/crawled-sitemap.xml, which answers 200 with a valid sitemap. A re-run of RankCLI did not report SITEMAP_MISSING, so this was a transient fetch failure during the benchmark run." },
+    { "site": "vuejs.org", "facts": ["soft-404"], "verdict": "rankcli-false-positive", "note": "RankCLI reported SOFT_404 on /error-reference/, a real page (Production Error Code Reference). The per-page check scores the word \"error\" in the title as an error-page signal. Issue filed." },
+    { "site": "svelte.dev", "facts": ["og-image-missing-home"], "verdict": "judgement", "note": "The page has <meta name=\"og:image\">, not property=. The Open Graph spec uses property; Facebook and most parsers accept name as well. RankCLI accepts it; squirrelscan, SEOmator and SEO Skill do not." },
+    { "site": "kit.svelte.dev", "facts": ["og-image-missing-home"], "verdict": "judgement", "note": "Redirects to svelte.dev: same name=\"og:image\" question." },
+    { "site": "developer.mozilla.org", "facts": ["og-image-missing-home"], "verdict": "judgement", "note": "<meta name=\"og:image\"> again." },
+    { "site": "www.tldraw.com", "facts": ["ai-search-crawler-blocked"], "verdict": "judgement", "note": "robots.txt is User-agent: * Disallow: / Allow: /$: every crawler may fetch the homepage and nothing else. Not an AI-specific block; whether to call it \"AI search blocked\" is a matter of definition." }
+  ]
+}

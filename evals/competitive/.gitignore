@@ -1,0 +1,6 @@
+tools/node_modules/
+tools/package-lock.json
+.bin/
+.home/
+# Each tool's own report: large (Lighthouse keeps screenshots) and rebuilt by every run.
+results/raw/
