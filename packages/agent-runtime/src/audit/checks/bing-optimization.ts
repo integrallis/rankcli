@@ -10,6 +10,7 @@ import { httpGet } from '../../utils/http.js';
 import type { AuditIssue } from '../types.js';
 import { lookupSiteVerification } from './site-verification.js';
 import { detectAddresses } from './local-seo.js';
+import { discoverPagesFromSitemap } from '../discovery/sitemap.js';
 
 export interface BingOptimizationData {
   hasBingSiteAuth: boolean;
@@ -31,7 +32,8 @@ export async function analyzeBingOptimization(
   const issues: AuditIssue[] = [];
   const $ = cheerio.load(html);
   const parsedUrl = new URL(url);
-  const baseUrl = `${parsedUrl.protocol}//${parsedUrl.hostname}`;
+  // The origin keeps the port: a dev server or preview on :3000 is audited at :3000.
+  const baseUrl = parsedUrl.origin;
   const detectedIssues: string[] = [];
 
   // Check for Bing site verification meta tag
@@ -100,12 +102,13 @@ export async function analyzeBingOptimization(
     }
   });
 
-  // Check if sitemap is accessible (important for Bing indexing)
+  // Check if sitemap is accessible (important for Bing indexing): the same discovery the site
+  // audit uses, so a sitemap named in robots.txt (WordPress core's /wp-sitemap.xml, Astro's
+  // sitemap-index.xml) counts, and an SPA's HTML at /sitemap.xml does not.
   let bingSitemapAccessible = false;
   try {
-    const sitemapResponse = await httpGet(`${baseUrl}/sitemap.xml`, { timeout: 5000 });
-    bingSitemapAccessible = sitemapResponse.status === 200 &&
-      sitemapResponse.data.includes('<?xml');
+    const sitemap = await discoverPagesFromSitemap(baseUrl, 1, { timeout: 5000 });
+    bingSitemapAccessible = !!sitemap.sitemapUrl;
   } catch {
     // Sitemap not accessible
   }
