@@ -13,7 +13,7 @@ const TEXT = '<p>We build deploy previews for every pull request, so reviewers s
 const page = (base: string, path: string, title: string) => `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>${title}</title><meta name="description" content="${title}: deploy previews for every pull request, for teams that review changes before shipping.">
 <meta name="viewport" content="width=device-width, initial-scale=1"><link rel="canonical" href="${base}${path}"></head>
-<body><header><nav><a href="/">Home</a> <a href="/pricing">Pricing</a> <a href="/about">About</a></nav></header>
+<body><header><nav><a href="/">Home</a> <a href="/pricing">Pricing</a> <a href="/about">About</a> <a href="/docs/getting-started">Docs</a></nav></header>
 <main><h1>${title}</h1>${TEXT}</main></body></html>`;
 
 let server: Server;
@@ -40,7 +40,7 @@ beforeAll(async () => {
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  const audited = await auditSite({ url: `${base}/`, maxPages: 3, checksLimit: 280 });
+  const audited = await auditSite({ url: `${base}/`, maxPages: 4, checksLimit: 280 });
   if (!audited) throw new Error('the site could not be audited');
   result = audited;
 }, 120_000);
@@ -51,8 +51,10 @@ afterAll(async () => {
 });
 
 describe('HIGH_ORPHAN_RISK on a site linked through its navigation (rankcli #52)', () => {
-  it('audits all three pages', () => {
-    expect(result.pagesAudited).toBe(3);
+  it('audits the three pages and the broken link', () => {
+    // The nav also links to a page that answers 404: it is audited, has no links to report,
+    // and used to switch the link graph (and with it this fix) off.
+    expect(result.pagesAudited).toBe(4);
   });
 
   it('does not call a page that every other page links to a likely orphan', () => {

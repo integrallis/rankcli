@@ -520,7 +520,9 @@ async function auditPages(options: SiteAuditOptions): Promise<SiteAuditResult | 
       if (links) {
         const page = canonicalPageUrl(pagesToAudit[i]);
         if (page) audited.set(page, links.map(canonicalPageUrl).filter((u): u is string => !!u));
-      } else {
+      } else if (!report.issues.some(x => x.code === 'FETCH_ERROR' || x.code === 'HTTP_ERROR_STATUS')) {
+        // A page that answered 404 (a broken link found during discovery) has no links to
+        // report; it should not switch the whole graph off.
         linksReported = false;
       }
       const count = (...severities: string[]) => report.issues.filter(x => severities.includes(x.severity)).length;
