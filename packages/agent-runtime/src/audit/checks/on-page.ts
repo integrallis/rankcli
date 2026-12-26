@@ -350,8 +350,15 @@ export function analyzeOnPage(
   // the right setting, so it is reported for the record only (rankcli #34, item 3).
   const accountPage = !root && isAccountPath(url);
   if (metaNoindex) {
+    // WordPress writes exactly `noindex, nofollow` when Settings > Reading > "Discourage search
+    // engines from indexing this site" is ticked. The fix is that checkbox, not a theme edit.
+    const wordpress = /\/wp-content\/|\/wp-includes\/|\/wp-json\/|name=["']?generator["']?[^>]*content=["']?WordPress/i.test(html);
+    const discouraged = wordpress && robotsMetaValues.some((v) => /^\s*noindex\s*,\s*nofollow\s*$/i.test(v));
     issues.push({
       ...ISSUE_DEFINITIONS.NOINDEX_TAG,
+      ...(discouraged && {
+        howToFix: 'In WordPress, open Settings > Reading and untick "Discourage search engines from indexing this site" (Search engine visibility), then save. That setting adds this noindex, nofollow to every page; it is often left on after a site moves from staging.',
+      }),
       severity: root ? 'error' : accountPage ? 'notice' : 'warning',
       affectedUrls: [url],
       details: { metaRobots: robotsMetaValues.join(', '), siteRoot: root },
