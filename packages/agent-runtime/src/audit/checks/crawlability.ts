@@ -169,6 +169,8 @@ export async function checkSitemap(baseUrl: string, robotsData: RobotsTxtResult)
     : [
         new URL('/sitemap.xml', baseUrl).href,
         new URL('/sitemap_index.xml', baseUrl).href,
+        // What @astrojs/sitemap writes; page discovery already tries it (rankcli #64).
+        new URL('/sitemap-index.xml', baseUrl).href,
       ];
 
   for (const sitemapUrl of sitemapUrls) {
