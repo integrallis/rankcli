@@ -24,7 +24,7 @@ import {
   type GateResult,
   type SiteAuditResult,
 } from '@rankcli/agent-runtime';
-import { parseInputs, summarize, shouldComment, formatPRComment, type AuditSummary } from './action.js';
+import { parseInputs, summarize, shouldComment, formatPRComment, formatScore, scoreState, type AuditSummary } from './action.js';
 
 export interface ApiValidationResult {
   valid: boolean;
@@ -170,8 +170,17 @@ export async function runAction(deps: ActionDeps): Promise<void> {
     const baselineKeys = baseline ? new Set(baseline.issues.flatMap(issueKeys)) : undefined;
     const isNew = (issue: AuditIssue) => !baselineKeys || issueKeys(issue).some(k => !baselineKeys.has(k));
     const scores = { ...(result.primaryReport.healthScore ?? {}), overall: result.score };
-    const gate = evaluateGate(settings.spec, diff ? diff.added : issues, scores, { newOnly: !!diff });
-    // A page that couldn't be audited always fails - it scores 0 and a green check would say
+    // A page that could not be fetched has no score, so a `score<N` rule has nothing to compare:
+    // the rules for the scores that were not measured are skipped, with a warning (rankcli #84).
+    const state = scoreState(result);
+    const skipped = state.scored ? [] : settings.spec.budgets.filter(b => state.notMeasured.has(b.category));
+    if (skipped.length > 0) {
+      const rules = skipped.map(b => (b.category === 'overall' ? `score<${b.min}` : `score:${b.category}<${b.min}`)).join(', ');
+      deps.warning(`Skipped fail-on ${rules}: not scored, ${state.reason}`);
+    }
+    const spec = skipped.length > 0 ? { ...settings.spec, budgets: settings.spec.budgets.filter(b => !skipped.includes(b)) } : settings.spec;
+    const gate = evaluateGate(spec, diff ? diff.added : issues, scores, { newOnly: !!diff });
+    // A page that couldn't be audited always fails - it has no score and a green check would say
     // the site is fine.
     if (result.pageFailure) {
       gate.passed = false;
@@ -183,9 +192,9 @@ export async function runAction(deps: ActionDeps): Promise<void> {
       dir: inputs.dir ?? settings.config?.dir,
     });
 
-    deps.info(`Audit complete. Score: ${summary.score}/100, Issues: ${summary.issuesCount}, Errors: ${summary.errorsCount}${diff ? `, New since baseline: ${diff.added.length}` : ''}`);
+    deps.info(`Audit complete. Score: ${formatScore(summary)}, Issues: ${summary.issuesCount}, Errors: ${summary.errorsCount}${diff ? `, New since baseline: ${diff.added.length}` : ''}`);
 
-    deps.setOutput('score', summary.score);
+    deps.setOutput('score', summary.score ?? '');
     deps.setOutput('issues-count', summary.issuesCount);
     deps.setOutput('errors-count', summary.errorsCount);
     deps.setOutput('warnings-count', summary.warningsCount);
@@ -196,6 +205,7 @@ export async function runAction(deps: ActionDeps): Promise<void> {
       url,
       timestamp: startedAt.toISOString(),
       score: summary.score,
+      ...(summary.fetchStatus !== undefined && { fetchStatus: summary.fetchStatus }),
       pagesAudited: result.pagesAudited,
       pages: result.pages,
       discovery: result.discovery,
@@ -257,7 +267,8 @@ export async function runAction(deps: ActionDeps): Promise<void> {
     if (shouldAlert) {
       const payload: AlertPayload = {
         url,
-        score: summary.score,
+        // The alert formats take a number; an unscored page also fails the gate, which the alert reports.
+        score: summary.score ?? 0,
         issuesFound: summary.issuesCount,
         errorCount: summary.errorsCount,
         failed: !gate.passed,

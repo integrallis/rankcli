@@ -49,13 +49,19 @@ export interface ActionInputs {
 }
 
 export interface CategorySummary {
-  score: number;
+  /** Null when the category was not measured (the page could not be fetched). */
+  score: number | null;
   issues: number;
 }
 
 export interface AuditSummary {
   url: string;
-  score: number;
+  /** Null when the primary page could not be fetched: it has no score (rankcli #78, #84). */
+  score: number | null;
+  /** Why there is no score, e.g. "the page could not be fetched (HTTP 403)". Set when score is null. */
+  notScored?: string;
+  /** The status the primary page answered with when it could not be fetched; null for no response. */
+  fetchStatus?: number | null;
   issuesCount: number;
   errorsCount: number;
   warningsCount: number;
@@ -145,11 +151,43 @@ export function parseInputs(getInput: GetInputFn): ActionInputs {
   };
 }
 
+type ScoreKey = Exclude<keyof HealthScore, 'notMeasured'>;
+
+/**
+ * Whether the primary page has a score. A page that could not be fetched (unreachable or an
+ * error status) has none: the engine lists 'overall' in healthScore.notMeasured and reports the
+ * fetch failure as pageFailure. `notMeasured` holds every score that is only a 0 placeholder.
+ */
+export function scoreState(result: Pick<SiteAuditResult, 'pageFailure' | 'primaryReport'>): {
+  scored: boolean;
+  reason?: string;
+  fetchStatus?: number | null;
+  notMeasured: Set<ScoreKey>;
+} {
+  const notMeasured = new Set<ScoreKey>(result.primaryReport.healthScore?.notMeasured ?? []);
+  if (result.pageFailure) notMeasured.add('overall');
+  if (!notMeasured.has('overall')) return { scored: true, notMeasured };
+  const status = (result.pageFailure?.details as { statusCode?: unknown } | undefined)?.statusCode;
+  const fetchStatus = typeof status === 'number' ? status : null;
+  const reason = result.pageFailure
+    ? `the page could not be fetched (${fetchStatus ? `HTTP ${fetchStatus}` : 'no response'})`
+    : 'the page was not measured';
+  return { scored: false, reason, fetchStatus: result.pageFailure ? fetchStatus : undefined, notMeasured };
+}
+
+/** The score as the summary and the comment print it: "72/100" or "Not scored: <reason>". */
+export function formatScore(summary: Pick<AuditSummary, 'score' | 'notScored'>): string {
+  return summary.score === null ? `Not scored: ${summary.notScored ?? 'the page could not be fetched'}` : `${summary.score}/100`;
+}
+
 /** The audit, as the summary, the comment and the outputs see it. */
 export function summarize(url: string, result: SiteAuditResult, issues: AuditIssue[], extras: Pick<AuditSummary, 'baseline' | 'ignoredCount' | 'dir'>): AuditSummary {
+  const state = scoreState(result);
   const summary: AuditSummary = {
     url,
-    score: result.score,
+    score: state.scored ? result.score : null,
+    ...(!state.scored && { notScored: state.reason }),
+    ...(state.fetchStatus !== undefined && { fetchStatus: state.fetchStatus }),
     issuesCount: issues.length,
     errorsCount: issues.filter(i => i.severity === 'error' || i.severity === 'critical').length,
     warningsCount: issues.filter(i => i.severity === 'warning').length,
@@ -165,7 +203,7 @@ export function summarize(url: string, result: SiteAuditResult, issues: AuditIss
     summary.categories[issue.category].issues++;
   }
   const hs = result.primaryReport.healthScore;
-  const categoryScoreMap: Record<string, Exclude<keyof HealthScore, 'notMeasured'>> = {
+  const categoryScoreMap: Record<string, ScoreKey> = {
     'on-page': 'onPage',
     crawlability: 'crawlability',
     indexability: 'indexability',
@@ -179,7 +217,7 @@ export function summarize(url: string, result: SiteAuditResult, issues: AuditIss
     accessibility: 'accessibility',
   };
   for (const [category, key] of Object.entries(categoryScoreMap)) {
-    if (summary.categories[category] && hs) summary.categories[category].score = hs[key];
+    if (summary.categories[category] && hs) summary.categories[category].score = state.notMeasured.has(key) ? null : hs[key];
   }
   return summary;
 }
@@ -240,13 +278,13 @@ export function issueLine(issue: AuditIssue): string {
  */
 export function formatPRComment(summary: AuditSummary, gate?: GateResult): string {
   const { url, score, issuesCount, errorsCount, warningsCount, categories } = summary;
-  const color = getScoreColor(score);
+  const badge = score === null ? 'Not%20scored-lightgrey' : `${score}%2F100-${getScoreColor(score)}`;
   const title = gate && !gate.passed ? 'SEO check failed' : summary.baseline && summary.baseline.added.length > 0 ? 'SEO check: new findings' : 'SEO check passed';
 
   let comment = `${COMMENT_MARKER}
 ## ${title}
 
-![SEO Score](https://img.shields.io/badge/SEO%20Score-${score}%2F100-${color}?style=for-the-badge)
+![SEO Score](https://img.shields.io/badge/SEO%20Score-${badge}?style=for-the-badge)
 
 **URL:** \`${url.replace(/`/g, '')}\`${summary.dir ? ` (built in \`${summary.dir.replace(/`/g, '')}\`)` : ''}
 
@@ -261,7 +299,7 @@ export function formatPRComment(summary: AuditSummary, gate?: GateResult): strin
 
   if (summary.baseline) {
     const b = summary.baseline;
-    const delta = b.scoreBefore !== undefined ? ` Score ${b.scoreBefore} → ${score}.` : '';
+    const delta = b.scoreBefore !== undefined && score !== null ? ` Score ${b.scoreBefore} → ${score}.` : '';
     comment += `**Since \`${plain(b.file)}\`:** ${b.added.length} new, ${b.fixed.length} fixed, ${b.unchanged} unchanged.${delta}\n\n`;
     if (b.added.length > 0) comment += `### New findings\n\n${b.added.slice(0, 20).map(issueLine).join('\n')}${b.added.length > 20 ? `\n- … and ${b.added.length - 20} more` : ''}\n\n`;
     if (b.fixed.length > 0) comment += `### Fixed\n\n${b.fixed.slice(0, 10).map(issueLine).join('\n')}${b.fixed.length > 10 ? `\n- … and ${b.fixed.length - 10} more` : ''}\n\n`;
@@ -271,7 +309,7 @@ export function formatPRComment(summary: AuditSummary, gate?: GateResult): strin
 
 | Metric | Value |
 |--------|-------|
-| Score | **${score}/100** |
+| Score | **${plain(formatScore(summary))}** |
 | Pages audited | ${summary.pagesAudited} |
 | Total Issues | ${issuesCount} issues${summary.ignoredCount ? ` (${summary.ignoredCount} ignored by rankcli.config.json)` : ''} |
 | Errors | ${errorsCount} errors |
@@ -288,8 +326,8 @@ export function formatPRComment(summary: AuditSummary, gate?: GateResult): strin
 |----------|-------|--------|
 `;
     for (const [category, data] of categoryEntries) {
-      const emoji = data.score >= 70 ? ':white_check_mark:' : data.score >= 50 ? ':warning:' : ':x:';
-      comment += `| ${emoji} ${formatCategoryName(category)} | ${data.score}/100 | ${data.issues} |\n`;
+      const emoji = data.score === null ? ':grey_question:' : data.score >= 70 ? ':white_check_mark:' : data.score >= 50 ? ':warning:' : ':x:';
+      comment += `| ${emoji} ${formatCategoryName(category)} | ${data.score === null ? 'not measured' : `${data.score}/100`} | ${data.issues} |\n`;
     }
     comment += '\n';
   }

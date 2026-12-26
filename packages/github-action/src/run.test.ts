@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import type { AuditReport, SiteAuditResult } from '@rankcli/agent-runtime';
 import { runAction, type ActionDeps, type ApiValidationResult } from './run.js';
 
-type Issue = { code: string; severity: string; category?: string; title?: string; affectedUrls?: string[] };
+type Issue = { code: string; severity: string; category?: string; title?: string; affectedUrls?: string[]; details?: Record<string, unknown> };
 
 function report(overall: number, issues: Issue[]): AuditReport {
   return {
@@ -234,6 +234,44 @@ describe('runAction', () => {
     );
     await runAction(deps);
     expect(failures[0]).toContain('could not be audited');
+  });
+
+  // rankcli #84: a 403 has no score. The comment and outputs say so instead of "0/100", the
+  // score rules are skipped with a warning, and the fetch failure still fails the step.
+  it('a page answering 403 is not scored: score rules skipped with a warning, the step still fails', async () => {
+    const forbidden = () => {
+      const result = site(0, [{ code: 'HTTP_ERROR_STATUS', severity: 'error', category: 'indexability', title: 'Page returns HTTP 403', details: { statusCode: 403, likelyBotProtection: true } }]);
+      result.primaryReport.healthScore = {
+        ...result.primaryReport.healthScore!,
+        crawlability: 100,
+        notMeasured: ['overall', 'indexability', 'onPage', 'content', 'links', 'performance', 'security', 'aiReadiness', 'social', 'localSeo', 'accessibility'],
+      };
+      return result;
+    };
+    const { deps, failures, warnings, outputs, comments } = makeDeps(
+      { url: 'https://example.com', 'fail-on': 'error, score<80, score:aiReadiness<70, score:crawlability<50', 'comment-on-pr': 'always' },
+      { runAudit: async () => forbidden() },
+    );
+    await runAction(deps);
+    expect(warnings).toEqual(['Skipped fail-on score<80, score:aiReadiness<70: not scored, the page could not be fetched (HTTP 403)']);
+    expect(failures).toHaveLength(1);
+    expect(failures[0]).toContain('could not be audited: Page returns HTTP 403');
+    expect(failures[0]).toContain('1 issue at or above fail-on error');
+    expect(failures[0]).not.toMatch(/score \d+ is below/);
+    expect(outputs.score).toBe('');
+    expect(outputs.passed).toBe(false);
+    expect(JSON.parse(String(outputs['report-json']))).toMatchObject({ score: null, fetchStatus: 403, exitCode: 3 });
+    expect(comments[0]).toContain('Not scored: the page could not be fetched (HTTP 403)');
+    expect(comments[0]).not.toContain('0/100');
+    expect(vi.mocked(deps.writeJobSummary).mock.calls[0][0]).toMatchObject({ score: null, notScored: 'the page could not be fetched (HTTP 403)' });
+
+    // An unreachable page: no status at all.
+    const down = makeDeps({ url: 'https://example.com', 'fail-on': 'score<80' }, {
+      runAudit: async () => site(0, [{ code: 'FETCH_ERROR', severity: 'error', category: 'indexability', title: 'Page fetch failed' }]),
+    });
+    await runAction(down.deps);
+    expect(down.warnings).toEqual(['Skipped fail-on score<80: not scored, the page could not be fetched (no response)']);
+    expect(JSON.parse(String(down.outputs['report-json']))).toMatchObject({ score: null, fetchStatus: null });
   });
 
   it('rejects an invalid url input, and needs a url or a dir', async () => {
