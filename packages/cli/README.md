@@ -157,7 +157,7 @@ Options:
 | `2` | Bad invocation: missing/invalid `--url` or `--dir`, invalid flag value, invalid config or baseline file |
 | `3` | No real audit: the site was unreachable, the URL answered 4xx/5xx, no page could be analyzed, or an internal error |
 
-The gates are opt-in: without them, a completed audit exits `0` however many issues it finds. An unreachable site or an error status always exits `3` - it scores 0, not a passing grade. Every machine format (`json`, `sarif`, `junit`) is one document on stdout, on failure too.
+The gates are opt-in: without them, a completed audit exits `0` however many issues it finds. An unreachable site or an error status always exits `3`, with no score (`"score": null` and the status in `fetchStatus`), so it can never pass as a grade. Every machine format (`json`, `sarif`, `junit`) is one document on stdout, on failure too.
 
 #### CI gates
 

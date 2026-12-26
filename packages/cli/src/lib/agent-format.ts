@@ -9,7 +9,9 @@ import type { AuditIssue } from '@rankcli/agent-runtime';
 
 export interface AgentReportInput {
   url: string;
-  score: number;
+  /** Null when the page could not be fetched; notScoredReason then says why. */
+  score: number | null;
+  notScoredReason?: string;
   pagesAudited: number;
   cliVersion: string;
   issues: AuditIssue[];
@@ -24,6 +26,10 @@ export interface AgentReportInput {
 }
 
 const FIX_LIMIT = 240;
+
+function scoreText(input: AgentReportInput): string {
+  return input.score === null ? `not scored: ${input.notScoredReason ?? 'the page could not be fetched'}` : `score: ${input.score}/100`;
+}
 
 /** The first sentence or two of a fix, without its code blocks, cut at a sentence boundary. */
 export function firstSentences(text: string, limit = FIX_LIMIT): string {
@@ -131,7 +137,7 @@ export function renderFixPrompt(input: AgentReportInput & { builder?: PromptBuil
 
   const lines: string[] = [];
   lines.push(
-    `Fix the technical SEO & AI-search (GEO) issues RankCLI found on ${input.url} (score: ${input.score}/100 across ${input.pagesAudited} page${input.pagesAudited === 1 ? '' : 's'}).`,
+    `Fix the technical SEO & AI-search (GEO) issues RankCLI found on ${input.url} (${scoreText(input)} across ${input.pagesAudited} page${input.pagesAudited === 1 ? '' : 's'}).`,
   );
   lines.push('');
   lines.push(`## Stack & Workflow Context (${target.label})`);
@@ -194,7 +200,9 @@ export function renderForAgent(input: AgentReportInput): string {
 
   lines.push(`# RankCLI audit of ${input.url}`);
   const summary = [
-    `Score ${input.score}/100 across ${input.pagesAudited} page${input.pagesAudited === 1 ? '' : 's'}.`,
+    input.score === null
+      ? `Not scored: ${input.notScoredReason ?? 'the page could not be fetched'}.`
+      : `Score ${input.score}/100 across ${input.pagesAudited} page${input.pagesAudited === 1 ? '' : 's'}.`,
     `${errors.length} errors, ${warnings.length} warnings, ${notices.length} notices${input.ignored ? ` (${input.ignored} ignored by config)` : ''}.`,
     input.framework ? `Framework: ${input.framework}.` : '',
     input.dir ? `Audited the build directory ${input.dir}; host checks skipped.` : '',

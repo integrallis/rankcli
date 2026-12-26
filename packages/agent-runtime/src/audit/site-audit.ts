@@ -52,7 +52,8 @@ export type SiteAuditProgress =
 /** One audited page, for the per-page breakdown in the report. */
 export interface PageSummary {
   url: string;
-  score: number;
+  /** Null when the page could not be fetched (unreachable or an error status): it has no score. */
+  score: number | null;
   errors: number;
   warnings: number;
   notices: number;
@@ -528,7 +529,7 @@ async function auditPages(options: SiteAuditOptions): Promise<SiteAuditResult | 
       const count = (...severities: string[]) => report.issues.filter(x => severities.includes(x.severity)).length;
       pages.push({
         url: pagesToAudit[i],
-        score: report.healthScore?.overall || 0,
+        score: report.healthScore?.notMeasured?.includes('overall') ? null : report.healthScore?.overall || 0,
         errors: count('error', 'critical'),
         warnings: count('warning'),
         notices: count('notice', 'info'),
