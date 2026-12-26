@@ -34,7 +34,7 @@ up, with the HTTP status the bot received. The codes (CLI 0.0.54 and later):
 
 | Code | Meaning |
 |---|---|
-| `SEARCH_CRAWLER_BLOCKED_AT_EDGE` (error) | Googlebot or bingbot refused in front of the origin while a browser gets 200 |
+| `SEARCH_CRAWLER_BLOCKED_AT_EDGE` (warning) | Googlebot or bingbot's user-agent refused in front of the origin while a browser gets 200; sites that verify crawlers by IP refuse a spoofed one on purpose, so confirm with URL Inspection |
 | `AI_SEARCH_CRAWLER_BLOCKED_AT_EDGE` (warning) | OAI-SearchBot, Claude-SearchBot or PerplexityBot refused at the edge: out of those answers |
 | `AI_USER_FETCH_BLOCKED_AT_EDGE` (warning) | ChatGPT-User, Claude-User or Perplexity-User refused: the assistant cannot read a pasted page |
 | `AI_TRAINING_CRAWLER_BLOCKED_AT_EDGE` (notice) | training crawlers refused; no visibility cost |

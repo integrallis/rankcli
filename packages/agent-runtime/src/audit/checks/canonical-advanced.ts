@@ -45,8 +45,10 @@ export async function analyzeCanonicalAdvanced(
   const normalizedCanonical = normalizeUrl(canonicalUrl.href);
   data.isSelfReferencing = normalizedUrl === normalizedCanonical;
 
-  // Check for cross-domain canonical
-  if (canonicalUrl.hostname !== baseUrl.hostname) {
+  // Check for cross-domain canonical. The apex and www forms of a host are one site
+  // (shopify.com canonicalizes to www.shopify.com), and the scheme is not part of the host.
+  const siteHost = (u: URL) => u.hostname.toLowerCase().replace(/^www\./, '');
+  if (siteHost(canonicalUrl) !== siteHost(baseUrl)) {
     data.isCrossDomain = true;
     issues.push({
       ...ISSUE_DEFINITIONS.CANONICAL_CROSS_DOMAIN,

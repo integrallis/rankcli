@@ -37,9 +37,10 @@ describe('crawler access at the edge', () => {
     mockByAgent((ua) => (isBot(ua, 'Googlebot') ? 403 : 200));
     const { issues } = await analyzeCrawlerAccess(URL_);
     expect(codesOf(issues)).toContain('SEARCH_CRAWLER_BLOCKED_AT_EDGE');
-    // An error, so the default gate fails the build; the description says to confirm with URL Inspection.
+    // A warning: a spoofed Googlebot is refused on purpose by sites that verify it by reverse
+    // DNS (rankcli #75). The description says to confirm with URL Inspection.
     const edge = issues.find((i) => i.code === 'SEARCH_CRAWLER_BLOCKED_AT_EDGE');
-    expect(edge?.severity).toBe('error');
+    expect(edge?.severity).toBe('warning');
     expect(edge?.description).toMatch(/URL Inspection/);
   });
 

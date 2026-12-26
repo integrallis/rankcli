@@ -13,6 +13,10 @@ import { resetCrawlerAccessMemo } from './checks/crawler-access.js';
 import { checkLlmsTxt } from './checks/ai-readiness.js';
 import { analyzeLlmsTxt } from './checks/llms-txt.js';
 import { dedupeIssues } from './dedupe.js';
+import { analyzeCanonicalAdvanced } from './checks/canonical-advanced.js';
+import { analyzeCrawlerAccess } from './checks/crawler-access.js';
+import { analyzeLocalSEO } from './checks/local-seo.js';
+import * as http from '../utils/http.js';
 
 const head = (title: string, extra = '') => `<head><meta charset="utf-8">
 <title>${title}</title>
@@ -65,8 +69,10 @@ const site = (base: string, thirdParty: string): Record<string, { status: number
   '/llms.txt': {
     status: 200,
     type: 'text/plain',
-    body: `# Example Plumbing\n\n> Drain cleaning and leak repair.\n\n## Pages\n\n- [Services](${base}/services): what we do\n- [Package](${thirdParty}/package): refuses non-browser clients\n`,
+    body: `# Example Plumbing\n\n> Drain cleaning and leak repair.\n\n## Pages\n\n- [Services](${base}/services): what we do\n- [Package](${thirdParty}/package): refuses non-browser clients\n- [Article API](${base}/api/article): page text as JSON, called as /api/article?pathname=/services\n`,
   },
+  // Like docs.github.com/api/article: an endpoint that answers 400 without its query parameter.
+  '/api/article': { status: 400, type: 'application/json', body: '{"error":"Missing pathname"}' },
   '/assets/index.css': { status: 200, type: 'text/css', body: 'body{color:#111}' },
   '/logo.svg': { status: 200, type: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"/>' },
   '/badge.png': { status: 200, type: 'image/png', body: 'png' },
@@ -130,7 +136,7 @@ describe('a correctly built site is not reported for (rankcli #34)', () => {
     }
   });
 
-  it('an llms.txt link to a host that refuses bots (item 2)', () => {
+  it('an llms.txt link to a host that refuses bots (item 2), or to an endpoint that answers 400 without its parameters (rankcli #74)', () => {
     expect(findings('AI_LLMS_TXT_BROKEN_LINKS')).toEqual([]);
   });
 
@@ -233,5 +239,81 @@ describe('an /llms.txt that is not the file is not reported as published (rankcl
     for (const c of ['LLMS_TXT_MISSING', 'LLMS_TXT_INVALID', 'LLMS_TXT_SERVES_HTML', 'LLMS_TXT_REDIRECTS', 'LLMS_TXT_NOT_TEXT', 'AI_NO_LLMS_TXT', 'AI_LLMS_TXT_NO_TITLE']) {
       expect(codes).not.toContain(c);
     }
+  });
+});
+
+// Found on the home pages of big public sites with CLI 0.0.66 (rankcli #73-#76).
+describe('a big site\'s home page is not reported for', () => {
+  it('a cross-domain canonical, when the canonical is the www (or https) form of the same host (rankcli #73)', async () => {
+    const page = (canonical: string) => `<html><head><link rel="canonical" href="${canonical}"></head><body></body></html>`;
+    for (const [url, canonical] of [
+      ['https://example.com/', 'https://www.example.com/'],
+      ['https://www.example.com/', 'https://example.com/'],
+      ['http://example.com/', 'https://www.example.com/'],
+    ]) {
+      const { issues } = await analyzeCanonicalAdvanced(page(canonical), url);
+      expect(issues.map((i) => i.code)).not.toContain('CANONICAL_CROSS_DOMAIN');
+    }
+    // A canonical on another site is still reported.
+    const other = await analyzeCanonicalAdvanced(page('https://example.org/'), 'https://example.com/');
+    expect(other.issues.map((i) => i.code)).toContain('CANONICAL_CROSS_DOMAIN');
+    const sub = await analyzeCanonicalAdvanced(page('https://blog.example.com/'), 'https://example.com/');
+    expect(sub.issues.map((i) => i.code)).toContain('CANONICAL_CROSS_DOMAIN');
+  });
+
+  it('broken llms.txt links, when the only failure is a 400; a 404 still counts (rankcli #74)', async () => {
+    const srv = createServer((req, res) => {
+      const path = (req.url || '/').split('?')[0];
+      if (path === '/llms.txt') {
+        res.writeHead(200, { 'content-type': 'text/plain' });
+        res.end('# Example\n\n> An example site.\n\n## Docs\n\n- [API](/api/article): needs ?pathname=\n- [Gone](/gone): removed\n- [Home](/): the home page\n');
+        return;
+      }
+      const status = path === '/api/article' ? 400 : path === '/' ? 200 : 404;
+      res.writeHead(status, { 'content-type': 'text/html' });
+      res.end(req.method === 'HEAD' ? undefined : 'x');
+    });
+    await new Promise<void>((resolve) => srv.listen(0, '127.0.0.1', () => resolve()));
+    const origin = `http://127.0.0.1:${(srv.address() as AddressInfo).port}`;
+    try {
+      const { data } = await analyzeLlmsTxt(origin);
+      expect(data.brokenLinks).toEqual([`${origin}/gone`]);
+    } finally {
+      await new Promise<void>((resolve) => srv.close(() => resolve()));
+    }
+  });
+
+  it('an error, when a spoofed Googlebot gets 403 and a browser gets 200 (rankcli #75)', async () => {
+    resetCrawlerAccessMemo();
+    const spy = vi.spyOn(http, 'httpGet').mockImplementation(async (_url, config) => {
+      const ua = (config?.headers?.['User-Agent'] as string) ?? '';
+      return { data: '', status: /Googlebot/.test(ua) ? 403 : 200, statusText: '', headers: {} } as never;
+    });
+    try {
+      const { issues } = await analyzeCrawlerAccess('https://example.com/');
+      const edge = issues.find((i) => i.code === 'SEARCH_CRAWLER_BLOCKED_AT_EDGE');
+      expect(edge).toBeDefined();
+      expect(edge?.severity).toBe('warning');
+      expect(String(edge?.details?.note)).toMatch(/verified by IP/);
+    } finally {
+      spy.mockRestore();
+      resetCrawlerAccessMemo();
+    }
+  });
+
+  it('missing LocalBusiness schema on a global SaaS or media home page (rankcli #76)', () => {
+    // What tripped it on github.com, stripe.com, shopify.com, cnn.com and nextjs.org: digit runs
+    // in inline scripts, test card numbers, a toll-free sales line, SVG coordinates and a head
+    // office address in Organization schema.
+    const html = `<html><head><script type="application/ld+json">${JSON.stringify({
+      '@context': 'https://schema.org', '@type': 'Organization', name: 'Example Inc.',
+      address: { '@type': 'PostalAddress', streetAddress: '440 N Example Ave #4133', addressLocality: 'Covina', addressRegion: 'CA', postalCode: '91723', addressCountry: 'US' },
+    })}</script></head><body><h1>Payments for the internet</h1>
+<script>window.__ids={a:8427164043,b:7276899016,c:"026-0605632",max:1.7976931348623157e308}</script>
+<p>Try card 4242 4242 4242 4242. Talk to sales: +1 888 926 2289.</p>
+<svg viewBox="0 0 600 200"><text x="482.703 135.795">.</text></svg>
+<a href="https://github.com/example">GitHub</a></body></html>`;
+    const codes = analyzeLocalSEO(html, 'https://example.com/').issues.map((i) => i.code);
+    expect(codes).not.toContain('LOCAL_BUSINESS_SCHEMA_MISSING');
   });
 });

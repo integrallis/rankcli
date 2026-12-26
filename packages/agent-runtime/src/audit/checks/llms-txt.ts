@@ -133,10 +133,12 @@ export function extractLlmsTxtLinks(content: string, baseUrl: string): string[] 
 }
 
 /**
- * Links that are really gone. A 401, 403, 405, 429 or 999 means a host refuses automated
- * clients (npm answers 403 to anything that is not a browser), so such a link is only broken
- * when a browser-like request is refused too (rankcli #34, item 2). A third-party host that
- * cannot be reached at all is "could not verify", not broken; the site's own host is.
+ * Links that are really gone: 404, 410 or a server error (see isDefinitelyBroken). A 401, 403,
+ * 405, 429 or 999 means a host refuses automated clients (npm answers 403 to anything that is
+ * not a browser, rankcli #34, item 2), and a 400 means an endpoint was called without its
+ * parameters (docs.github.com/api/article without ?pathname=, rankcli #74); neither is broken.
+ * A third-party host that cannot be reached at all is "could not verify", not broken; the
+ * site's own host is.
  */
 async function findBrokenLinks(urls: string[], baseUrl: string): Promise<string[]> {
   const toCheck = urls.slice(0, MAX_LINKS_TO_CHECK);

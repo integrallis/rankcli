@@ -238,13 +238,15 @@ async function run(url: string, options: CrawlerAccessOptions = {}): Promise<Cra
     const { names, statuses } = describe(search);
     issues.push({
       code: 'SEARCH_CRAWLER_BLOCKED_AT_EDGE',
-      // An error: a search crawler refused at the edge drops pages from the index, and the
-      // default CI gate (fail-on: error) must catch it. The probe only claims to be the crawler
-      // and some hosts refuse spoofed Googlebot while serving the verified one, so the
-      // description says to confirm with URL Inspection (rankcli #34, item 2).
-      severity: 'error',
+      // A warning, not an error. The probe only claims to be the crawler, from an address that
+      // is not the crawler's, and sites that verify Googlebot by reverse DNS refuse exactly that
+      // on purpose while serving the real one (cnn.com answers 403, rankcli #75). The block it
+      // cannot confirm stays visible at warning; a block robots.txt or a robots meta tag
+      // confirms is reported by those checks at their own severity. The description says to
+      // confirm with URL Inspection (rankcli #34, item 2).
+      severity: 'warning',
       category: 'crawlability',
-      title: `${names} refused at the edge, not by robots.txt`,
+      title: `${names} user-agent refused at the edge, not by robots.txt`,
       description: `A browser request to this URL returned ${baseline.status}, but a request with ${names}'s user-agent received ${statuses}. Something in front of the origin - a CDN, WAF or bot rule - is turning that request away, and robots.txt cannot show you this. Many CDNs and hosts refuse requests that claim to be a search crawler from an address that is not the crawler's, and still serve the real one, so confirm with Search Console's URL Inspection before changing anything.`,
       impact:
         'Pages a search crawler cannot fetch fall out of the index, and 88 percent of ChatGPT citations come from that index. This is the failure mode behind Cloudflare’s 2026-09-15 default, where blocking AI training also blocked Googlebot because it is classed as a mixed-use crawler.',

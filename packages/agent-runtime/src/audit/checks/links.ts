@@ -17,15 +17,26 @@ export interface LinkData {
   };
 }
 
-// 999 is LinkedIn's answer to automated clients.
-const INDETERMINATE = new Set([401, 403, 405, 429, 999]);
 const BROWSER_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36';
 
-/** True only when a HEAD, then a browser-like GET, both answer a status that means "gone". */
+/**
+ * Statuses that mean the target is gone: 404, 410 and server errors. Any other 4xx is about the
+ * request, not the page: a 400 is an endpoint called without its parameters (docs.github.com's
+ * /api/article without ?pathname=, rankcli #74), and 401/403/405/429 (and LinkedIn's 999) are
+ * refusals of automated clients.
+ */
+function isGone(status: number): boolean {
+  return status === 404 || status === 410 || (status >= 500 && status < 600);
+}
+
+/**
+ * True when a HEAD answers 404/410, or when it answers any other error and a browser-like GET
+ * answers a status that means "gone" too (some servers refuse HEAD, or refuse non-browsers).
+ */
 export async function isDefinitelyBroken(href: string): Promise<boolean> {
   const head = await httpHead(href, { timeout: 5000, maxRedirects: 5, validateStatus: () => true });
   if (head.status < 400) return false;
-  if (!INDETERMINATE.has(head.status)) return true;
+  if (head.status === 404 || head.status === 410) return true;
   const get = await httpGet(href, {
     timeout: 5000,
     maxRedirects: 5,
@@ -34,7 +45,7 @@ export async function isDefinitelyBroken(href: string): Promise<boolean> {
     headers: { 'User-Agent': BROWSER_UA, Accept: 'text/html,*/*;q=0.8', Range: 'bytes=0-1023' },
   });
   if (get.status < 400) return false;
-  return !INDETERMINATE.has(get.status);
+  return isGone(get.status);
 }
 
 export async function analyzeLinks(
