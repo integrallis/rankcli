@@ -27,8 +27,10 @@ const site = (base: string, thirdParty: string): Record<string, { status: number
   '/': {
     status: 200,
     body: `<!doctype html><html lang="en">${head('Example Plumbing: drain cleaning and leak repair',
-      `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Plumber', '@id': `${base}/#organization`, name: 'Example Plumbing', url: `${base}/` })}</script>`)}
-<body><h1>Example Plumbing</h1>${BODY_TEXT}
+      `<meta property="og:image" content="${base}/og-image.png"><script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Plumber', '@id': `${base}/#organization`, name: 'Example Plumbing', url: `${base}/` })}</script>`)}
+<body><header><a href="/"><img src="/logo.svg" alt="Example Plumbing" width="32" height="32"></a></header>
+<h1>Example Plumbing</h1>${BODY_TEXT}
+<footer><img src="/badge.png" alt="Score badge" loading="lazy" width="120" height="20"></footer>
 <a href="/services">Services</a> <a href="/contact">Contact</a> <a href="/login">Sign in</a>
 <a href="/feed/">RSS</a> <a href="/wp-json/">API</a></body></html>`,
   },
@@ -63,6 +65,9 @@ const site = (base: string, thirdParty: string): Record<string, { status: number
     body: `# Example Plumbing\n\n> Drain cleaning and leak repair.\n\n## Pages\n\n- [Services](${base}/services): what we do\n- [Package](${thirdParty}/package): refuses non-browser clients\n`,
   },
   '/assets/index.css': { status: 200, type: 'text/css', body: 'body{color:#111}' },
+  '/logo.svg': { status: 200, type: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"/>' },
+  '/badge.png': { status: 200, type: 'image/png', body: 'png' },
+  '/og-image.png': { status: 200, type: 'image/png', body: 'png' },
 });
 
 let server: Server;
@@ -154,5 +159,9 @@ describe('a correctly built site is not reported for (rankcli #34)', () => {
 
   it('too many children, when the many children are <head> tags (item 8)', () => {
     expect(findings('DOM_CHILDREN_EXCESSIVE')).toEqual([]);
+  });
+
+  it('an unpreloaded hero image, when the only images are an SVG logo and a lazy badge (rankcli #42)', () => {
+    expect(findings('HERO_IMAGE_NOT_PRELOADED')).toEqual([]);
   });
 });

@@ -255,14 +255,9 @@ export function analyzePreloads(
   const $ = cheerio.load(html);
   const criticalResources: string[] = [];
 
-  // LCP image candidates (large hero images)
-  $('img').each((i, el) => {
-    if (i === 0) {
-      // First image is often LCP
-      const src = $(el).attr('src');
-      if (src) criticalResources.push(src);
-    }
-  });
+  // The LCP image candidate, if the page renders one (rankcli #42)
+  const hero = findHeroImage(html, 'https://example.invalid/');
+  if (hero && !hero.prioritized) criticalResources.push(hero.src);
 
   // Critical fonts
   $('link[rel="stylesheet"][href*="font"]').each((_, el) => {
@@ -282,6 +277,122 @@ export function analyzePreloads(
     .filter((href) => !pageContent.includes(href.split('/').pop() || ''));
 
   return { missing: missing.slice(0, 3), unused };
+}
+
+export interface HeroImage {
+  /** The image URL as written in the page (src, or the url() of a background). */
+  src: string;
+  /** The same URL resolved against the page URL. */
+  url: string;
+  kind: 'img' | 'background';
+  /** Why this element was taken for the hero. */
+  reason: string;
+  /** Already preloaded or fetchpriority="high". */
+  prioritized: boolean;
+}
+
+const HERO_CONTAINER = /\b(hero|banner|masthead|jumbotron|splash|cover|showcase|lead-image|featured-image)\b/i;
+const NOT_HERO = /(logo|icon|avatar|badge|sprite|pixel|spacer|tracking|emoji|favicon|shields\.io)/i;
+const TRACKING_HOST = /(facebook\.com\/tr|google-analytics\.com|googletagmanager\.com|doubleclick\.net|bat\.bing\.com|pixel\.|analytics\.)/i;
+
+function numAttr(v: string | undefined): number | null {
+  if (!v) return null;
+  const n = parseInt(v, 10);
+  return Number.isFinite(n) ? n : null;
+}
+
+function resolve(src: string, pageUrl: string): string {
+  try {
+    return new URL(src, pageUrl).href;
+  } catch {
+    return src;
+  }
+}
+
+function firstSrcsetUrl(srcset: string | undefined): string | undefined {
+  return srcset?.split(',')[0]?.trim().split(/\s+/)[0] || undefined;
+}
+
+function srcsetUrls(srcset: string | undefined): string[] {
+  return (srcset || '').split(',').map((c) => c.trim().split(/\s+/)[0]).filter(Boolean);
+}
+
+function isSvg(src: string): boolean {
+  return /\.svg(\?|#|$)/i.test(src) || /^data:image\/svg/i.test(src);
+}
+
+/**
+ * Find the image a browser would most likely paint as the LCP element, from the HTML alone.
+ * Returns null when the page renders no such image: SVG logos, small images, lazy images,
+ * tracking pixels and badges do not count, and neither do og:image / twitter:image, which
+ * are never rendered (rankcli #42).
+ */
+export function findHeroImage(html: string, pageUrl: string): HeroImage | null {
+  const $ = cheerio.load(html);
+
+  // Image URLs the page already prioritizes with a preload.
+  const preloaded = new Set<string>();
+  $('link[rel~="preload"][as="image"]').each((_, el) => {
+    const href = $(el).attr('href');
+    if (href) preloaded.add(resolve(href, pageUrl));
+    for (const u of srcsetUrls($(el).attr('imagesrcset'))) preloaded.add(resolve(u, pageUrl));
+  });
+  const isPreloaded = (urls: string[]) => urls.some((u) => preloaded.has(resolve(u, pageUrl)));
+
+  const hasHeroAncestor = (el: Parameters<typeof $>[0]) =>
+    $(el)
+      .parents()
+      .toArray()
+      .some((p) => HERO_CONTAINER.test(`${$(p).attr('class') || ''} ${$(p).attr('id') || ''}`));
+
+  let firstUndimensioned: HeroImage | null = null;
+
+  const imgs = $('body img').toArray();
+  for (const el of imgs) {
+    const $el = $(el);
+    const srcset = $el.attr('srcset') || $el.closest('picture').find('source').first().attr('srcset');
+    const src = $el.attr('src') || firstSrcsetUrl(srcset);
+    if (!src || src.startsWith('data:')) continue;
+    if ((($el.attr('loading') || '').toLowerCase()) === 'lazy') continue;
+    if (isSvg(src)) continue;
+    if (TRACKING_HOST.test(src)) continue;
+    const label = `${src} ${$el.attr('class') || ''} ${$el.attr('id') || ''} ${$el.attr('alt') || ''}`;
+    if (NOT_HERO.test(label)) continue;
+    if ($el.closest('header, nav, footer, aside').length > 0 && !hasHeroAncestor(el)) continue;
+    const w = numAttr($el.attr('width'));
+    const h = numAttr($el.attr('height'));
+    if ((w !== null && w < 200) || (h !== null && h < 100)) continue;
+    const style = ($el.attr('style') || '').replace(/\s/g, '');
+    if (/display:none|visibility:hidden/.test(style) || $el.attr('hidden') !== undefined) continue;
+
+    const prioritized =
+      (($el.attr('fetchpriority') || '').toLowerCase()) === 'high' ||
+      isPreloaded([src, ...srcsetUrls(srcset)]);
+    const make = (reason: string): HeroImage => ({ src, url: resolve(src, pageUrl), kind: 'img', reason, prioritized });
+
+    if (prioritized) return make('fetchpriority-or-preloaded');
+    if (hasHeroAncestor(el)) return make('hero-container');
+    if ((($el.attr('loading') || '').toLowerCase()) === 'eager') return make('loading-eager');
+    if ((w !== null && w >= 400) || (h !== null && h >= 300)) return make('large-dimensions');
+    if (w === null && h === null && !firstUndimensioned) firstUndimensioned = make('first-content-image');
+  }
+
+  // A CSS background on a hero element.
+  for (const el of $('body [style*="background"]').toArray()) {
+    const $el = $(el);
+    if (!HERO_CONTAINER.test(`${$el.attr('class') || ''} ${$el.attr('id') || ''}`)) continue;
+    const m = /url\(\s*['"]?([^'")]+)['"]?\s*\)/i.exec($el.attr('style') || '');
+    if (!m || m[1].startsWith('data:') || isSvg(m[1])) continue;
+    return {
+      src: m[1],
+      url: resolve(m[1], pageUrl),
+      kind: 'background',
+      reason: 'hero-background',
+      prioritized: isPreloaded([m[1]]),
+    };
+  }
+
+  return firstUndimensioned;
 }
 
 /**
@@ -340,21 +451,23 @@ export function analyzeResourceHints(
     });
   }
 
-  // Check for LCP image preload
+  // Check for LCP image preload: only when the page renders a likely hero image (rankcli #42)
   const $ = cheerio.load(html);
-  const hasHeroImage = $('img').first().length > 0;
-  const hasImagePreload = preload.some((p) => p.as === 'image');
+  const hero = findHeroImage(html, url);
 
-  if (hasHeroImage && !hasImagePreload) {
+  if (hero && !hero.prioritized) {
     issues.push({
       code: 'HERO_IMAGE_NOT_PRELOADED',
       severity: 'notice',
       category: 'performance',
       title: 'Hero image not preloaded',
-      description: 'Page has images but none are preloaded for faster LCP.',
+      description: `The likely LCP image ${hero.url} is neither preloaded nor marked fetchpriority="high".`,
       impact: 'Preloading LCP images can improve Largest Contentful Paint.',
-      howToFix: 'Add <link rel="preload" href="hero-image.jpg" as="image"> for your LCP image.',
+      howToFix: hero.kind === 'img'
+        ? `Add fetchpriority="high" to the hero <img>, or <link rel="preload" href="${hero.src}" as="image" fetchpriority="high"> on this page only. Preload only this image: it is the one the page renders.`
+        : `Add <link rel="preload" href="${hero.src}" as="image" fetchpriority="high"> on this page only. Preload only this image: it is the one the page renders.`,
       affectedUrls: [url],
+      details: { heroImage: hero.url, heroSrc: hero.src, kind: hero.kind, reason: hero.reason },
     });
   }
 
