@@ -12,7 +12,7 @@ import { metaRefreshTarget } from './meta-refresh.js';
 import { detectFramework, getFrameworkDisplayName } from '../frameworks/index.js';
 import { installRequestDefaults } from './ci/request-defaults.js';
 import { serveDirectory } from './static-site.js';
-import type { AuditReport, AuditIssue } from './types.js';
+import { ISSUE_DEFINITIONS, type AuditReport, type AuditIssue } from './types.js';
 
 export type DiscoverySource = 'sitemap' | 'links' | 'none';
 
@@ -286,6 +286,54 @@ export function linkGraphIssues(homeUrl: string, graph: LinkGraph): AuditIssue[]
   return issues;
 }
 
+/** One audited page's metadata, for the duplicate checks. */
+export interface PageMetadata {
+  url: string;
+  statusCode: number;
+  title?: string;
+  description?: string;
+  /** False when the page asks not to be indexed (noindex): duplicates there do not matter. */
+  indexable: boolean;
+}
+
+/**
+ * Titles and descriptions shared by two or more audited pages. Only indexable 200 pages count,
+ * and only non-empty values: a missing title is TITLE_MISSING's finding, not a duplicate.
+ */
+export function duplicateMetadataIssues(pages: PageMetadata[]): AuditIssue[] {
+  const issues: AuditIssue[] = [];
+  const eligible = pages.filter(p => p.statusCode === 200 && p.indexable);
+  const fields = [
+    { key: 'title' as const, def: ISSUE_DEFINITIONS.TITLE_DUPLICATE, noun: 'title' },
+    { key: 'description' as const, def: ISSUE_DEFINITIONS.META_DESC_DUPLICATE, noun: 'meta description' },
+  ];
+  for (const { key, def, noun } of fields) {
+    const groups = new Map<string, { value: string; urls: string[] }>();
+    for (const page of eligible) {
+      const value = (page[key] || '').replace(/\s+/g, ' ').trim();
+      if (!value) continue;
+      const norm = value.toLowerCase();
+      const group = groups.get(norm) ?? { value, urls: [] };
+      if (!group.urls.some(u => samePage(u, page.url))) group.urls.push(page.url);
+      groups.set(norm, group);
+    }
+    const duplicates = [...groups.values()].filter(g => g.urls.length > 1);
+    if (duplicates.length === 0) continue;
+    const affected = [...new Set(duplicates.flatMap(g => g.urls))];
+    const listed = duplicates
+      .slice(0, 5)
+      .map(g => `"${g.value.length > 80 ? `${g.value.slice(0, 77)}...` : g.value}" on ${g.urls.join(', ')}`)
+      .join('; ');
+    issues.push({
+      ...def,
+      description: `${affected.length} audited pages share a ${noun}: ${listed}${duplicates.length > 5 ? ` and ${duplicates.length - 5} more` : ''}.`,
+      affectedUrls: affected,
+      details: { duplicates: duplicates.map(g => ({ [key]: g.value, urls: g.urls })) },
+    });
+  }
+  return issues;
+}
+
 export async function auditSite(options: SiteAuditOptions): Promise<SiteAuditResult | null> {
   const { url } = options;
   const cleanups: Array<() => void | Promise<void>> = [];
@@ -393,12 +441,23 @@ async function auditPages(options: SiteAuditOptions): Promise<SiteAuditResult | 
   // The link graph, when the engine reported each page's links (older mocks and reports do not).
   const audited = new Map<string, string[]>();
   let linksReported = true;
+  const metadata: PageMetadata[] = [];
   results.forEach((result, i) => {
     if (result.status === 'fulfilled' && result.value) {
       const report = result.value;
       // A feed or API reached during discovery is not a page; leave it out of the scores.
       if (i > 0 && report.issues.some(x => x.code === 'NOT_HTML_PAGE')) return;
       allIssues.push(report.issues);
+      const page0 = report.pages[0];
+      if (page0) {
+        metadata.push({
+          url: pagesToAudit[i],
+          statusCode: page0.statusCode,
+          title: page0.title,
+          description: page0.description,
+          indexable: !report.issues.some(x => x.code === 'NOINDEX_TAG' || x.code === 'NOINDEX_HEADER'),
+        });
+      }
       if (i === 0) primaryReport = report;
       pagesAudited++;
       const links = report.pages[0]?.internalLinks;
@@ -441,6 +500,8 @@ async function auditPages(options: SiteAuditOptions): Promise<SiteAuditResult | 
       if (key && key in linkGraph.depth) page.depth = linkGraph.depth[key];
     }
   }
+
+  if (!pageFailure) allIssues.push(duplicateMetadataIssues(metadata));
 
   return {
     primaryReport: primary,
