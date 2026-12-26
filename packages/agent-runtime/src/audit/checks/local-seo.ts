@@ -165,6 +165,47 @@ export function detectAddresses(html: string): string[] {
   return Array.from(addresses);
 }
 
+// NANP toll-free prefixes: a sales line, not a place.
+const TOLL_FREE = /^(800|833|844|855|866|877|888)$/;
+// A North American number written the way people write one: (415) 555-1234, 415-555-1234,
+// +1 415 555 1234. Separators required, so IDs, prices and card numbers do not match.
+const NANP_PHONE = /(?:\+?1[\s.-]?)?(?<!\d)\(?([2-9]\d{2})\)?[\s.-]\d{3}[\s.-]\d{4}(?!\d)/g;
+// An international number written with its country code and separators: +44 20 7946 0958.
+const INTL_PHONE = /\+(?!1[\s.-])\d{1,3}[\s.-]\(?\d{1,4}\)?[\s.-]\d{2,4}[\s.-]\d{2,4}(?:[\s.-]\d{2,4})?(?!\d)/;
+const OPENING_HOURS = [
+  /\b(?:opening hours|business hours|hours of operation|store hours|office hours|open (?:daily|today|now|7 days))\b/i,
+  /\b(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?\s*(?:-|–|to|through)\s*(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?,?\s*:?\s*\d{1,2}(?::\d{2})?\s*(?:am|pm|a\.m\.|p\.m\.)?\s*(?:-|–|to)\s*\d{1,2}/i,
+];
+const MAPS = /(?:google\.[a-z.]+\/maps|maps\.google\.|goo\.gl\/maps|maps\.app\.goo\.gl|openstreetmap\.org|maps\.apple\.com|bing\.com\/maps)/i;
+
+/**
+ * Does the page show a business with a place? A street address in the text, opening hours,
+ * a map, or a local phone number (a tel: link or a formatted number that is not toll-free).
+ * Only visible text counts: digit runs in inline scripts, SVG coordinates and test card
+ * numbers made the old phone patterns match on github.com, stripe.com, shopify.com and cnn.com,
+ * and a head-office address in Organization schema is not a storefront (nextjs.org), so
+ * LocalBusiness was suggested to global SaaS and media sites (rankcli #76).
+ */
+export function hasLocalSignals(html: string): boolean {
+  const $ = cheerio.load(html);
+  const mapEmbed = $('iframe[src], a[href]').toArray().some((el) => MAPS.test($(el).attr('src') || $(el).attr('href') || ''));
+  if (mapEmbed) return true;
+  const localTel = $('a[href^="tel:"]').toArray().some((el) => {
+    const digits = ($(el).attr('href') || '').replace(/\D/g, '');
+    if (digits.length < 7 || digits.length > 15) return false;
+    const nanp = digits.length === 11 && digits.startsWith('1') ? digits.slice(1) : digits.length === 10 ? digits : null;
+    return !(nanp && TOLL_FREE.test(nanp.slice(0, 3)));
+  });
+  if (localTel) return true;
+  $('script, style, noscript, template, svg').remove();
+  const text = $('body').text().replace(/\s+/g, ' ');
+  if (ADDRESS_PATTERNS.some((p) => new RegExp(p.source, p.flags).test(text))) return true;
+  if ($('[itemprop="address"]').length > 0) return true;
+  if (OPENING_HOURS.some((p) => p.test(text))) return true;
+  for (const m of text.matchAll(NANP_PHONE)) if (!TOLL_FREE.test(m[1])) return true;
+  return INTL_PHONE.test(text);
+}
+
 /**
  * Detect linked social profiles
  */
@@ -224,8 +265,8 @@ export function analyzeLocalSEO(html: string, url: string): { issues: AuditIssue
   const socialProfiles = detectSocialProfiles(html);
 
   // Generate issues. LocalBusiness schema is for a business with a place: only a page that
-  // shows a phone number or a street address is missing it (it used to fire on every site).
-  if (!hasLocalBusiness && (detectedPhones.length > 0 || detectedAddresses.length > 0)) {
+  // shows one is missing it (it used to fire on every site; rankcli #76).
+  if (!hasLocalBusiness && hasLocalSignals(html)) {
     issues.push({
       ...ISSUE_DEFINITIONS.LOCAL_BUSINESS_SCHEMA_MISSING,
       affectedUrls: [url],
