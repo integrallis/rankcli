@@ -783,6 +783,16 @@ export const ISSUE_DEFINITIONS: Record<string, IssueDefinition> = {
     howToFix: 'Return proper 404 status for error pages or add meaningful content.',
   },
 
+  SOFT_404_CATCH_ALL: {
+    code: 'SOFT_404_CATCH_ALL',
+    severity: 'warning',
+    category: 'crawlability',
+    title: 'Made-up URLs answer 200',
+    description: 'A URL that cannot exist on this site answered 200 with an HTML page instead of 404. The server (or the host\'s single-page-app fallback) serves a normal page for every unknown path.',
+    impact: 'Search engines treat these as soft 404s. Every mistyped or removed URL becomes a duplicate of a real page, deleted pages never drop out of the index, and crawl budget goes to pages that do not exist.',
+    howToFix: 'Answer unknown paths with status 404. In a server-rendered framework, add a not-found route that sets the status (Next.js notFound()/not-found.tsx, Nuxt createError({ statusCode: 404 }), SvelteKit error(404), Astro src/pages/404.astro). On a static host, ship a 404.html and turn off the rewrite of every path to index.html (Netlify, Vercel, Cloudflare Pages and GitHub Pages all serve 404.html with a 404 status). If the app must stay a client-side SPA, at least render <meta name="robots" content="noindex"> on its not-found view.',
+  },
+
   // ==================== OPEN GRAPH / SOCIAL ====================
   OG_TITLE_MISSING: {
     code: 'OG_TITLE_MISSING',
