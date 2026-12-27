@@ -1,12 +1,12 @@
 {
   "name": "rankcli-apify-actor",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "type": "module",
   "description": "Apify Store Actor powered by @rankcli/agent-runtime: 280+ technical SEO & AI-search crawler checks.",
   "main": "src/main.mjs",
   "dependencies": {
-    "@rankcli/agent-runtime": "^0.0.55",
+    "@rankcli/agent-runtime": "^0.0.56",
     "apify": "^3.2.0"
   }
 }
