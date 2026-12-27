@@ -31,6 +31,7 @@
     "build": "pnpm generate:recipes && tsup src/index.ts --format cjs,esm --dts && pnpm build:deno",
     "build:deno": "tsx scripts/build-deno.ts",
     "generate:recipes": "tsx scripts/generate-embedded-recipes.ts",
+    "generate:threats": "tsx scripts/generate-threat-data.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",

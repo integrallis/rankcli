@@ -60,7 +60,7 @@ import { analyzeAssetMinification } from './checks/asset-minification.js';
 import { analyzePageResources } from './checks/page-resources.js';
 import { analyzeResponsiveCss } from './checks/responsive-css.js';
 import { analyzeDirectoryListing } from './checks/directory-listing.js';
-import { analyzeUrlSafety } from './checks/url-safety.js';
+import { analyzeUrlSafety, collectOutboundLinks } from './checks/url-safety.js';
 import { analyzeTrackingVerification } from './checks/tracking-verification.js';
 import { metaRefreshTarget } from './meta-refresh.js';
 import { dedupeIssues } from './dedupe.js';
@@ -331,8 +331,9 @@ export async function runFullAudit(options: AuditOptions): Promise<AuditReport> 
   const keywordResult = analyzeKeywords(html, url);
   // Pagination depends on onPageData.canonical
   const paginationResult = analyzePagination(html, url, onPageResult.data.canonical);
-  // URL Safety check (local hash database - like Google Safe Browsing)
-  const urlSafetyResult = analyzeUrlSafety(url);
+  // URL Safety: the page URL and its outbound links against the bundled URLhaus table
+  // (local lookups only, no network)
+  const urlSafetyResult = analyzeUrlSafety(url, collectOutboundLinks(html, url));
   // Competitor-parity checks (sync) - important for all users
   const domSizeResult = analyzeDomSize(html, url);
   const imageDimensionsResult = analyzeImageDimensions(html, url);
