@@ -63,6 +63,7 @@ async function main() {
     '// https://urlhaus.abuse.ch/ - data dedicated to the public domain (CC0).',
     `// Export last updated: ${exportUpdated} UTC. Generated: ${generated}.`,
     `// Rows: ${s.rows} (${s.onlineRows} online). Skipped by campaign tag: ${s.skippedByTag}. Invalid URLs: ${s.invalidUrls}. Offline IP-literal URLs left out: ${s.offlineIpUrlsSkipped}.`,
+    `// Pages (not files) on shared or popular hosts left out: ${s.sharedHostPagesSkipped}.`,
     `// URL hashes: ${s.urlHashes}. Host hashes: ${s.domainHashes} of ${s.candidateHosts} hosts with ${DOMAIN_MIN_URLS}+ listed URLs`,
     `// (skipped: ${s.sharedOrPopularHostsSkipped} shared/popular, ${s.ipHostsSkipped} IP literals, ${s.compromisedCmsHostsSkipped} hacked CMS, ${s.offlineOnlyHostsSkipped} offline only).`,
     '//',

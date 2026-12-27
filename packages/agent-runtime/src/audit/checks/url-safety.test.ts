@@ -9,6 +9,7 @@ import {
   fnv1a64,
   fnv1a64Hex,
   hashTableHas,
+  isFileUrlOnSharedHost,
   isSharedOrPopularHost,
   parseUrlhausCsv,
   selectThreatEntries,
@@ -57,6 +58,15 @@ const ORDINARY_LINKS = [
   'https://news.ycombinator.com/item?id=1',
   'https://supabase.com/docs',
   'https://animerm.ai/',
+  'https://github.com/vitejs/vite/blob/main/README.md',
+  'https://www.npmjs.com/package/chart.js',
+  // Ordinary pages URLhaus listed by mistake (export of 2026-12-27): they must never match.
+  'https://github.com/janl/mustache.js',
+  'http://github.com/janl/mustache.js',
+  'https://github.com/rustdesk/rustdesk',
+  'https://github.com/d2lang/d2',
+  'https://github.com/hrydgard/ppsspp',
+  'https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-copilot-overview',
 ];
 
 /** FNV-1a 64 the slow, obviously-correct way. */
@@ -155,6 +165,10 @@ describe('selection rules', () => {
     ...[1, 2, 3].map(n => csvRow(60 + n, `http://gone.example/p${n}`, 'offline')),
     // A compromised developer repository campaign: skipped.
     csvRow(70, 'https://raw.githubusercontent.com/victim/app/refs/heads/main/vite.config.js', 'online', 'DEVPOPPER,github,js'),
+    // Pages on shared hosts listed by mistake: dropped. Files on them: kept.
+    csvRow(90, 'http://github.com/janl/mustache.js'),
+    csvRow(91, 'https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-copilot-overview', 'offline'),
+    csvRow(92, 'https://github.com/attacker/client/releases/latest/download/client.jar'),
     // A quoted field with commas and an escaped quote.
     '"80","2026-12-20 10:00:00","http://weird.example/a?b=1,2&c=""q""","online","","malware_download","js,zip","x","y"',
   ].join('\r\n'));
@@ -173,6 +187,22 @@ describe('selection rules', () => {
     expect(s.stats.ipHostsSkipped).toBe(1);
     expect(s.stats.compromisedCmsHostsSkipped).toBe(1);
     expect(s.stats.offlineOnlyHostsSkipped).toBe(1);
+    expect(s.stats.sharedHostPagesSkipped).toBe(2);
+  });
+
+  it('keeps files on shared hosts and drops pages', () => {
+    for (const u of [
+      'https://github.com/a/b/releases/download/v1/x.exe', 'https://github.com/a/b/releases/latest/download/x.jar',
+      'https://github.com/a/b/raw/refs/heads/main/x.zip', 'https://gitlab.com/a/b/-/raw/main/Loader.exe',
+      'https://raw.githubusercontent.com/a/b/main/anything', 'https://drive.google.com/uc?export=download&id=1abc',
+      'https://www.dropbox.com/scl/fi/x/Setup.exe?dl=1', 'https://cdn.discordapp.com/attachments/1/2/a.zip',
+      'https://x.pages.dev/app.apk', 'https://www.mediafire.com/file/abc/x.jar/file',
+    ]) expect(isFileUrlOnSharedHost(u), u).toBe(true);
+    for (const u of [
+      'https://github.com/janl/mustache.js', 'https://github.com/rustdesk/rustdesk', 'https://github.com/a/b/blob/main/x.exe',
+      'https://docs.github.com/en/copilot/how-tos/x', 'https://www.npmjs.com/package/chart.js',
+      'https://www.youtube.com/watch?v=abc', 'https://myproject.vercel.app/', 'https://web.archive.org/web/2020/https://example.com',
+    ]) expect(isFileUrlOnSharedHost(u), u).toBe(false);
   });
 
   it('the shared-host list covers the platforms URLhaus lists most', () => {
