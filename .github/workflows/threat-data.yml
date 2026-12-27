@@ -1,0 +1,81 @@
+# Refreshes the engine's bundled known-malware table from URLhaus (abuse.ch, CC0) every week
+# and opens (or updates) a pull request with the new
+# packages/agent-runtime/src/audit/checks/threat-data.generated.ts. CI runs on that PR like
+# any other; merge it when green, and the next release ships the fresh table.
+#
+# Needs the URLHAUS_AUTH_KEY secret (a free abuse.ch auth key). The PR is opened with
+# PACKAGES_PUBLISH_TOKEN when it is set, because a PR opened with the default token does not
+# start CI.
+name: Threat data
+
+on:
+  schedule:
+    - cron: '23 5 * * 1'   # Mondays 05:23 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: threat-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.PACKAGES_PUBLISH_TOKEN || github.token }}
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+
+      - name: Regenerate the table
+        working-directory: packages/agent-runtime
+        env:
+          URLHAUS_AUTH_KEY: ${{ secrets.URLHAUS_AUTH_KEY }}
+        run: |
+          if [ -z "$URLHAUS_AUTH_KEY" ]; then
+            echo "::error::The URLHAUS_AUTH_KEY secret is not set"
+            exit 1
+          fi
+          pnpm --silent generate:threats > "$RUNNER_TEMP/threat-stats.json"
+          cat "$RUNNER_TEMP/threat-stats.json"
+
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ secrets.PACKAGES_PUBLISH_TOKEN || github.token }}
+        run: |
+          FILE=packages/agent-runtime/src/audit/checks/threat-data.generated.ts
+          # The header's dates change on every run; only open a PR when the tables changed.
+          if diff <(git show "HEAD:$FILE" | grep '^export const THREAT_.*_HASHES') <(grep '^export const THREAT_.*_HASHES' "$FILE") > /dev/null; then
+            echo "The URLhaus tables are unchanged; nothing to do."
+            exit 0
+          fi
+          BRANCH=chore/threat-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add "$FILE"
+          git commit -m "chore(engine): refresh the URLhaus known-malware table ($(date -u +%F))"
+          git push --force origin "$BRANCH"
+          {
+            echo "Weekly refresh of the bundled known-malware table from the URLhaus recent export (abuse.ch, CC0)."
+            echo
+            echo '```json'
+            cat "$RUNNER_TEMP/threat-stats.json"
+            echo '```'
+            echo
+            echo "Merge when CI is green; the next release ships it."
+          } > "$RUNNER_TEMP/body.md"
+          if gh pr view "$BRANCH" --json state -q .state 2>/dev/null | grep -q OPEN; then
+            gh pr edit "$BRANCH" --title "chore(engine): refresh the URLhaus known-malware table ($(date -u +%F))" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --base main --head "$BRANCH" --title "chore(engine): refresh the URLhaus known-malware table ($(date -u +%F))" --body-file "$RUNNER_TEMP/body.md"
+          fi
