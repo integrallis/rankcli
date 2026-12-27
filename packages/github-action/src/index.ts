@@ -149,6 +149,8 @@ void runAction({
       projectName: github.context.repo.repo,
       url: payload.url,
       score: payload.score,
+      ...(payload.notScored !== undefined && { notScoredReason: payload.notScored }),
+      ...(payload.fetchStatus !== undefined && { fetchStatus: payload.fetchStatus }),
       issuesFound: payload.issuesFound,
       errorCount: payload.errorCount,
       timestamp: new Date().toISOString(),

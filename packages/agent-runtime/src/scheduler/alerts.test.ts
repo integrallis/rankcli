@@ -100,6 +100,63 @@ describe('alerts', () => {
     });
   });
 
+  // rankcli #86: a page that could not be fetched has no score, and the alert says so instead
+  // of "Current score: 0/100".
+  describe('unscored page', () => {
+    const forbidden: AuditAlertPayload = {
+      projectId: 'acme/site',
+      projectName: 'site',
+      url: 'https://example.com',
+      score: null,
+      notScoredReason: 'the page could not be fetched (HTTP 403)',
+      fetchStatus: 403,
+      issuesFound: 1,
+      errorCount: 1,
+      timestamp: '2024-01-15T10:00:00Z',
+    };
+
+    it('error alert says "Not scored: <reason>", never a score', () => {
+      const message = formatAlertMessage('error', forbidden);
+      expect(message.body).toContain('Not scored: the page could not be fetched (HTTP 403)');
+      expect(message.body).not.toMatch(/\d+\/100/);
+      expect(message.body).not.toContain('Current score');
+      expect(message.severity).toBe('error');
+    });
+
+    it('builds the reason from fetchStatus alone, or says the page was not measured', () => {
+      const { notScoredReason: _, ...noReason } = forbidden;
+      expect(formatAlertMessage('error', noReason).body).toContain('Not scored: the page could not be fetched (HTTP 403)');
+      expect(formatAlertMessage('error', { ...noReason, fetchStatus: null }).body).toContain('Not scored: the page could not be fetched (no response)');
+      const { fetchStatus: __, ...bare } = noReason;
+      expect(formatAlertMessage('error', bare).body).toContain('Not scored: the page was not measured');
+    });
+
+    it('weekly report and score drop do not print a score or a change', () => {
+      const weekly = formatAlertMessage('weekly_report', { ...forbidden, previousScore: 80 });
+      expect(weekly.body).toContain('Not scored: the page could not be fetched (HTTP 403)');
+      expect(weekly.body).not.toMatch(/\/100|-80/);
+      const drop = formatAlertMessage('score_drop', { ...forbidden, previousScore: 80 });
+      expect(drop.body).toContain('Not scored: the page could not be fetched (HTTP 403)');
+      expect(drop.body).not.toContain('-80');
+    });
+
+    it('an unscored page is not a score drop', () => {
+      const config: AlertConfig = { type: 'slack', webhookUrl: 'https://hooks.slack.com/x', on: ['score_drop'], scoreDropThreshold: 10 };
+      expect(shouldSendAlert(config, 'score_drop', { ...forbidden, previousScore: 80 })).toBe(false);
+    });
+
+    it('Slack and Discord payloads carry the unscored text', async () => {
+      mockFetch.mockResolvedValue({ ok: true });
+      await sendSlackAlert('https://hooks.slack.com/services/xxx', 'error', forbidden);
+      await sendDiscordAlert('https://discord.com/api/webhooks/xxx', 'error', forbidden);
+      for (const [, init] of mockFetch.mock.calls) {
+        expect(init.body).toContain('Not scored: the page could not be fetched (HTTP 403)');
+        expect(init.body).not.toContain('0/100');
+      }
+      expect(mockFetch).toHaveBeenCalledTimes(2);
+    });
+  });
+
   describe('shouldSendAlert', () => {
     it('returns true when alert type is in config', () => {
       const config: AlertConfig = {
