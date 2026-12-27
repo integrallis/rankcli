@@ -299,6 +299,49 @@ export function parseUrlhausCsv(csv: string): UrlhausRow[] {
  */
 export const SKIPPED_TAGS: readonly string[] = ['DEVPOPPER', 'PolinRider'];
 
+/**
+ * URLhaus also lists ordinary pages by mistake: on 2026-12-27 it had github.com/janl/mustache.js
+ * (online), github.com/rustdesk/rustdesk and a docs.github.com article. Sites link to pages
+ * like these all the time, so on shared or popular hosts an exact URL is kept only when it is
+ * plainly a file download:
+ * - raw file and attachment hosts (githubusercontent.com, Discord CDN, catbox, mediafire
+ *   download servers...) serve nothing but files: every URL is kept;
+ * - code hosts (github.com, gitlab.com, bitbucket.org...) need a release, raw, archive or
+ *   attachment path;
+ * - any other shared or popular host needs an executable, archive or script file name in the
+ *   last path segment, or a download marker in the path or query.
+ */
+const RAW_FILE_HOST_SUFFIXES = [
+  'githubusercontent.com', 'dropboxusercontent.com', 'cdn.discordapp.com', 'media.discordapp.net',
+  'files.catbox.moe', 'litter.catbox.moe', 'transfer.sh', 'pixeldrain.com', 'r2.dev',
+  'amazonaws.com', 'digitaloceanspaces.com', 'backblazeb2.com', 'wasabisys.com', 'b-cdn.net',
+];
+const CODE_HOSTS = ['github.com', 'gitlab.com', 'bitbucket.org', 'codeberg.org', 'gitee.com', 'sourceforge.net'];
+const CODE_HOST_FILE_PATH = /\/(releases\/(latest\/)?download|raw|-\/raw|archive|-\/archive|files|downloads|attachments|uploads|-\/package_files|-\/jobs\/artifacts|packages\/generic)\//i;
+// Executable, archive, script and binary extensions. Not .js, .pdf or .html: package and repo
+// pages are named like that (github.com/janl/mustache.js).
+const FILE_EXTENSION = /\.(exe|msi|msix|appx|scr|pif|cpl|hta|lnk|dll|so|bin|elf|dat|apk|xapk|ipa|jar|zip|rar|7z|gz|tgz|tar|xz|bz2|cab|iso|img|vhd|dmg|pkg|deb|rpm|sh|ps1|psm1|bat|cmd|vbs|vbe|wsf|lua|py|pyc|docm|xlsm|xlsb|arm\d?|aarch64|mips|mpsl|x86|x86_64|i[3-6]86|m68k|ppc|sh4|spc|arc)$/i;
+const DOWNLOAD_MARKER = /(\/(download|downloads|dl|file|files|attachments|uc|resolve|raw)(\/|\?|$))|([?&](dl|download|export)=)/i;
+
+function suffixMatch(host: string, suffixes: readonly string[]): boolean {
+  return suffixes.some(s => host === s || host.endsWith('.' + s));
+}
+
+/** Whether an exact URL on a shared or popular host is plainly a file download (see above). */
+export function isFileUrlOnSharedHost(urlString: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(urlString.trim());
+  } catch {
+    return false;
+  }
+  const host = url.hostname.toLowerCase();
+  if (suffixMatch(host, RAW_FILE_HOST_SUFFIXES)) return true;
+  if (CODE_HOSTS.includes(host) || host === 'www.github.com') return CODE_HOST_FILE_PATH.test(url.pathname);
+  const lastSegment = url.pathname.split('/').filter(Boolean).pop() ?? '';
+  return FILE_EXTENSION.test(lastSegment) || DOWNLOAD_MARKER.test(url.pathname + url.search);
+}
+
 /** Minimum distinct listed URLs on one host before the host itself is listed. */
 export const DOMAIN_MIN_URLS = 3;
 
@@ -315,6 +358,7 @@ export interface ThreatSelection {
     skippedByTag: number;
     invalidUrls: number;
     offlineIpUrlsSkipped: number;
+    sharedHostPagesSkipped: number;
     urlHashes: number;
     candidateHosts: number;
     domainHashes: number;
@@ -329,7 +373,8 @@ export interface ThreatSelection {
  * Pick what goes into the table.
  * - Exact URLs: every row with a valid http(s) URL except SKIPPED_TAGS and offline URLs on
  *   IP-literal hosts (dead botnet payload addresses, often reassigned; about 40% of the
- *   remaining rows). Offline URLs on named hosts are kept: they are few and may come back.
+ *   remaining rows), and URLs on shared or popular hosts that are pages rather than files
+ *   (isFileUrlOnSharedHost). Offline URLs on named hosts are kept: few, and may come back.
  * - Whole hosts: only when the host has at least DOMAIN_MIN_URLS distinct listed URLs, at
  *   least one of them online, is not an IP literal (addresses get reassigned), is not a
  *   shared or popular host, and its URLs do not look like a hacked CMS.
@@ -341,6 +386,7 @@ export function selectThreatEntries(rows: UrlhausRow[]): ThreatSelection {
   let skippedByTag = 0;
   let invalidUrls = 0;
   let offlineIpUrlsSkipped = 0;
+  let sharedHostPagesSkipped = 0;
 
   for (const row of rows) {
     if (row.url_status === 'online') onlineRows++;
@@ -349,6 +395,7 @@ export function selectThreatEntries(rows: UrlhausRow[]): ThreatSelection {
     const host = threatHostOf(row.url);
     if (!canonical || !host) { invalidUrls++; continue; }
     if (row.url_status !== 'online' && isIpHost(host)) { offlineIpUrlsSkipped++; continue; }
+    if (isSharedOrPopularHost(host) && !isFileUrlOnSharedHost(row.url)) { sharedHostPagesSkipped++; continue; }
     if (!urlHashes.has(canonical)) urlHashes.set(canonical, fnv1a64(canonical));
     const entry = hosts.get(host) ?? { urls: new Set<string>(), online: false, cms: 0 };
     if (!entry.urls.has(canonical) && COMPROMISED_CMS_PATH.test(canonical)) entry.cms++;
@@ -386,6 +433,7 @@ export function selectThreatEntries(rows: UrlhausRow[]): ThreatSelection {
       skippedByTag,
       invalidUrls,
       offlineIpUrlsSkipped,
+      sharedHostPagesSkipped,
       urlHashes: urlPairs.length,
       candidateHosts,
       domainHashes: domainPairs.length,
