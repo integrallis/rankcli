@@ -249,7 +249,7 @@ describe('runAction', () => {
       return result;
     };
     const { deps, failures, warnings, outputs, comments } = makeDeps(
-      { url: 'https://example.com', 'fail-on': 'error, score<80, score:aiReadiness<70, score:crawlability<50', 'comment-on-pr': 'always' },
+      { url: 'https://example.com', 'fail-on': 'error, score<80, score:aiReadiness<70, score:crawlability<50', 'comment-on-pr': 'always', 'slack-webhook': 'https://hooks.example/x', 'alert-on': 'failure' },
       { runAudit: async () => forbidden() },
     );
     await runAction(deps);
@@ -264,6 +264,8 @@ describe('runAction', () => {
     expect(comments[0]).toContain('Not scored: the page could not be fetched (HTTP 403)');
     expect(comments[0]).not.toContain('0/100');
     expect(vi.mocked(deps.writeJobSummary).mock.calls[0][0]).toMatchObject({ score: null, notScored: 'the page could not be fetched (HTTP 403)' });
+    // rankcli #86: the alert gets the unscored state, not a 0.
+    expect(vi.mocked(deps.sendAlert).mock.calls[0][2]).toMatchObject({ score: null, notScored: 'the page could not be fetched (HTTP 403)', fetchStatus: 403, failed: true });
 
     // An unreachable page: no status at all.
     const down = makeDeps({ url: 'https://example.com', 'fail-on': 'score<80' }, {

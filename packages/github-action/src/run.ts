@@ -38,7 +38,10 @@ export interface ApiValidationResult {
 
 export interface AlertPayload {
   url: string;
-  score: number;
+  /** null when the page has no score (it could not be fetched); notScored says why. */
+  score: number | null;
+  notScored?: string;
+  fetchStatus?: number | null;
   issuesFound: number;
   errorCount: number;
   failed: boolean;
@@ -267,8 +270,10 @@ export async function runAction(deps: ActionDeps): Promise<void> {
     if (shouldAlert) {
       const payload: AlertPayload = {
         url,
-        // The alert formats take a number; an unscored page also fails the gate, which the alert reports.
-        score: summary.score ?? 0,
+        // An unscored page is sent as such, so the alert says "Not scored: <reason>" (rankcli #86).
+        score: summary.score,
+        ...(summary.score === null && { notScored: summary.notScored }),
+        ...(summary.fetchStatus !== undefined && { fetchStatus: summary.fetchStatus }),
         issuesFound: summary.issuesCount,
         errorCount: summary.errorsCount,
         failed: !gate.passed,

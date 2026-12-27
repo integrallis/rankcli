@@ -19,7 +19,15 @@ export interface AuditAlertPayload {
   projectId: string;
   projectName: string;
   url: string;
-  score: number;
+  /**
+   * The overall score, or null when the page has none: it could not be fetched (an error status
+   * or no response) or was not measured. `notScoredReason` and `fetchStatus` say why (rankcli #86).
+   */
+  score: number | null;
+  /** Why the page has no score, e.g. "the page could not be fetched (HTTP 403)". */
+  notScoredReason?: string;
+  /** The HTTP status of a page that could not be fetched; null when there was no response. */
+  fetchStatus?: number | null;
   previousScore?: number;
   issuesFound: number;
   errorCount?: number;
@@ -48,11 +56,69 @@ const SEVERITY_COLORS: Record<AlertSeverity, { slack: string; discord: number }>
   error: { slack: '#F44336', discord: 0xf44336 },
 };
 
+/** Why a payload has no score, as the alert text prints it after "Not scored: ". */
+export function notScoredReason(payload: Pick<AuditAlertPayload, 'notScoredReason' | 'fetchStatus'>): string {
+  if (payload.notScoredReason) return payload.notScoredReason;
+  if (payload.fetchStatus !== undefined) {
+    return `the page could not be fetched (${payload.fetchStatus ? `HTTP ${payload.fetchStatus}` : 'no response'})`;
+  }
+  return 'the page was not measured';
+}
+
 /**
  * Formats an alert message based on type and payload
  */
 export function formatAlertMessage(type: AlertType, payload: AuditAlertPayload): AlertMessage {
   const { projectName, url, score, previousScore, issuesFound, errorCount, prUrl, prNumber } = payload;
+
+  if (type === 'pr_created') {
+    return {
+      title: `✅ PR Created: ${projectName}`,
+      body: `A new pull request (#${prNumber}) has been created to fix SEO issues for ${url}.\n\n` +
+        `View PR: ${prUrl?.replace('https://', '')}`,
+      severity: 'success',
+      url: prUrl,
+    };
+  }
+
+  // A page with no score is never shown as "0/100" (rankcli #86).
+  if (score === null) {
+    const notScored = `Not scored: ${notScoredReason(payload)}`;
+    switch (type) {
+      case 'error':
+        return {
+          title: `🚨 Critical Issues Detected: ${projectName}`,
+          body: `The SEO audit for ${url} found ${errorCount || issuesFound} errors that need immediate attention.\n\n` +
+            notScored,
+          severity: 'error',
+          url,
+        };
+      case 'score_drop':
+        return {
+          title: `⚠️ Score Alert: ${projectName}`,
+          body: `The SEO score for ${url} could not be measured${previousScore !== undefined ? ` (it was ${previousScore})` : ''}.\n\n` +
+            `${notScored}\nIssues found: ${issuesFound}`,
+          severity: 'warning',
+          url,
+        };
+      case 'weekly_report':
+        return {
+          title: `📊 Weekly SEO Report: ${projectName}`,
+          body: `Your weekly SEO summary for ${url}:\n\n` +
+            `• ${notScored}\n` +
+            `• Issues: ${issuesFound}`,
+          severity: 'info',
+          url,
+        };
+      default:
+        return {
+          title: `SEO Alert: ${projectName}`,
+          body: `${notScored}, Issues: ${issuesFound}`,
+          severity: 'info',
+          url,
+        };
+    }
+  }
 
   switch (type) {
     case 'score_drop': {
@@ -89,16 +155,6 @@ export function formatAlertMessage(type: AlertType, payload: AuditAlertPayload):
       };
     }
 
-    case 'pr_created': {
-      return {
-        title: `✅ PR Created: ${projectName}`,
-        body: `A new pull request (#${prNumber}) has been created to fix SEO issues for ${url}.\n\n` +
-          `View PR: ${prUrl?.replace('https://', '')}`,
-        severity: 'success',
-        url: prUrl,
-      };
-    }
-
     default:
       return {
         title: `SEO Alert: ${projectName}`,
@@ -124,6 +180,8 @@ export function shouldSendAlert(
 
   // Special handling for score_drop with threshold
   if (type === 'score_drop' && config.scoreDropThreshold && payload) {
+    // An unscored page has no score to compare, so it is not a score drop.
+    if (payload.score === null) return false;
     const drop = (payload.previousScore ?? 0) - payload.score;
     return drop >= config.scoreDropThreshold;
   }
