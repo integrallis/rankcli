@@ -6,6 +6,7 @@ import { detectFramework, findHtmlEntry, readFile } from './tools/files.js';
 import { generateH1Fix } from './tools/h1-fixer.js';
 import { getFrameworkSpecificFix } from './fixer/framework-fixes.js';
 import { pageSchemaGraph } from './fixer/schemas.js';
+import { detectWordPressLayout, generateWordPressFix, type WordPressLayout } from './fixer/wordpress-fixes.js';
 
 export interface FixGeneratorOptions {
   cwd: string;
@@ -120,9 +121,12 @@ export async function generateFixes(
   const htmlPath = htmlEntry.success ? (htmlEntry.data as { path: string; content: string }).path : 'index.html';
   const htmlContent = htmlEntry.success ? (htmlEntry.data as { path: string; content: string }).content : '';
   const headManager = detectPerPageHeadManager(cwd, framework, htmlContent);
+  const wordpress = framework.name === 'WordPress' ? detectWordPressLayout(cwd) ?? { kind: 'theme' as const } : null;
 
   for (const issue of issues) {
-    const fix = await generateFixForIssue(issue, {
+    const fix = wordpress
+      ? wordpressFix(issue, wordpress, await generateFixForIssue(issue, { cwd, url, framework, htmlPath, htmlContent, headManager }))
+      : await generateFixForIssue(issue, {
       cwd,
       url,
       framework,
@@ -138,6 +142,25 @@ export async function generateFixes(
   }
 
   return fixes;
+}
+
+/**
+ * WordPress first; then the generic fix, kept only when it edits a file the repository really
+ * has. index.html, public/robots.txt and public/sitemap.xml are not served by WordPress, so a
+ * fix that would create one is returned skipped instead of written.
+ */
+function wordpressFix(issue: SEOIssue, layout: WordPressLayout, generic: GeneratedFix | null): GeneratedFix | null {
+  const wp = generateWordPressFix(issue.code, issue.message, layout);
+  if (wp) return wp;
+  if (!generic || generic.skipped) return generic;
+  if (generic.before === null || /(^|\/)index\.html$|^public\//.test(generic.file)) {
+    return {
+      ...generic,
+      skipped: true,
+      skipReason: `WordPress does not serve ${generic.file} from the repository; make this change in the theme or with the SEO plugin.`,
+    };
+  }
+  return generic;
 }
 
 interface FixContext {

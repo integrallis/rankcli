@@ -21,6 +21,7 @@ import { analyzeAnchorText } from './checks/anchor-text.js';
 import { analyzeCanonicalAdvanced } from './checks/canonical-advanced.js';
 import { analyzePagination } from './checks/pagination.js';
 import { analyzeRedirects } from './checks/redirect-analysis.js';
+import { analyzeWordPress } from './checks/wordpress.js';
 import { analyzeCrawlerAccess } from './checks/crawler-access.js';
 import { analyzeMetadataPlacement } from './checks/metadata-placement.js';
 // New competitor-parity checks
@@ -521,6 +522,13 @@ export async function runFullAudit(options: AuditOptions): Promise<AuditReport> 
       indexable: !pageHasNoindex(html, headers),
     });
   }));
+  // WordPress problems only the site itself can answer (REST user list, attachment pages, the SEO
+  // plugin's sitemap). Site-wide, so asked once on the audit root; a built directory has no
+  // WordPress behind it, so the HTML-only half runs there and the requests do not.
+  if (frameworkInfo.framework === 'wordpress' && auditRoot) {
+    asyncChecks.push(safeAsyncIssues('WordPress', async () =>
+      (await analyzeWordPress(html, url, { network: !staticBuild })).issues));
+  }
 
   // ===== EXTENDED ASYNC CHECKS (registered + paid tiers) =====
   if (runExtendedChecks) {

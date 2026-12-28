@@ -57,7 +57,7 @@ rankcli fix --url https://your-site.dev --dry-run
 
 What an audit covers: crawlability and indexing, on-page and structured data, Core Web Vitals
 signals, mobile, images, security headers, internal linking, content quality, framework-specific
-rendering problems (32 frameworks detected, 11 with fix recipes), and AI readiness: whether
+rendering problems (32 frameworks detected, 11 with fix recipes, WordPress sites and theme repositories included), and AI readiness: whether
 GPTBot, ClaudeBot and the search crawlers can reach the page, llms.txt, answer-first structure,
 freshness and citation signals. The AI Readiness score measures hygiene on evidence-backed
 levers; it does not predict citations, and no published score does.

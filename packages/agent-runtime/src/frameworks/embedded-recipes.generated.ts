@@ -1927,12 +1927,22 @@ checks:
       - XML sitemap generation
       - Schema markup
       - Content analysis
+    indexable_only: true
+    # What each plugin prints into the pages it handles (a comment, a generator tag or a schema
+    # class). 'seo-by-rank-math' was here and is only an asset path: Rank Math prints "Search
+    # Engine Optimization by Rank Math", so sites running it were told to install an SEO plugin.
     detection:
       html_missing_patterns:
         - 'Yoast SEO'
-        - 'seo-by-rank-math'
+        - 'yoast-schema-graph'
+        - 'by Rank Math'
+        - 'rank-math-schema'
         - 'The SEO Framework'
         - 'All in One SEO'
+        - 'aioseo-schema'
+        - 'SEOPress'
+        - 'Slim SEO'
+        - 'Squirrly SEO'
 
   - code: WORDPRESS_OUTDATED
     severity: error
@@ -2080,6 +2090,102 @@ checks:
       }
       add_action('wp_footer', 'add_organization_schema');
       \`\`\`
+
+  # The checks below are run by audit/checks/wordpress.ts, which asks the site itself (the REST
+  # API, xmlrpc.php, an attachment page, the sitemaps) once per audit. Their title, severity and
+  # fix live here so the /seo/wordpress page and the auto-fix prompt use the same words.
+  - code: WP_PLAIN_PERMALINKS
+    severity: warning
+    title: "WordPress is using plain permalinks (?p=123)"
+    description: "Links point at URLs like /?p=123 or /?page_id=45: WordPress's Plain permalink setting, where no address says what the page is about."
+    howToFix: |
+      In wp-admin go to **Settings > Permalinks**, choose **Post name** (\`/%postname%/\`) and save.
+      WordPress redirects the old \`?p=\` links to the new addresses itself (\`redirect_canonical\`),
+      so existing links keep working.
+
+      On nginx, make sure the site block passes unknown paths to WordPress, or the new URLs answer 404:
+
+      \`\`\`nginx
+      location / {
+          try_files $uri $uri/ /index.php?$args;
+      }
+      \`\`\`
+
+  - code: WP_ATTACHMENT_PAGES_INDEXABLE
+    severity: warning
+    title: "Media attachment pages are indexable"
+    description: "Every uploaded image or file gets its own thin page. Left indexable, they compete with the posts they belong to and spend crawl budget."
+    howToFix: |
+      Redirect attachment pages to the file. A redirect beats noindex: crawlers stop fetching them.
+
+      - **WordPress 6.4+**: new installs have them off. On an older site: \`wp option update wp_attachment_pages_enabled 0\` (WP-CLI), or set the option under \`/wp-admin/options.php\`.
+      - **Yoast SEO**: Settings > Advanced > Media pages > "Redirect attachment URLs".
+      - **Rank Math**: General Settings > Links > "Redirect Attachments".
+      - **All in One SEO**: Search Appearance > Image SEO > Redirect Attachment URLs > "Attachment Parent".
+
+  - code: WP_SEO_PLUGIN_SITEMAP_BROKEN
+    severity: warning
+    title: "The SEO plugin's sitemap_index.xml does not answer"
+    description: "Yoast SEO and Rank Math serve the sitemap at /sitemap_index.xml and switch core's /wp-sitemap.xml off. When theirs fails, the site has no sitemap at all."
+    howToFix: |
+      Usually the rewrite rules are stale after a migration or a permalink change:
+
+      1. **Settings > Permalinks**, click Save without changing anything. This rebuilds the rules.
+      2. Check the sitemap is on: Yoast SEO > Settings > Site features > XML sitemaps, or Rank Math > Dashboard > Modules > Sitemap.
+      3. On nginx, \`sitemap_index.xml\` has to reach WordPress. If the site block serves \`*.xml\` as static files, add:
+
+         \`\`\`nginx
+         location ~ ([^/]*)sitemap(.*)\\.x(m|s)l$ {
+             rewrite ^ /index.php last;
+         }
+         \`\`\`
+      4. Purge the URL from any page cache or CDN that stored the 404.
+
+  - code: WP_DUPLICATE_SITEMAPS
+    severity: notice
+    title: "Two WordPress sitemaps are live"
+    description: "The SEO plugin's /sitemap_index.xml and core's /wp-sitemap.xml both answer. Core's lists pages the plugin set to noindex."
+    howToFix: |
+      Keep the SEO plugin's. Turn core's off in a small plugin or \`functions.php\`:
+
+      \`\`\`php
+      add_filter( 'wp_sitemaps_enabled', '__return_false' );
+      \`\`\`
+
+      Then point robots.txt and Search Console at \`/sitemap_index.xml\` only.
+
+  - code: WP_USERS_EXPOSED
+    severity: warning
+    title: "The WordPress REST API lists user accounts"
+    description: "/wp-json/wp/v2/users answers anyone with each author's login slug. Core does this by default for every user who has published a post."
+    howToFix: |
+      Limit the endpoint to logged-in users, in a small plugin or \`functions.php\`:
+
+      \`\`\`php
+      add_filter( 'rest_endpoints', function ( $endpoints ) {
+          if ( ! is_user_logged_in() ) {
+              unset( $endpoints['/wp/v2/users'], $endpoints['/wp/v2/users/(?P<id>[\\d]+)'] );
+          }
+          return $endpoints;
+      } );
+      \`\`\`
+
+      Wordfence, Solid Security and All In One WP Security have a setting for the same thing.
+      The block editor only uses this endpoint for logged-in editors, so nothing visible changes.
+
+  - code: WP_XMLRPC_ENABLED
+    severity: notice
+    title: "xmlrpc.php is open"
+    description: "XML-RPC lets a client try many passwords in one request. Few sites still need it: Jetpack and some old publishing apps."
+    howToFix: |
+      If you do not use Jetpack or an XML-RPC publishing app, turn it off:
+
+      \`\`\`php
+      add_filter( 'xmlrpc_enabled', '__return_false' );
+      \`\`\`
+
+      or deny the file at the server: \`location = /xmlrpc.php { deny all; }\` on nginx, or a
+      \`<Files xmlrpc.php>\` deny block in \`.htaccess\` on Apache.
 
 performance_tips:
   - "Use a quality managed WordPress host (WP Engine, Kinsta)"

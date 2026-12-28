@@ -2,6 +2,8 @@ import { readFileSync, existsSync, readdirSync, statSync, writeFileSync, mkdirSy
 import { join, dirname, extname, basename } from 'path';
 import type { ToolResult, FrameworkInfo } from '../types.js';
 
+import { detectWordPressLayout } from '../fixer/wordpress-fixes.js';
+
 const FRAMEWORK_SIGNATURES = [
   { pattern: 'next.config', name: 'Next.js', metaPattern: 'metadata-export' as const },
   { pattern: 'astro.config', name: 'Astro', metaPattern: 'frontmatter' as const },
@@ -102,6 +104,16 @@ export async function detectFramework(params: { cwd?: string }): Promise<ToolRes
   const { cwd = process.cwd() } = params;
 
   try {
+    // WordPress before the JavaScript build tools: themes and Bedrock sites often carry a
+    // package.json and a vite or webpack config for their assets, and are still WordPress.
+    const wordpress = detectWordPressLayout(cwd);
+    if (wordpress) {
+      return {
+        success: true,
+        data: { name: 'WordPress', language: 'php', metaPattern: 'server-rendered' } as FrameworkInfo,
+      };
+    }
+
     // Check for config files
     for (const fw of FRAMEWORK_SIGNATURES) {
       const patterns = [
