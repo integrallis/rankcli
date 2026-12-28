@@ -1,6 +1,6 @@
 # RankCLI SEO Audit for WordPress
 
-A WordPress plugin (in `rankcli/`) that adds Tools > RankCLI SEO Audit:
+A WordPress plugin, slug `rankcli-seo-audit` (in `rankcli-seo-audit/`), that adds Tools > RankCLI SEO Audit:
 
 - **Settings checks**, read from the site's own options with no outside request: "Discourage
   search engines", plain permalinks, no SEO plugin, attachment pages not redirected, XML-RPC on,
@@ -11,18 +11,21 @@ A WordPress plugin (in `rankcli/`) that adds Tools > RankCLI SEO Audit:
 
 ## License
 
-GPL-2.0-or-later (`rankcli/LICENSE`), as WordPress.org requires. This folder holds only its own
+GPL-2.0-or-later (`rankcli-seo-audit/LICENSE`), as WordPress.org requires. This folder holds only its own
 PHP and shares no code with the FSL-licensed packages in this repository; Integrallis Software
 holds the copyright to both and licenses this folder separately.
 
 ## Release to WordPress.org
 
-Not submitted yet. Submission needs the wordpress.org account that will own the plugin:
+Submitted by the founder from the wordpress.org account `rankcli`. Before each submission or
+release:
 
-1. Zip the `rankcli/` folder and upload it at https://wordpress.org/plugins/developers/add/.
-2. After approval, commit `rankcli/` to the SVN `trunk/`, tag `tags/0.1.0`, and add banner and
-   icon images under `assets/`.
+1. Run Plugin Check 2.2+ with `--include-experimental` on a test site (`wp plugin check
+   rankcli-seo-audit --include-experimental`); it must report no errors and no warnings.
+2. Zip the folder: `cd integrations/wordpress-plugin && zip -r rankcli-seo-audit.zip rankcli-seo-audit`.
+3. First release: upload the zip at https://wordpress.org/plugins/developers/add/. After approval,
+   commit `rankcli-seo-audit/` to SVN `trunk/`, copy it to `tags/<version>`, and commit `assets/`
+   (the Playground blueprint in `assets/blueprints/blueprint.json`, plus banner and icon images)
+   to the SVN `assets/` folder.
 
-`php -l` runs on every file in CI (`.github/workflows/ci.yml`, job `wordpress-plugin`). Before
-submitting, also run the Plugin Check plugin (https://wordpress.org/plugins/plugin-check/) on a
-test site.
+`php -l` runs on every file in CI (`.github/workflows/ci.yml`, job `wordpress-plugin`).
