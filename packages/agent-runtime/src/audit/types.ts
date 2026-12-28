@@ -1185,6 +1185,21 @@ User-agent: Claude-User
 User-agent: Perplexity-User
 Allow: /`,
   },
+  AI_CRAWLERS_HOME_PAGE_ONLY: {
+    code: 'AI_CRAWLERS_HOME_PAGE_ONLY',
+    severity: 'warning',
+    category: 'ai-readiness',
+    title: 'robots.txt lets these crawlers read the home page only',
+    description:
+      'Rules such as "Disallow: /" with "Allow: /$" allow "/" and nothing else: under RFC 9309 the longer "/$" wins for the home page, and "/" blocks every other page.',
+    impact: 'The assistants these crawlers serve can see the home page but not the pages that answer questions, so the site is rarely cited.',
+    howToFix: `If only the home page is meant to be public, nothing to do. Otherwise allow the crawlers in their own group:
+
+User-agent: OAI-SearchBot
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+Allow: /`,
+  },
   AI_TRAINING_BOTS_DISALLOWED: {
     code: 'AI_TRAINING_BOTS_DISALLOWED',
     severity: 'notice',

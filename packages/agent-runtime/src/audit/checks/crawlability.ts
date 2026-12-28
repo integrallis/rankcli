@@ -1,6 +1,7 @@
 import { httpGet, looksLikeHtmlFallback } from '../../utils/http.js';
 import type { AuditIssue, PageData } from '../types.js';
 import { ISSUE_DEFINITIONS } from '../types.js';
+import { parseRobotsTxt, rootAccess } from '../robots.js';
 
 export interface RobotsTxtResult {
   exists: boolean;
@@ -104,25 +105,24 @@ export async function checkRobotsTxt(baseUrl: string): Promise<{ issues: AuditIs
       };
     }
 
-    const lines = content.toLowerCase().split('\n');
+    // Does robots.txt keep every crawler (the * group, read per RFC 9309) out of the site?
+    // "Home page only" (Disallow: / with Allow: /$) is reported too: one page is crawlable.
+    const access = rootAccess(parseRobotsTxt(content), ['*']);
+    const blocksAll = access === 'blocked';
 
-    // Check if robots.txt blocks all crawlers
-    let blocksAll = false;
-    let currentUserAgent = '';
-    for (const line of lines) {
-      const trimmed = line.trim();
-      if (trimmed.startsWith('user-agent:')) {
-        currentUserAgent = trimmed.split(':')[1].trim();
-      }
-      if (trimmed === 'disallow: /' && currentUserAgent === '*') {
-        blocksAll = true;
-      }
-    }
-
-    if (blocksAll) {
+    if (access === 'blocked') {
       issues.push({
         ...ISSUE_DEFINITIONS.ROBOTS_TXT_BLOCKS_ALL,
         affectedUrls: [url],
+      });
+    } else if (access === 'home-only') {
+      issues.push({
+        ...ISSUE_DEFINITIONS.ROBOTS_TXT_BLOCKS_ALL,
+        title: 'robots.txt blocks every page but the home page',
+        description: 'The * group says "Disallow: /" with an Allow that matches only "/" (such as "Allow: /$"), so crawlers may fetch the home page and nothing else.',
+        impact: 'Only the home page can be indexed; every other page stays out of search.',
+        affectedUrls: [url],
+        details: { homePageOnly: true },
       });
     }
 

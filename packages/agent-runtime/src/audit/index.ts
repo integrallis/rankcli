@@ -33,6 +33,8 @@ export { analyzeRedirects, checkInternalRedirects } from './checks/redirect-anal
 
 // New competitor-parity check modules
 export { runAIReadinessChecks, checkLlmsTxt, checkAIBotBlocking, checkJSRenderingRatio } from './checks/ai-readiness.js';
+export { parseRobotsTxt, isPathAllowed, rootAccess, normalizeRobotsPath, robotsPatternMatches } from './robots.js';
+export type { ParsedRobotsTxt, RobotsTxtGroup, RobotsRule, RootAccess } from './robots.js';
 export { analyzeSERPPreview } from './checks/serp-preview.js';
 export { analyzeLocalSEO } from './checks/local-seo.js';
 export { analyzeSecurityHeaders } from './checks/security-headers.js';
