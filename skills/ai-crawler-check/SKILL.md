@@ -19,4 +19,4 @@ npx -y @rankcli/cli geo --url https://example.com
 
 ## Or inspect via MCP tool
 
-Call `seo_robots_ai` (local `@rankcli/mcp-server`) or `seo_geo_check` (remote `https://mcp.rankcli.dev/mcp/free`).
+Call `seo_ai_crawlers` with the site's `url` (local `@rankcli/mcp-server` or remote `https://mcp.rankcli.dev/mcp/free`): it reads robots.txt and requests the page as each crawler. `seo_geo_check` gives the wider AI-readiness score.

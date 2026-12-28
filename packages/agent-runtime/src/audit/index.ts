@@ -10,7 +10,9 @@ export { dedupeIssues, REDUNDANT_WHEN_PRESENT } from './dedupe.js';
 export type { AuditOptions } from './engine.js';
 
 // Individual check modules (for granular use)
-export { runCrawlabilityChecks, checkRobotsTxt, checkSitemap, checkRedirects } from './checks/crawlability.js';
+export { runCrawlabilityChecks, checkRobotsTxt, checkSitemap, checkRedirects, validateLastmodValues } from './checks/crawlability.js';
+export { analyzeCrawlerAccess, resetCrawlerAccessMemo } from './checks/crawler-access.js';
+export type { CrawlerAccessResult } from './checks/crawler-access.js';
 export { analyzeOnPage } from './checks/on-page.js';
 export { analyzeLinks } from './checks/links.js';
 export { analyzeImages } from './checks/images.js';
