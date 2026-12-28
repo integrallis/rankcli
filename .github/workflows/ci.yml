@@ -162,3 +162,13 @@ jobs:
       - name: Test n8n-nodes-rankcli
         working-directory: integrations/n8n-nodes-rankcli
         run: npm test
+
+  wordpress-plugin:
+    name: WordPress plugin (php -l)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Lint every PHP file on the runner's PHP
+        run: |
+          php --version
+          find integrations/wordpress-plugin -name '*.php' -print0 | xargs -0 -n1 php -l
