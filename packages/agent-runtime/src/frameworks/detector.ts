@@ -741,7 +741,9 @@ export function detectFramework(options: {
     }
     
     // PHP
-    if (options.files.some(f => f === 'wp-config.php')) {
+    // wp-config.php is usually kept out of git; a site repository still has wp-content/, and
+    // Bedrock keeps WordPress under web/wp with its content in web/app.
+    if (options.files.some(f => f === 'wp-config.php' || f === 'wp-content' || f.startsWith('wp-content/') || f === 'web/app/mu-plugins' || f.startsWith('web/app/themes/'))) {
       return { framework: 'wordpress', language: 'php', confidence: 'high', detected_from: 'files' };
     }
     if (options.files.some(f => f === 'artisan')) {
