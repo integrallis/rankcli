@@ -1,8 +1,8 @@
 === RankCLI SEO Audit ===
-Contributors: integrallis
-Tags: seo, audit, sitemap, ai search, llms.txt
+Contributors: rankcli
+Tags: seo, seo audit, sitemap, ai search, llms.txt
 Requires at least: 6.0
-Tested up to: 6.7
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 0.1.0
 License: GPLv2 or later
@@ -29,16 +29,19 @@ It works alongside Yoast SEO, Rank Math, All in One SEO, SEOPress and The SEO Fr
 
 == External services ==
 
-This plugin connects to the RankCLI audit service (rankcli.dev) to run the home page audit.
+This plugin connects to one external service, the RankCLI audit service run by Integrallis Software (rankcli.dev), to run the home page audit. The request goes to https://bspljbxwbjiqueeyzyat.supabase.co/functions/v1/free-audit, the RankCLI audit API (hosted on Supabase).
 
-* What is sent: your site's home page address (the value of home_url()) and the plugin version. Nothing else: no user data, content or credentials.
-* When: only when an administrator clicks "Run the audit" on Tools > RankCLI SEO Audit. The settings checks never contact any service.
-* What the service does: fetches your public home page, robots.txt, sitemap and llms.txt and returns the findings.
-* Provided by Integrallis Software. Terms of service: https://rankcli.dev/terms. Privacy policy: https://rankcli.dev/privacy.
+* What is sent: your site's home page address (the value of home_url()) and the plugin version. Nothing else: no visitor or user data, no content, no credentials, no email address.
+* When: only when an administrator clicks "Run the audit" on Tools > RankCLI SEO Audit. Nothing is sent on activation, on page load, on a schedule or from the public site. The settings checks never contact any service.
+* What the service does with it: fetches your public home page, robots.txt, sitemap and llms.txt the way a crawler does, runs the checks and returns the findings. The address and the result are stored, and a one-way hash of the requesting server's IP address is kept to limit how often audits can be run (10 per hour).
+* Terms of service: https://rankcli.dev/terms
+* Privacy policy: https://rankcli.dev/privacy
+
+The plugin adds no links, credits or tracking to your public site.
 
 == Installation ==
 
-1. Install from Plugins > Add New, or upload the `rankcli` folder to `/wp-content/plugins/`.
+1. Install from Plugins > Add New Plugin, or upload the `rankcli-seo-audit` folder to `/wp-content/plugins/`.
 2. Activate the plugin.
 3. Go to Tools > RankCLI SEO Audit.
 
