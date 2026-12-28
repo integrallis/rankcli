@@ -136,6 +136,33 @@ describe('two sitemaps', () => {
     }
   });
 
+  // Most Yoast/Rank Math sites without sitemap_index.xml turned it off and serve another one.
+  it('a missing plugin sitemap is not reported while robots.txt names a working sitemap', async () => {
+    const { server, base } = await serve((b) => ({
+      '/robots.txt': { status: 200, type: 'text/plain', body: `User-agent: *\nDisallow:\nSitemap: ${b}/sitemaps/main.xml\n` },
+      '/sitemaps/main.xml': { status: 200, type: 'application/xml', body: sitemapIndex(b) },
+    }));
+    try {
+      const { issues } = await analyzeWordPress(home(YOAST), `${base}/`);
+      expect(codes(issues)).toEqual([]);
+    } finally {
+      server.close();
+    }
+  });
+
+  it('a missing plugin sitemap is reported when robots.txt still points at it', async () => {
+    const { server, base } = await serve((b) => ({
+      '/robots.txt': { status: 200, type: 'text/plain', body: `User-agent: *\nDisallow:\nSitemap: ${b}/sitemap_index.xml\n` },
+      '/sitemap.xml': { status: 200, type: 'application/xml', body: sitemapIndex(b) },
+    }));
+    try {
+      const { issues } = await analyzeWordPress(home(YOAST), `${base}/`);
+      expect(codes(issues)).toEqual(['WP_SEO_PLUGIN_SITEMAP_BROKEN']);
+    } finally {
+      server.close();
+    }
+  });
+
   it('a missing plugin sitemap is not reported while core serves one', async () => {
     const { server, base } = await serve((b) => ({
       '/wp-sitemap.xml': { status: 200, type: 'application/xml', body: sitemapIndex(b) },
