@@ -102,3 +102,54 @@ export async function guardedFetch(rawUrl: string, options: FetchGuardOptions = 
   }
   throw new Error(`Too many redirects fetching ${rawUrl}`);
 }
+
+/** One redirect hop: the URL asked for, the status it answered, and where it pointed. */
+export interface RedirectHop {
+  url: string;
+  status: number;
+  location: string;
+}
+
+/**
+ * Like guardedFetch, but follows redirects by hand in every mode and records each hop, so a
+ * tool can report the chain (seo_onpage). The final, non-redirect response is returned.
+ */
+export async function tracedFetch(
+  rawUrl: string,
+  options: FetchGuardOptions = {},
+): Promise<{ response: Response; hops: RedirectHop[]; finalUrl: string }> {
+  let url: URL;
+  try {
+    url = new URL(rawUrl);
+  } catch {
+    throw new Error(`Invalid URL: ${rawUrl}`);
+  }
+  const hops: RedirectHop[] = [];
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+      throw new Error(`Refusing to fetch ${url.protocol} URL - only http(s) is supported`);
+    }
+    if (options.blockPrivateNetworks) await assertPublicUrl(url);
+    const response = await fetch(url, {
+      headers: { 'User-Agent': USER_AGENT },
+      redirect: 'manual',
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    const location = response.headers.get('location');
+    if (response.status >= 300 && response.status < 400 && location) {
+      const next = new URL(location, url);
+      hops.push({ url: url.href, status: response.status, location: next.href });
+      if (hops.some(h => h.url === next.href)) throw new Error(`Redirect loop fetching ${rawUrl}: ${[...hops.map(h => h.url), next.href].join(' -> ')}`);
+      url = next;
+      continue;
+    }
+    return { response, hops, finalUrl: url.href };
+  }
+  throw new Error(`Too many redirects fetching ${rawUrl}`);
+}
+
+/** Throws when blockPrivateNetworks is on and the URL points at a private address. */
+export async function assertFetchAllowed(rawUrl: string, options: FetchGuardOptions = {}): Promise<void> {
+  if (!options.blockPrivateNetworks) return;
+  await assertPublicUrl(new URL(rawUrl));
+}

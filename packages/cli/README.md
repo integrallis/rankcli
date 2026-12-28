@@ -93,7 +93,7 @@ Let Claude, Cursor, or any MCP-compatible AI run SEO audits for you. **Free, loc
 Nothing is sent to RankCLI's servers — see [`@rankcli/mcp-server`](https://www.npmjs.com/package/@rankcli/mcp-server).
 A hosted endpoint (with your [API key](https://rankcli.dev/dashboard)) is also available for teams that want dashboard sync.
 
-**Available tools** (15, all local): `seo_analyze`, `seo_geo_check`, `seo_core_web_vitals`, `seo_structured_data`, `seo_security_headers`, `seo_images`, `seo_internal_links`, `seo_mobile`, `seo_ai_crawlers`, `seo_robots_ai`, the generators `seo_generate_robots`, `seo_generate_schema` and `seo_generate_security_headers`, and `rankcli_connect` / `rankcli_disconnect` for dashboard sync. The full list, with each tool's inputs, is in the [`@rankcli/mcp-server` README](https://www.npmjs.com/package/@rankcli/mcp-server).
+**Available tools** (16, all local): `seo_analyze`, `seo_onpage`, `seo_sitemap`, `seo_geo_check`, `seo_ai_crawlers`, `seo_core_web_vitals`, `seo_structured_data`, `seo_security_headers`, `seo_images`, `seo_internal_links`, `seo_mobile`, the generators `seo_generate_robots`, `seo_generate_schema` and `seo_generate_security_headers`, and `rankcli_connect` / `rankcli_disconnect` for dashboard sync. The full list, with each tool's inputs, is in the [`@rankcli/mcp-server` README](https://www.npmjs.com/package/@rankcli/mcp-server).
 
 Now just ask Claude: *"Run an SEO audit on example.com"* ✨
 
