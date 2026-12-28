@@ -100,6 +100,14 @@ const isXmlSitemap = (r: HttpResponse<unknown> | null): boolean =>
   !looksLikeHtmlFallback(r.data, r.headers['content-type']) &&
   /<(urlset|sitemapindex)\b/i.test(r.data);
 
+/** WordPress core's own sitemap index, answered at /wp-sitemap.xml without a redirect. */
+function isCoreSitemap(r: HttpResponse<unknown> | null, origin: string): boolean {
+  if (!isXmlSitemap(r)) return false;
+  let path = '';
+  try { path = new URL(r!.url ?? `${origin}/wp-sitemap.xml`).pathname; } catch { return false; }
+  return path === '/wp-sitemap.xml' && /wp-sitemap-/.test(r!.data as string);
+}
+
 const hasNoindex = (r: HttpResponse<unknown>): boolean =>
   /noindex/i.test(r.headers['x-robots-tag'] ?? '') ||
   (typeof r.data === 'string' && /<meta[^>]+name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(r.data));
@@ -243,11 +251,11 @@ export async function analyzeWordPress(
         details: { plugin: seoPlugin },
       });
     }
-    // Both plugins turn core's sitemap off (Yoast redirects it to its own). Two live sitemap
-    // trees on different addresses mean something turned core's back on.
-    const coreFinal = coreSitemap?.url ?? '';
-    data.coreSitemapAlsoServed = data.pluginSitemapOk && isXmlSitemap(coreSitemap) &&
-      !/sitemap_index\.xml/i.test(coreFinal);
+    // Both plugins turn core's sitemap off (Yoast redirects it to its own). It counts as live
+    // only when /wp-sitemap.xml answers on its own address with core's own index: a redirect to
+    // another sitemap (techcrunch.com sends it to a /sitemap.xml it lists in robots.txt) is a
+    // site choosing one sitemap, which is the fix, not the problem.
+    data.coreSitemapAlsoServed = !!data.pluginSitemapOk && isCoreSitemap(coreSitemap, origin);
     if (data.coreSitemapAlsoServed) {
       add('WP_DUPLICATE_SITEMAPS', 'crawlability', {
         description: `Both ${origin}/sitemap_index.xml (${name}) and ${origin}/wp-sitemap.xml (WordPress core) answer with a sitemap. ${name} normally switches core's off, so something turned it back on.`,

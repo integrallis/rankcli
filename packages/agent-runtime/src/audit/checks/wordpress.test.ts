@@ -29,6 +29,7 @@ const RANK_MATH = '<!-- Search Engine Optimization by Rank Math PRO - https://ra
 const home = (extra: string, body = '<a href="/about/">About</a> <a href="/blog/hello-world/">Hello</a>') =>
   `<!doctype html><html lang="en"><head><title>Harbor Bakery</title>${WP_HEAD}${extra}</head><body><h1>Harbor Bakery</h1>${body}</body></html>`;
 const sitemapIndex = (base: string) => `<?xml version="1.0"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>${base}/post-sitemap.xml</loc></sitemap></sitemapindex>`;
+const coreIndex = (base: string) => `<?xml version="1.0"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>${base}/wp-sitemap-posts-post-1.xml</loc></sitemap></sitemapindex>`;
 const codes = (issues: { code: string }[]) => issues.map((i) => i.code).sort();
 
 // A WordPress site set up the way the fixes say: Yoast with its defaults, attachment pages
@@ -109,11 +110,27 @@ describe('two sitemaps', () => {
   it('are reported when core answers on its own address next to Yoast', async () => {
     const { server, base } = await serve((b) => ({
       '/sitemap_index.xml': { status: 200, type: 'text/xml', body: sitemapIndex(b) },
-      '/wp-sitemap.xml': { status: 200, type: 'application/xml', body: sitemapIndex(b) },
+      '/wp-sitemap.xml': { status: 200, type: 'application/xml', body: coreIndex(b) },
     }));
     try {
       const { issues } = await analyzeWordPress(home(YOAST), `${base}/`);
       expect(codes(issues)).toEqual(['WP_DUPLICATE_SITEMAPS']);
+    } finally {
+      server.close();
+    }
+  });
+
+  // techcrunch.com: Yoast's sitemap_index.xml answers, and /wp-sitemap.xml redirects to the
+  // /sitemap.xml the site lists in robots.txt. One sitemap chosen on purpose.
+  it('are not reported when wp-sitemap.xml redirects to another sitemap', async () => {
+    const { server, base } = await serve((b) => ({
+      '/sitemap_index.xml': { status: 200, type: 'text/xml', body: sitemapIndex(b) },
+      '/wp-sitemap.xml': { status: 301, headers: { Location: `${b}/sitemap.xml` } },
+      '/sitemap.xml': { status: 200, type: 'application/xml', body: sitemapIndex(b) },
+    }));
+    try {
+      const { issues } = await analyzeWordPress(home(YOAST), `${base}/`);
+      expect(codes(issues)).toEqual([]);
     } finally {
       server.close();
     }
