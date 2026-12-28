@@ -91,4 +91,5 @@ The engine, the CLI, the MCP server and the GitHub Action are under the
 run it, change it, redistribute it, embed it in your own tools and pipelines, all free; the
 one thing it does not permit is using it to build a product or service that competes with
 RankCLI. Each version becomes MIT two years after its release. The three framework plugins
-are MIT. Copyright (c) 2026 Integrallis Software, LLC.
+are MIT; the WordPress plugin in `integrations/wordpress-plugin` is GPL-2.0-or-later, as
+WordPress.org requires. Copyright (c) 2026 Integrallis Software, LLC.
