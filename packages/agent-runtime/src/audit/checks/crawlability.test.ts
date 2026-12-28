@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { validateLastmodValues } from './crawlability.js';
+import { describe, it, expect, vi } from 'vitest';
+import { validateLastmodValues, checkRobotsTxt } from './crawlability.js';
 
 describe('validateLastmodValues', () => {
   it('reports zero count when there are no lastmod tags', () => {
@@ -51,5 +51,45 @@ describe('validateLastmodValues', () => {
       </urlset>
     `;
     expect(validateLastmodValues(xml)).toMatchObject({ count: 2, invalidCount: 1 });
+  });
+});
+
+describe('checkRobotsTxt reads the * group per RFC 9309', () => {
+  async function run(body: string) {
+    const http = await import('../../utils/http.js');
+    const spy = vi.spyOn(http, 'httpGet').mockImplementation(async () => ({ data: body, status: 200, statusText: '', headers: { 'content-type': 'text/plain' } }) as never);
+    try {
+      return await checkRobotsTxt('https://example.com');
+    } finally {
+      spy.mockRestore();
+    }
+  }
+
+  it('blocks all on Disallow: / and on Disallow: *', async () => {
+    for (const body of ['User-agent: *\nDisallow: /\n', 'User-agent: *\nDisallow: *\n', 'User-agent: GPTBot\nUser-agent: *\nDisallow: /\n']) {
+      const { issues, data } = await run(body);
+      expect(data.blocksAll).toBe(true);
+      expect(issues.map((i) => i.code)).toEqual(['ROBOTS_TXT_BLOCKS_ALL']);
+    }
+  });
+
+  it('does not block all when a longer Allow lets the site in', async () => {
+    const { issues, data } = await run('User-agent: *\nDisallow: /\nAllow: /*\n');
+    expect(data.blocksAll).toBe(false);
+    expect(issues).toEqual([]);
+  });
+
+  it('reports Disallow: / with Allow: /$ as home page only', async () => {
+    const { issues, data } = await run('User-agent: *\nDisallow: /\nAllow: /$\n');
+    expect(data.blocksAll).toBe(false);
+    expect(issues).toHaveLength(1);
+    expect(issues[0].code).toBe('ROBOTS_TXT_BLOCKS_ALL');
+    expect(issues[0].title).toMatch(/home page/);
+    expect(issues[0].details).toEqual({ homePageOnly: true });
+  });
+
+  it('ignores a Disallow: / that belongs to a named crawler only', async () => {
+    const { data } = await run('User-agent: GPTBot\nDisallow: /\n\nUser-agent: *\nDisallow: /admin\n');
+    expect(data.blocksAll).toBe(false);
   });
 });

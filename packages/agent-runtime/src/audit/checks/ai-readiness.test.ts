@@ -112,6 +112,30 @@ describe('checkAIBotBlocking by class', () => {
     expect(data.robotsExists).toBe(false);
   });
 
+  it('reads Disallow: / with Allow: /$ as home page only, not disallowed (naver.com)', async () => {
+    mockRobots('User-agent: *\nDisallow: /\nAllow : /$\n');
+    const { issues, data } = await checkAIBotBlocking('https://example.com');
+    expect(data.blockedBots).toEqual([]);
+    expect(data.homePageOnly).toContain('OAI-SearchBot');
+    expect(data.homePageOnly).toContain('GPTBot');
+    expect(issues.map((i) => i.code)).toEqual(['AI_CRAWLERS_HOME_PAGE_ONLY']);
+    expect(issues[0].description).toMatch(/OAI-SearchBot/);
+    expect(issues[0].description).not.toMatch(/GPTBot/);
+  });
+
+  it('reads Disallow: * as disallowed (x.com)', async () => {
+    mockRobots('User-Agent: Google-Extended\nDisallow: *\n\nUser-agent: meta-externalagent\nDisallow: *\n');
+    const { issues, data } = await checkAIBotBlocking('https://example.com');
+    expect(data.classes.training.disallowed).toEqual(expect.arrayContaining(['Google-Extended', 'meta-externalagent']));
+    expect(issues.map((i) => i.code)).toEqual(['AI_TRAINING_BOTS_DISALLOWED']);
+  });
+
+  it('lets a longer Allow win over Disallow: / for the whole site', async () => {
+    mockRobots('User-agent: GPTBot\nDisallow: /\nAllow: /*\n');
+    const { data } = await checkAIBotBlocking('https://example.com');
+    expect(data.classes.training.allowed).toContain('GPTBot');
+  });
+
   it('ignores comments and path-scoped rules', async () => {
     mockRobots('# block the training bot\nUser-agent: GPTBot\nDisallow: /private/\n');
     const { issues } = await checkAIBotBlocking('https://example.com');

@@ -8,6 +8,7 @@ import { ISSUE_DEFINITIONS } from '../types.js';
 import { checkAgentExperience, type AgentExperienceData } from './agent-experience.js';
 import { classifyLlmsTxtResponse, type LlmsTxtResponseKind } from './llms-txt.js';
 import { KNOWN_BOTS, type BotClass, type KnownBot } from './ai-bots.js';
+import { parseRobotsTxt, rootAccess, namesAgent, type ParsedRobotsTxt, type RootAccess } from '../robots.js';
 
 export interface LlmsTxtResult {
   exists: boolean;
@@ -24,6 +25,11 @@ export interface AIBotBlockingResult {
   allBlocked: boolean;
   /** AI crawlers robots.txt names in a User-agent line of their own, allowed or disallowed. */
   namedBots: string[];
+  /**
+   * Bots allowed at "/" but not at an ordinary page (e.g. `Disallow: /` with `Allow: /$`):
+   * they count as allowed above, yet can read the home page only.
+   */
+  homePageOnly: string[];
   /** The same verdicts grouped by what each bot is for (see ai-bots.ts). */
   classes: Record<BotClass, { allowed: string[]; disallowed: string[] }>;
   // The Content Signals robots.txt extension (Content-Signal: search=yes,
@@ -150,47 +156,22 @@ export function parseContentSignal(robotsTxtContent: string): string | null {
   return null;
 }
 
-export interface RobotsGroup {
-  disallowAll: boolean;
-  allowRoot: boolean;
+/** A parsed robots.txt (RFC 9309 groups); see audit/robots.ts. */
+export function parseRobotsGroups(content: string): ParsedRobotsTxt {
+  return parseRobotsTxt(content);
 }
 
-/** User-agent groups of a robots.txt, by lower-cased token; only root-level rules matter here. */
-export function parseRobotsGroups(content: string): Map<string, RobotsGroup> {
-  const groups = new Map<string, RobotsGroup>();
-  let current: string[] = [];
-  let lastWasAgent = false;
-  for (const raw of content.split('\n')) {
-    const line = raw.replace(/#.*$/, '').trim();
-    if (!line) continue;
-    const colon = line.indexOf(':');
-    if (colon === -1) continue;
-    const directive = line.slice(0, colon).trim().toLowerCase();
-    const value = line.slice(colon + 1).trim();
-    if (directive === 'user-agent') {
-      // Consecutive User-agent lines share the rules that follow them.
-      if (!lastWasAgent) current = [];
-      current.push(value.toLowerCase());
-      lastWasAgent = true;
-      for (const token of current) if (!groups.has(token)) groups.set(token, { disallowAll: false, allowRoot: false });
-      continue;
-    }
-    lastWasAgent = false;
-    if (directive === 'disallow' && (value === '/' || value === '/*')) {
-      for (const token of current) groups.get(token)!.disallowAll = true;
-    } else if (directive === 'allow' && (value === '/' || value === '/*')) {
-      for (const token of current) groups.get(token)!.allowRoot = true;
-    }
-  }
-  return groups;
+/**
+ * What robots.txt lets this bot fetch, read per RFC 9309 (its own groups, else `*`; longest
+ * match wins, Allow wins ties): everything, the home page only, or not even the home page.
+ */
+export function botRootAccess(bot: KnownBot, parsed: ParsedRobotsTxt): RootAccess {
+  return rootAccess(parsed, bot.robotsTokens);
 }
 
-/** Is this bot kept out of the whole site? Its own group wins; otherwise the wildcard applies. */
-export function isDisallowed(bot: KnownBot, groups: Map<string, RobotsGroup>): boolean {
-  const own = bot.robotsTokens.map((token) => groups.get(token)).filter((g): g is RobotsGroup => !!g);
-  if (own.length > 0) return own.some((g) => g.disallowAll) && !own.some((g) => g.allowRoot);
-  const star = groups.get('*');
-  return !!star?.disallowAll;
+/** Is this bot kept out of the home page ("/")? */
+export function isDisallowed(bot: KnownBot, parsed: ParsedRobotsTxt): boolean {
+  return botRootAccess(bot, parsed) === 'blocked';
 }
 
 function emptyClasses(): AIBotBlockingResult['classes'] {
@@ -205,7 +186,7 @@ function emptyClasses(): AIBotBlockingResult['classes'] {
 function allAllowed(robotsExists: boolean): AIBotBlockingResult {
   const classes = emptyClasses();
   for (const bot of KNOWN_BOTS) classes[bot.class].allowed.push(bot.name);
-  return { robotsExists, blockedBots: [], allowedBots: KNOWN_BOTS.map((b) => b.name), allBlocked: false, namedBots: [], contentSignal: null, classes };
+  return { robotsExists, blockedBots: [], allowedBots: KNOWN_BOTS.map((b) => b.name), allBlocked: false, namedBots: [], homePageOnly: [], contentSignal: null, classes };
 }
 
 /**
@@ -236,8 +217,11 @@ export async function checkAIBotBlocking(baseUrl: string): Promise<{ issues: Aud
   const classes = emptyClasses();
   const blockedBots: string[] = [];
   const allowedBots: string[] = [];
+  const homePageOnly: string[] = [];
   for (const bot of KNOWN_BOTS) {
-    if (isDisallowed(bot, groups)) {
+    const access = botRootAccess(bot, groups);
+    if (access === 'home-only') homePageOnly.push(bot.name);
+    if (access === 'blocked') {
       classes[bot.class].disallowed.push(bot.name);
       blockedBots.push(bot.name);
     } else {
@@ -248,7 +232,7 @@ export async function checkAIBotBlocking(baseUrl: string): Promise<{ issues: Aud
 
   const aiBots = KNOWN_BOTS.filter((bot) => bot.class !== 'search');
   const allBlocked = aiBots.every((bot) => blockedBots.includes(bot.name));
-  const namedBots = aiBots.filter((bot) => bot.robotsTokens.some((token) => groups.has(token))).map((bot) => bot.name);
+  const namedBots = aiBots.filter((bot) => namesAgent(groups, bot.robotsTokens)).map((bot) => bot.name);
   const names = (cls: BotClass) => classes[cls].disallowed.join(', ');
 
   if (allBlocked) {
@@ -284,9 +268,21 @@ export async function checkAIBotBlocking(baseUrl: string): Promise<{ issues: Aud
     }
   }
 
+  // Allowed at "/" but nowhere else: counted as allowed, reported for the crawlers whose
+  // reach matters for answers (training crawlers are a policy choice).
+  const homeOnlyForAnswers = KNOWN_BOTS.filter((bot) => bot.class !== 'training' && homePageOnly.includes(bot.name)).map((bot) => bot.name);
+  if (homeOnlyForAnswers.length > 0) {
+    issues.push({
+      ...ISSUE_DEFINITIONS.AI_CRAWLERS_HOME_PAGE_ONLY,
+      description: `robots.txt lets ${homeOnlyForAnswers.join(', ')} fetch the home page and no other page. ${ISSUE_DEFINITIONS.AI_CRAWLERS_HOME_PAGE_ONLY.description}`,
+      affectedUrls: [url],
+      details: { homePageOnly: homeOnlyForAnswers },
+    });
+  }
+
   return {
     issues,
-    data: { robotsExists: true, blockedBots, allowedBots, allBlocked, namedBots, contentSignal: parseContentSignal(content), classes },
+    data: { robotsExists: true, blockedBots, allowedBots, allBlocked, namedBots, homePageOnly, contentSignal: parseContentSignal(content), classes },
   };
 }
 

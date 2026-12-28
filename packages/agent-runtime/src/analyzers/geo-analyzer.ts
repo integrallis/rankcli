@@ -13,7 +13,7 @@
  */
 
 import { KNOWN_BOTS, BOT_CLASS_LABEL, BOT_OPERATOR, type BotClass } from '../audit/checks/ai-bots.js';
-import { parseRobotsGroups, isDisallowed } from '../audit/checks/ai-readiness.js';
+import { parseRobotsGroups, botRootAccess } from '../audit/checks/ai-readiness.js';
 import * as cheerio from 'cheerio';
 import type { AuditIssue, IssueSeverity, IssueCategory } from '../audit/types.js';
 
@@ -113,6 +113,8 @@ export function analyzeRobotsTxtForAI(robotsTxt: string): {
   blocked: string[];
   /** The same verdicts by what each bot is for. */
   byClass: Record<BotClass, { allowed: string[]; blocked: string[] }>;
+  /** Allowed at "/" but not at an ordinary page (e.g. `Disallow: /` with `Allow: /$`). */
+  homePageOnly: string[];
   recommendations: string[];
 } {
   const groups = parseRobotsGroups(robotsTxt);
@@ -122,8 +124,11 @@ export function analyzeRobotsTxtForAI(robotsTxt: string): {
     user: { allowed: [], blocked: [] },
     training: { allowed: [], blocked: [] },
   };
+  const homePageOnly: string[] = [];
   for (const bot of KNOWN_BOTS) {
-    (isDisallowed(bot, groups) ? byClass[bot.class].blocked : byClass[bot.class].allowed).push(bot.name);
+    const access = botRootAccess(bot, groups);
+    if (access === 'home-only') homePageOnly.push(bot.name);
+    (access === 'blocked' ? byClass[bot.class].blocked : byClass[bot.class].allowed).push(bot.name);
   }
   const blocked = (Object.keys(byClass) as BotClass[]).flatMap((cls) => byClass[cls].blocked);
   const allowed = (Object.keys(byClass) as BotClass[]).flatMap((cls) => byClass[cls].allowed);
@@ -141,10 +146,13 @@ export function analyzeRobotsTxtForAI(robotsTxt: string): {
   if (byClass.training.blocked.length > 0) {
     recommendations.push(`ℹ️ ${list('training')} disallowed: training crawlers only. No search or answer visibility is lost; keep it if that is the policy.`);
   }
+  if (homePageOnly.length > 0) {
+    recommendations.push(`⚠️ ${homePageOnly.join(', ')} may fetch the home page only: a rule like "Allow: /$" lets them read "/" while "Disallow: /" blocks every other page.`);
+  }
   if (recommendations.length === 0) {
     recommendations.push('✅ Every crawler class is allowed in robots.txt. A CDN or WAF can still refuse them in front of the origin; `rankcli audit` fetches as each bot to check.');
   }
-  return { allowed, blocked, byClass, recommendations };
+  return { allowed, blocked, byClass, homePageOnly, recommendations };
 }
 
 /**
