@@ -26,6 +26,7 @@
 import type { AuditIssue } from '../types.js';
 import { httpGet } from '../../utils/http.js';
 import { KNOWN_BOTS, type BotClass, type KnownBot } from './ai-bots.js';
+import { xRobotsTagHasNoindex } from './on-page.js';
 
 const BROWSER_UA =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
@@ -65,6 +66,15 @@ export function isChallengePage(headers: Record<string, string>, body: unknown):
 interface Probe {
   status: number | null;
   challenge: boolean;
+  /** The X-Robots-Tag response header, when there was one. */
+  xRobotsTag?: string;
+}
+
+function headerValue(headers: Record<string, unknown> | undefined, name: string): string | undefined {
+  if (!headers) return undefined;
+  const hit = Object.entries(headers).find(([k]) => k.toLowerCase() === name);
+  if (!hit || hit[1] == null) return undefined;
+  return Array.isArray(hit[1]) ? hit[1].join(', ') : String(hit[1]);
 }
 
 async function probe(url: string, userAgent: string): Promise<Probe> {
@@ -75,7 +85,12 @@ async function probe(url: string, userAgent: string): Promise<Probe> {
       // We want the status itself, not an exception on 4xx/5xx.
       validateStatus: () => true,
     });
-    return { status: response.status, challenge: isChallengePage(response.headers ?? {}, response.data) };
+    const headers = (response.headers ?? {}) as Record<string, string>;
+    return {
+      status: response.status,
+      challenge: isChallengePage(headers, response.data),
+      xRobotsTag: headerValue(headers, 'x-robots-tag'),
+    };
   } catch {
     return { status: null, challenge: false };
   }
@@ -153,6 +168,45 @@ function describe(outcomes: Outcome[]): { names: string; statuses: string; loses
   };
 }
 
+const OBSERVED_NOTE =
+  'Observed with the crawler’s user-agent. Real crawlers are also verified by IP, so a site may treat them differently.';
+
+/**
+ * A page can be fetched fine and still be kept out of the index by a header only crawlers get:
+ * a CDN transform rule or a server config that adds X-Robots-Tag: noindex when the user-agent
+ * looks like a bot. The browser sees nothing wrong and the HTML has no noindex, so only a
+ * per-crawler fetch shows it.
+ */
+function crawlerOnlyNoindex(url: string, baseline: Probe, outcomes: Outcome[]): AuditIssue | null {
+  if (xRobotsTagHasNoindex(baseline.xRobotsTag)) return null;
+  const hits = outcomes.filter(
+    ({ probe: p }) =>
+      !p.challenge && p.status !== null && p.status >= 200 && p.status < 300 && xRobotsTagHasNoindex(p.xRobotsTag),
+  );
+  if (hits.length === 0) return null;
+  const names = hits.map(({ bot }) => bot.name).join(', ');
+  return {
+    code: 'CRAWLER_ONLY_NOINDEX_HEADER',
+    severity: 'warning',
+    category: 'crawlability',
+    title: `X-Robots-Tag: noindex sent only to ${names}`,
+    description: `A browser request to this URL got no noindex header, but ${names} received an X-Robots-Tag header with noindex. The page loads and its HTML says nothing about noindex, so the rule is in the server or CDN and only applies when the request looks like a crawler.`,
+    impact:
+      'A crawler that gets noindex drops the page from its index, so it can fall out of search results and the AI answers built on them while every check in a browser looks fine.',
+    howToFix: `Find the rule that adds X-Robots-Tag for bots and remove it, or limit it to the pages you mean to keep out of search.
+
+Look in CDN transform rules and response-header rules (Cloudflare Transform Rules, Fastly or Akamai header config), in server config (nginx add_header, Apache Header set), and in any bot-management or SEO plugin that sets headers by user-agent.
+
+Then confirm with Search Console's URL Inspection, which fetches as the verified Googlebot.`,
+    affectedUrls: [url],
+    details: {
+      baselineXRobotsTag: baseline.xRobotsTag ?? null,
+      crawlers: hits.map(({ bot, probe: p }) => ({ crawler: bot.name, status: p.status, xRobotsTag: p.xRobotsTag })),
+      note: OBSERVED_NOTE,
+    },
+  };
+}
+
 async function run(url: string, options: CrawlerAccessOptions = {}): Promise<CrawlerAccessResult> {
   const issues: AuditIssue[] = [];
   const data: CrawlerAccessResult['data'] = { baselineStatus: null, rateLimited: false, crawlers: [] };
@@ -220,6 +274,9 @@ async function run(url: string, options: CrawlerAccessOptions = {}): Promise<Cra
     blocked: refused(p),
   }));
 
+  const headerIssue = crawlerOnlyNoindex(url, baseline, outcomes);
+  if (headerIssue) issues.push(headerIssue);
+
   const blocked = outcomes.filter(({ probe: p }) => refused(p));
   if (blocked.length === 0) return { issues, data };
 
@@ -229,7 +286,7 @@ async function run(url: string, options: CrawlerAccessOptions = {}): Promise<Cra
   }
 
   const ofClass = (cls: BotClass) => blocked.filter(({ bot }) => bot.class === cls);
-  const observed = 'Observed with the crawler’s user-agent. Real crawlers are also verified by IP, so a site may treat them differently.';
+  const observed = OBSERVED_NOTE;
   const blockedDetail = (outcomes: Outcome[]) =>
     outcomes.map(({ bot, probe }) => ({ crawler: bot.name, status: probe.status, challenge: probe.challenge }));
 
