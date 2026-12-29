@@ -33,6 +33,43 @@ describe('crawler access at the edge', () => {
 
   // The Cloudflare 2026-09-15 case: robots.txt says nothing is blocked, and Googlebot gets a
   // 403 anyway because a CDN rule refuses it before the origin is reached.
+  // A CDN or server rule can add X-Robots-Tag: noindex only for bot user-agents. The browser
+  // and the HTML look fine; only the per-crawler fetch shows it.
+  it('reports a noindex header sent only to crawlers', async () => {
+    mockByAgent((ua) =>
+      isBot(ua, 'Googlebot') || isBot(ua, 'OAI-SearchBot')
+        ? { status: 200, headers: { 'X-Robots-Tag': 'noindex, nofollow' } }
+        : 200,
+    );
+    const { issues } = await analyzeCrawlerAccess(URL_);
+    expect(codesOf(issues)).toEqual(['CRAWLER_ONLY_NOINDEX_HEADER']);
+    const issue = issues[0];
+    expect(issue.severity).toBe('warning');
+    expect(issue.category).toBe('crawlability');
+    expect(issue.title).toMatch(/Googlebot/);
+    expect(issue.title).toMatch(/OAI-SearchBot/);
+    expect(issue.howToFix).toMatch(/URL Inspection/);
+    const details = issue.details as { crawlers: { crawler: string; xRobotsTag: string }[]; note: string };
+    expect(details.crawlers.map((c) => c.xRobotsTag)).toEqual(['noindex, nofollow', 'noindex, nofollow']);
+    expect(details.note).toMatch(/verified by IP/);
+  });
+
+  it('says nothing about the header when the browser gets the same noindex', async () => {
+    mockByAgent(() => ({ status: 200, headers: { 'x-robots-tag': 'noindex' } }));
+    const { issues } = await analyzeCrawlerAccess(URL_);
+    expect(codesOf(issues)).not.toContain('CRAWLER_ONLY_NOINDEX_HEADER');
+  });
+
+  it('ignores a crawler header scoped to a bot that does not index, and refused responses', async () => {
+    mockByAgent((ua) => {
+      if (isBot(ua, 'GPTBot')) return { status: 200, headers: { 'x-robots-tag': 'otherbot: noindex' } };
+      if (isBot(ua, 'ClaudeBot')) return { status: 403, headers: { 'x-robots-tag': 'noindex' } };
+      return 200;
+    });
+    const { issues } = await analyzeCrawlerAccess(URL_);
+    expect(codesOf(issues)).not.toContain('CRAWLER_ONLY_NOINDEX_HEADER');
+  });
+
   it('reports a search crawler refused while a browser succeeds', async () => {
     mockByAgent((ua) => (isBot(ua, 'Googlebot') ? 403 : 200));
     const { issues } = await analyzeCrawlerAccess(URL_);
