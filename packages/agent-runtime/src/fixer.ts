@@ -1,5 +1,4 @@
-import * as cheerio from 'cheerio';
-import { readFileSync, existsSync, writeFileSync } from 'fs';
+import { readFileSync, existsSync, writeFileSync, readdirSync, statSync } from 'fs';
 import { join } from 'path';
 import type { SEOIssue, Fix, FrameworkInfo } from './types.js';
 import { detectFramework, findHtmlEntry, readFile } from './tools/files.js';
@@ -7,11 +6,42 @@ import { generateH1Fix } from './tools/h1-fixer.js';
 import { getFrameworkSpecificFix } from './fixer/framework-fixes.js';
 import { pageSchemaGraph } from './fixer/schemas.js';
 import { detectWordPressLayout, generateWordPressFix, type WordPressLayout } from './fixer/wordpress-fixes.js';
+import { llmsTxt } from './fixer/deterministic.js';
+import { assessReplacement, describeConcerns, isSharedShell, type ReplacementConcern } from './fixer/safety.js';
+import {
+  attr,
+  headChildIndent,
+  hintedOrigins,
+  insertAfterHeadEssentials,
+  insertAfterTag,
+  insertBeforeHeadClose,
+  lastMetaWithPrefix,
+  metaContent,
+  preconnectTag,
+  thirdPartyOrigins,
+  titleOf,
+  type HeadEdit,
+} from './fixer/head-edit.js';
+import {
+  absoluteUrl,
+  discoverStaticRoutes,
+  findSocialImage,
+  missingImports,
+  prerenderTool,
+  readPackageDeps,
+  servedDirFor,
+  type FetchLike,
+} from './fixer/spa-project.js';
 
 export interface FixGeneratorOptions {
   cwd: string;
   url?: string;
   framework?: FrameworkInfo;
+  /**
+   * Used to ask the live site whether a share image exists when the repository has none.
+   * Null or absent: no network, only files on disk count. The CLI passes globalThis.fetch.
+   */
+  fetch?: FetchLike | null;
 }
 
 export interface GeneratedFix extends Fix {
@@ -94,6 +124,90 @@ export function detectPerPageHeadManager(
   return { managed: false };
 }
 
+// ---------------------------------------------------------------------------------------
+// Issue codes and the fix that answers each
+// ---------------------------------------------------------------------------------------
+
+/**
+ * Each fix, by the code it reports in its output, with every audit code it answers. The audit
+ * reports SITEMAP_MISSING, the dry run prints MISSING_SITEMAP; `--only` has to accept both.
+ */
+export const FIX_FAMILIES: Readonly<Record<string, readonly string[]>> = {
+  MISSING_TITLE: ['MISSING_TITLE', 'TITLE_MISSING', 'TITLE_KEYWORD_MISMATCH', 'TITLE_H1_KEYWORD_MISMATCH', 'OUTDATED_YEAR_IN_TITLE'],
+  MISSING_META_DESC: ['MISSING_META_DESC', 'META_DESC_MISSING'],
+  MISSING_CANONICAL: ['MISSING_CANONICAL', 'CANONICAL_MISSING', 'CANONICAL_NO_HTTPS_REDIRECT'],
+  MISSING_VIEWPORT: ['MISSING_VIEWPORT', 'HTML_NO_VIEWPORT', 'RESPONSIVE_NO_VIEWPORT', 'VIEWPORT_MISSING'],
+  MISSING_OG_TAGS: ['MISSING_OG_TAGS', 'OG_TITLE_MISSING', 'OG_DESC_MISSING', 'OG_DESCRIPTION_MISSING', 'OG_IMAGE_MISSING', 'OG_URL_MISSING', 'OG_TYPE_MISSING'],
+  MISSING_TWITTER_CARD: ['MISSING_TWITTER_CARD', 'TWITTER_CARD_MISSING', 'TWITTER_TITLE_MISSING', 'TWITTER_DESC_MISSING', 'TWITTER_DESCRIPTION_MISSING', 'TWITTER_IMAGE_MISSING'],
+  MISSING_SCHEMA: ['MISSING_SCHEMA', 'SCHEMA_MISSING', 'SCHEMA_ORG_MISSING', 'NO_ORGANIZATION_SCHEMA', 'NO_ENTITY_SCHEMA'],
+  MISSING_ROBOTS: ['MISSING_ROBOTS', 'ROBOTS_TXT_MISSING', 'ROBOTS_TXT_WARNINGS', 'ROBOTS_TXT_INVALID_SYNTAX'],
+  MISSING_SITEMAP: ['MISSING_SITEMAP', 'SITEMAP_MISSING', 'BING_SITEMAP_MISSING'],
+  SITEMAP_NOT_IN_ROBOTS: ['SITEMAP_NOT_IN_ROBOTS'],
+  MISSING_H1: ['MISSING_H1', 'H1_MISSING', 'NO_VISIBLE_HEADLINE', 'H1_MISSING_KEYWORD'],
+  SPA_NO_META_MANAGEMENT: ['SPA_NO_META_MANAGEMENT', 'SPA_WITHOUT_SSR', 'CLIENT_SIDE_RENDERING'],
+  NO_INTERNAL_LINKS: ['NO_INTERNAL_LINKS', 'LINKS_NO_INTERNAL', 'NO_CONTENT_INTERNAL_LINKS'],
+  MISSING_PRECONNECT: ['MISSING_PRECONNECT', 'GOOGLE_FONTS_NO_PRECONNECT'],
+  HTML_NO_FAVICON: ['HTML_NO_FAVICON', 'HTML_NO_APPLE_TOUCH_ICON', 'FAVICON_MISSING'],
+  HTML_NO_CHARSET: ['HTML_NO_CHARSET', 'HTML_NOT_UTF8'],
+  HTML_NO_LANG: ['HTML_NO_LANG', 'LANG_ATTR_MISSING'],
+  AI_NO_LLMS_TXT: ['AI_NO_LLMS_TXT', 'LLMS_TXT_MISSING', 'LLMS_TXT_SERVES_HTML', 'LLMS_TXT_REDIRECTS'],
+};
+
+const FIX_CODE_BY_ISSUE = new Map<string, string>(
+  Object.entries(FIX_FAMILIES).flatMap(([fixCode, codes]) => codes.map((code) => [code, fixCode] as [string, string])),
+);
+
+/** The fix code an audit or fix code belongs to, or undefined when no fix answers it. */
+export function fixCodeFor(code: string): string | undefined {
+  return FIX_CODE_BY_ISSUE.get(code.toUpperCase());
+}
+
+/**
+ * Every code that names the same fix as `code` (audit and fix names alike), or just the
+ * code itself when no fix answers it.
+ */
+export function fixCodeAliases(code: string): string[] {
+  const upper = code.toUpperCase();
+  const fix = fixCodeFor(upper);
+  return fix ? [...FIX_FAMILIES[fix]] : [upper];
+}
+
+// ---------------------------------------------------------------------------------------
+// Generation
+// ---------------------------------------------------------------------------------------
+
+/** Concerns that mean a generated edit must not be written. */
+const BLOCKING_CONCERNS = new Set<ReplacementConcern['code']>([
+  'placeholder_content',
+  'invented_business_fact',
+  'canonical_in_shared_shell',
+  'missing_local_asset',
+  'invented_search_action',
+  'duplicate_head_tags',
+  'invalid_json',
+  'invalid_xml',
+  'invalid_json_ld',
+  'lost_closing_tag',
+  'lost_script',
+  'lost_stylesheet',
+  'lost_verification',
+  'lost_import',
+]);
+
+function listFiles(dir: string, prefix: string, out: string[], depth = 0): void {
+  if (depth > 4 || out.length > 5000 || !existsSync(dir)) return;
+  for (const entry of readdirSync(dir)) {
+    if (entry === 'node_modules' || entry.startsWith('.')) continue;
+    const full = join(dir, entry);
+    try {
+      if (statSync(full).isDirectory()) listFiles(full, `${prefix}${entry}/`, out, depth + 1);
+      else out.push(`${prefix}${entry}`);
+    } catch {
+      // unreadable entry
+    }
+  }
+}
+
 // Generate fixes for SEO issues based on framework
 export async function generateFixes(
   issues: SEOIssue[],
@@ -119,24 +233,96 @@ export async function generateFixes(
   // Find the HTML entry point for Vite/React apps
   const htmlEntry = await findHtmlEntry({ cwd });
   const htmlPath = htmlEntry.success ? (htmlEntry.data as { path: string; content: string }).path : 'index.html';
-  const htmlContent = htmlEntry.success ? (htmlEntry.data as { path: string; content: string }).content : '';
-  const headManager = detectPerPageHeadManager(cwd, framework, htmlContent);
+  const originalHtml = htmlEntry.success ? (htmlEntry.data as { path: string; content: string }).content : '';
+  const headManager = detectPerPageHeadManager(cwd, framework, originalHtml);
   const wordpress = framework.name === 'WordPress' ? detectWordPressLayout(cwd) ?? { kind: 'theme' as const } : null;
+  const servedDir = servedDirFor(cwd, htmlPath);
+  // A prerender step renders every route from this same file, so it stays a shared template.
+  const sharedShell = framework.metaPattern === 'html-head' && isSharedShell(originalHtml);
+  const fullUrl = url || 'https://example.com';
+  const socialImage = await findSocialImage(cwd, servedDir, url, options.fetch ?? null);
+
+  // Fixes to one file are applied in order, so each is generated against the file as the
+  // fixes before it leave it. Generating every fix against the original is how a second
+  // twitter:card or a duplicate preconnect got in.
+  const contents = new Map<string, string | null>();
+  const current = (file: string): string | null => {
+    if (contents.has(file)) return contents.get(file) ?? null;
+    const full = join(cwd, file);
+    const text = existsSync(full) ? readFileSync(full, 'utf-8') : null;
+    contents.set(file, text);
+    return text;
+  };
+  const repoFiles: string[] = [];
+  listFiles(join(cwd, servedDir), servedDir, repoFiles);
+  // An image the live site serves counts as present even though it is not in the repository.
+  if (socialImage?.source === 'live') repoFiles.push(`${servedDir}${new URL(socialImage.url).pathname.slice(1)}`);
+  let siteOrigin: string | undefined;
+  try {
+    siteOrigin = url ? new URL(url).origin : undefined;
+  } catch {
+    siteOrigin = undefined;
+  }
 
   for (const issue of issues) {
-    const fix = wordpress
-      ? wordpressFix(issue, wordpress, await generateFixForIssue(issue, { cwd, url, framework, htmlPath, htmlContent, headManager }))
-      : await generateFixForIssue(issue, {
+    const context: FixContext = {
       cwd,
       url,
+      fullUrl,
       framework,
       htmlPath,
-      htmlContent,
+      htmlContent: current(htmlPath) ?? '',
       headManager,
-    });
+      servedDir,
+      sharedShell,
+      socialImage: socialImage?.url ?? null,
+      readFile: current,
+    };
+    const generated = await generateFixForIssue(issue, context);
+    const list: (GeneratedFix | null)[] = generated === null ? [] : Array.isArray(generated) ? generated : [generated];
+    // WordPress has fixes of its own for codes the generic fixer does not know.
+    if (wordpress && list.length === 0) list.push(null);
 
-    if (fix && !seenFixCodes.has(fix.issue.code)) {
+    for (const candidate of list) {
+      const fix = wordpress ? wordpressFix(issue, wordpress, candidate) : candidate;
+      if (!fix || seenFixCodes.has(fix.issue.code)) continue;
       seenFixCodes.add(fix.issue.code);
+
+      if (!fix.skipped) {
+        const original = current(fix.file);
+        let next: string | null = null;
+        if (fix.before === null) {
+          if (original !== null) {
+            fix.skipped = true;
+            fix.skipReason = `${fix.file} already exists. RankCLI does not overwrite it; edit it by hand.`;
+          } else {
+            next = fix.after;
+          }
+        } else if (original === null) {
+          fix.skipped = true;
+          fix.skipReason = `${fix.file} not found`;
+        } else if (!original.includes(fix.before)) {
+          fix.skipped = true;
+          fix.skipReason = `The text this fix edits was not found in ${fix.file}`;
+        } else {
+          next = original.replace(fix.before, fix.after);
+        }
+
+        if (next !== null) {
+          const concerns = assessReplacement(fix.file, original, next, {
+            hasPerPageHeadManager: headManager.managed,
+            repoFiles,
+            servedRoot: servedDir,
+            siteOrigin,
+          }).filter((c) => BLOCKING_CONCERNS.has(c.code));
+          if (concerns.length > 0) {
+            fix.skipped = true;
+            fix.skipReason = `Not written, the result failed a safety check: ${describeConcerns(concerns)}`;
+          } else {
+            contents.set(fix.file, next);
+          }
+        }
+      }
       fixes.push(fix);
     }
   }
@@ -166,104 +352,96 @@ function wordpressFix(issue: SEOIssue, layout: WordPressLayout, generic: Generat
 interface FixContext {
   cwd: string;
   url?: string;
+  /** url, or a stand-in when none was given. */
+  fullUrl: string;
   framework: FrameworkInfo;
   htmlPath: string;
+  /** index.html as the fixes generated so far leave it. */
   htmlContent: string;
   headManager: { managed: boolean; manager?: string; reason?: string };
+  /** Directory served at the site root, relative to cwd ('public/' or ''). */
+  servedDir: string;
+  /** index.html is a client-rendered shell that every route serves. */
+  sharedShell: boolean;
+  /** Absolute URL of a share image that exists, or null. */
+  socialImage: string | null;
+  /** A file's current content (after earlier fixes), null when absent. */
+  readFile: (file: string) => string | null;
+}
+
+const SHELL_REASON =
+  'index.html is the single-page app shell that every route serves, so a tag here would apply to every route.';
+
+function noImageReason(servedDir: string): string {
+  return `No share image found. Add a 1200x630 image at ${servedDir}og-image.png and re-run rankcli fix.`;
+}
+
+function siteOriginOf(url: string): string {
+  try {
+    return new URL(url).origin;
+  } catch {
+    return url.replace(/\/$/, '');
+  }
+}
+
+/** The page's own title and description, from its tags; never made up. */
+function pageText(html: string): { title: string | null; description: string | null } {
+  return {
+    title: titleOf(html) || metaContent(html, 'og:title') || metaContent(html, 'twitter:title') || null,
+    description:
+      metaContent(html, 'description') || metaContent(html, 'og:description') || metaContent(html, 'twitter:description') || null,
+  };
+}
+
+function skip(
+  code: string,
+  message: string,
+  severity: string,
+  file: string,
+  reason: string,
+  explanation = reason,
+  after = '',
+): GeneratedFix {
+  return { issue: { code, message, severity }, file, before: null, after, explanation, skipped: true, skipReason: reason };
+}
+
+function edit(code: string, message: string, severity: string, file: string, change: HeadEdit, explanation: string): GeneratedFix {
+  return { issue: { code, message, severity }, file, before: change.before, after: change.after, explanation };
 }
 
 async function generateFixForIssue(
   issue: SEOIssue,
   context: FixContext
-): Promise<GeneratedFix | null> {
-  const { cwd, url, framework, htmlPath, htmlContent } = context;
-  const fullUrl = url || 'https://example.com';
+): Promise<GeneratedFix | GeneratedFix[] | null> {
+  const { cwd, framework, fullUrl } = context;
   const siteName = new URL(fullUrl).hostname.replace('www.', '');
 
-  switch (issue.code) {
-    // Title issues
+  switch (fixCodeFor(issue.code)) {
     case 'MISSING_TITLE':
-    case 'TITLE_MISSING':  // Full audit code
-    case 'TITLE_KEYWORD_MISMATCH':
-    case 'TITLE_H1_KEYWORD_MISMATCH':
-    case 'OUTDATED_YEAR_IN_TITLE':
-      return generateTitleFix(context, siteName);
-
-    // Meta description issues
+      return generateTitleFix(context, issue.code);
     case 'MISSING_META_DESC':
-    case 'META_DESC_MISSING':  // Full audit code
-      return generateMetaDescFix(context, siteName);
-
-    // Canonical issues
+      return generateMetaDescFix(context);
     case 'MISSING_CANONICAL':
-    case 'CANONICAL_MISSING':  // Full audit code
-    case 'CANONICAL_NO_HTTPS_REDIRECT':
       return generateCanonicalFix(context, fullUrl);
-
-    // Viewport issues
     case 'MISSING_VIEWPORT':
-    case 'HTML_NO_VIEWPORT':
-    case 'RESPONSIVE_NO_VIEWPORT':
-    case 'VIEWPORT_MISSING':  // Full audit code
       return generateViewportFix(context);
-
-    // Open Graph issues
     case 'MISSING_OG_TAGS':
-    case 'OG_TITLE_MISSING':
-    case 'OG_DESC_MISSING':
-    case 'OG_DESCRIPTION_MISSING':  // Full audit code
-    case 'OG_IMAGE_MISSING':
-    case 'OG_URL_MISSING':
-    case 'OG_TYPE_MISSING':
       return generateOGFix(context, siteName, fullUrl);
-
-    // Twitter Card issues
     case 'MISSING_TWITTER_CARD':
-    case 'TWITTER_CARD_MISSING':
-    case 'TWITTER_TITLE_MISSING':
-    case 'TWITTER_DESC_MISSING':
-    case 'TWITTER_DESCRIPTION_MISSING':  // Full audit code
-    case 'TWITTER_IMAGE_MISSING':
       return generateTwitterFix(context, siteName);
-
-    // Schema/structured data issues
     case 'MISSING_SCHEMA':
-    case 'SCHEMA_MISSING':  // Full audit code
-    case 'SCHEMA_ORG_MISSING':
-    case 'NO_ORGANIZATION_SCHEMA':
-    case 'NO_ENTITY_SCHEMA':
       return generateSchemaFix(context, siteName, fullUrl);
-
-    // Robots.txt issues
     case 'MISSING_ROBOTS':
-    case 'ROBOTS_TXT_MISSING':  // Full audit code
-    case 'ROBOTS_TXT_WARNINGS':
-    case 'ROBOTS_TXT_INVALID_SYNTAX':
       return generateRobotsFix(context, fullUrl);
-
-    // Sitemap issues
     case 'MISSING_SITEMAP':
-    case 'SITEMAP_MISSING':  // Full audit code
-    case 'BING_SITEMAP_MISSING':
       return generateSitemapFix(context, fullUrl);
-
-    // H1 issues
+    case 'SITEMAP_NOT_IN_ROBOTS':
+      return generateRobotsSitemapLineFix(context, fullUrl, true);
     case 'MISSING_H1':
-    case 'H1_MISSING':  // Full audit code
-    case 'NO_VISIBLE_HEADLINE':
-    case 'H1_MISSING_KEYWORD':
       return await generateH1Fix({ cwd });
-
-    // SPA-specific: add meta management library recommendation
     case 'SPA_NO_META_MANAGEMENT':
-    case 'SPA_WITHOUT_SSR':
-    case 'CLIENT_SIDE_RENDERING':
-      return generateSPAMetaFix(context, framework);
-
-    // Internal links - suggest adding links
+      return generateSPAMetaFix(context, framework, siteName);
     case 'NO_INTERNAL_LINKS':
-    case 'LINKS_NO_INTERNAL':
-    case 'NO_CONTENT_INTERNAL_LINKS':
       return {
         issue: { code: issue.code, message: 'No internal links found', severity: 'warning' },
         file: 'src/components/Footer.tsx',
@@ -274,509 +452,499 @@ async function generateFixForIssue(
         skipped: true,
         skipReason: 'Requires manual content updates - add links to your navigation and content',
       };
-
-    // Preconnect issues
-    case 'GOOGLE_FONTS_NO_PRECONNECT':
     case 'MISSING_PRECONNECT':
       return generatePreconnectFix(context);
-
-    // Favicon/icons
     case 'HTML_NO_FAVICON':
-    case 'HTML_NO_APPLE_TOUCH_ICON':
-    case 'FAVICON_MISSING':  // Full audit code
       return generateFaviconFix(context);
-
-    // Charset/lang
     case 'HTML_NO_CHARSET':
-    case 'HTML_NOT_UTF8':
       return generateCharsetFix(context);
-
     case 'HTML_NO_LANG':
-    case 'LANG_ATTR_MISSING':  // Full audit code
       return generateLangFix(context);
-
-    // AI/LLMs.txt
     case 'AI_NO_LLMS_TXT':
       return generateLlmsTxtFix(context, siteName, fullUrl);
-
     default:
       return null;
   }
 }
 
-function generateTitleFix(context: FixContext, siteName: string): GeneratedFix {
+function generateTitleFix(context: FixContext, code: string): GeneratedFix {
   const { htmlPath, htmlContent, framework } = context;
-
-  if (framework.metaPattern === 'html-head') {
-    // Vite/React - modify index.html
-    const titleTag = `<title>${siteName} - Your Product Tagline</title>`;
-
-    if (htmlContent.includes('<title>')) {
-      // Replace existing title
-      const before = htmlContent.match(/<title>.*?<\/title>/)?.[0] || '';
-      return {
-        issue: { code: 'MISSING_TITLE', message: 'Missing or empty title tag', severity: 'critical' },
-        file: htmlPath,
-        before,
-        after: titleTag,
-        explanation: 'Updated the title tag with a descriptive title',
-      };
-    } else {
-      // Add title after <head>
-      return {
-        issue: { code: 'MISSING_TITLE', message: 'Missing title tag', severity: 'critical' },
-        file: htmlPath,
-        before: '<head>',
-        after: `<head>\n    ${titleTag}`,
-        explanation: 'Added a title tag to the document head',
-      };
-    }
+  const message = 'Missing or weak title tag';
+  const title = titleOf(htmlContent);
+  if (title) {
+    return skip(
+      'MISSING_TITLE', message, 'critical', htmlPath,
+      `The page already has a title ("${title}"). Rewording it is a copy decision, so RankCLI leaves it to you.`,
+    );
   }
-
-  // For other frameworks, provide guidance
-  return {
-    issue: { code: 'MISSING_TITLE', message: 'Missing title tag', severity: 'critical' },
-    file: htmlPath,
-    before: null,
-    after: `<title>${siteName} - Your Product Tagline</title>`,
-    explanation: `Add title using ${framework.name} patterns`,
-  };
+  const source = metaContent(htmlContent, 'og:title');
+  if (framework.metaPattern !== 'html-head' || !source || code !== 'MISSING_TITLE' && code !== 'TITLE_MISSING') {
+    return skip(
+      'MISSING_TITLE', message, 'critical', htmlPath,
+      'Add a <title> that names the product and what it does. RankCLI does not write titles it has no text for.',
+    );
+  }
+  const change = insertAfterHeadEssentials(htmlContent, [`<title>${attr(source)}</title>`]);
+  if (!change) return skip('MISSING_TITLE', message, 'critical', htmlPath, `${htmlPath} has no <head>`);
+  return edit('MISSING_TITLE', 'Missing title tag', 'critical', htmlPath, change, 'Added a <title> using the page\'s og:title');
 }
 
-function generateMetaDescFix(context: FixContext, siteName: string): GeneratedFix {
+function generateMetaDescFix(context: FixContext): GeneratedFix {
   const { htmlPath, htmlContent, framework, headManager } = context;
-  const description = `${siteName} - A brief, compelling description of your product or service. Include key features and benefits.`;
+  const message = 'Missing meta description';
 
   if (headManager.managed) {
-    return {
-      issue: { code: 'MISSING_META_DESC', message: 'Missing meta description', severity: 'critical' },
-      file: htmlPath,
-      before: null,
-      after: `<meta name="description" content="${description}" />`,
-      explanation: `Add meta description in your per-page ${headManager.manager || framework.name} head component instead of ${htmlPath}`,
-      skipped: true,
-      skipReason: headManager.reason,
-    };
+    return skip(
+      'MISSING_META_DESC', message, 'critical', htmlPath, headManager.reason ?? '',
+      `Add the meta description in your per-page ${headManager.manager || framework.name} head component instead of ${htmlPath}`,
+    );
   }
-
-  if (framework.metaPattern === 'html-head') {
-    const metaTag = `<meta name="description" content="${description}" />`;
-
-    if (htmlContent.includes('<title>')) {
-      return {
-        issue: { code: 'MISSING_META_DESC', message: 'Missing meta description', severity: 'critical' },
-        file: htmlPath,
-        before: '</title>',
-        after: `</title>\n    ${metaTag}`,
-        explanation: 'Added meta description after the title tag',
-      };
-    } else {
-      return {
-        issue: { code: 'MISSING_META_DESC', message: 'Missing meta description', severity: 'critical' },
-        file: htmlPath,
-        before: '<head>',
-        after: `<head>\n    ${metaTag}`,
-        explanation: 'Added meta description to the document head',
-      };
-    }
+  if (metaContent(htmlContent, 'description')) {
+    return skip('MISSING_META_DESC', message, 'critical', htmlPath, 'The page already has a meta description.');
   }
-
-  return {
-    issue: { code: 'MISSING_META_DESC', message: 'Missing meta description', severity: 'critical' },
-    file: htmlPath,
-    before: null,
-    after: `<meta name="description" content="${description}" />`,
-    explanation: `Add meta description using ${framework.name} patterns`,
-    skipped: true,
-    skipReason: `Requires framework-specific head update for ${framework.name}`,
-  };
+  const source = metaContent(htmlContent, 'og:description') || metaContent(htmlContent, 'twitter:description');
+  if (framework.metaPattern !== 'html-head' || !source) {
+    return skip(
+      'MISSING_META_DESC', message, 'critical', htmlPath,
+      'Write a meta description of 120 to 160 characters that says what the page offers. RankCLI does not invent page copy.',
+    );
+  }
+  const tag = `<meta name="description" content="${attr(source)}" />`;
+  const titleTag = htmlContent.match(/<title\b[^>]*>[\s\S]*?<\/title>/i)?.[0];
+  const change = (titleTag && insertAfterTag(htmlContent, titleTag, [tag])) || insertBeforeHeadClose(htmlContent, [tag]);
+  if (!change) return skip('MISSING_META_DESC', message, 'critical', htmlPath, `${htmlPath} has no <head>`);
+  return edit('MISSING_META_DESC', message, 'critical', htmlPath, change, 'Added a meta description using the page\'s own Open Graph description');
 }
 
 function generateCanonicalFix(context: FixContext, url: string): GeneratedFix {
-  const { htmlPath, htmlContent, framework, headManager } = context;
-  const canonicalTag = `<link rel="canonical" href="${url}" />`;
+  const { htmlPath, htmlContent, framework, headManager, sharedShell } = context;
+  const canonicalTag = `<link rel="canonical" href="${attr(url)}" />`;
+  const code = 'MISSING_CANONICAL';
+  const message = 'No canonical URL specified';
 
   if (headManager.managed) {
-    return {
-      issue: { code: 'MISSING_CANONICAL', message: 'No canonical URL specified', severity: 'warning' },
-      file: htmlPath,
-      before: null,
-      after: canonicalTag,
-      explanation: `Set per-page canonical URLs in your ${headManager.manager || framework.name} head component instead of ${htmlPath}`,
-      skipped: true,
-      skipReason: headManager.reason,
-    };
+    return skip(
+      code, message, 'warning', htmlPath, headManager.reason ?? '',
+      `Set per-page canonical URLs in your ${headManager.manager || framework.name} head component instead of ${htmlPath}`,
+      canonicalTag,
+    );
   }
 
-  // Check if canonical already exists
-  if (htmlContent.includes('rel="canonical"') || htmlContent.includes("rel='canonical'")) {
-    return {
-      issue: { code: 'MISSING_CANONICAL', message: 'No canonical URL specified', severity: 'warning' },
-      file: htmlPath,
-      before: null,
-      after: canonicalTag,
-      explanation: 'Canonical URL already exists',
-      skipped: true,
-      skipReason: 'Canonical tag already present',
-    };
+  if (/<link\b[^>]*rel=["']canonical["']/i.test(htmlContent)) {
+    return skip(code, message, 'warning', htmlPath, 'Canonical tag already present');
+  }
+
+  if (sharedShell) {
+    const prerender = prerenderTool(context.cwd);
+    return skip(
+      code, message, 'warning', htmlPath,
+      prerender
+        ? `${htmlPath} is the template ${prerender} renders every route from, so a canonical here would be copied into every route and mark each one a copy of the homepage. Set the canonical per route in the head tags each route renders.`
+        : `${SHELL_REASON} A canonical in it would mark every route as a copy of the homepage. Set a canonical for each route instead: from a head manager such as react-helmet-async or @unhead, or by prerendering each route to its own HTML file.`,
+      'Set a per-route canonical from a head manager or prerendered HTML',
+    );
   }
 
   if (framework.metaPattern === 'html-head') {
-    return {
-      issue: { code: 'MISSING_CANONICAL', message: 'No canonical URL specified', severity: 'warning' },
-      file: htmlPath,
-      before: '</head>',
-      after: `    ${canonicalTag}\n  </head>`,
-      explanation: 'Added canonical URL to prevent duplicate content issues',
-    };
+    const change = insertBeforeHeadClose(htmlContent, [canonicalTag]);
+    if (change) return edit(code, message, 'warning', htmlPath, change, 'Added a canonical URL to prevent duplicate content issues');
   }
 
-  return {
-    issue: { code: 'MISSING_CANONICAL', message: 'No canonical URL specified', severity: 'warning' },
-    file: htmlPath,
-    before: null,
-    after: canonicalTag,
-    explanation: `Add canonical URL using ${framework.name} patterns`,
-    skipped: true,
-    skipReason: `Requires framework-specific head update for ${framework.name}`,
-  };
+  return skip(
+    code, message, 'warning', htmlPath,
+    `Requires framework-specific head update for ${framework.name}`,
+    `Add canonical URL using ${framework.name} patterns`,
+    canonicalTag,
+  );
 }
 
 function generateViewportFix(context: FixContext): GeneratedFix {
   const { htmlPath, htmlContent, framework } = context;
   const viewportTag = '<meta name="viewport" content="width=device-width, initial-scale=1.0" />';
+  const message = 'Missing viewport meta tag';
 
-  if (framework.metaPattern === 'html-head' && !htmlContent.includes('viewport')) {
-    return {
-      issue: { code: 'MISSING_VIEWPORT', message: 'Missing viewport meta tag', severity: 'critical' },
-      file: htmlPath,
-      before: '<head>',
-      after: `<head>\n    ${viewportTag}`,
-      explanation: 'Added viewport meta tag for mobile responsiveness',
-    };
+  if (/<meta\b[^>]*name=["']viewport["']/i.test(htmlContent)) {
+    return skip('MISSING_VIEWPORT', message, 'critical', htmlPath, 'The page already has a viewport meta tag.');
   }
+  if (framework.metaPattern === 'html-head') {
+    const change = insertAfterHeadEssentials(htmlContent, [viewportTag]);
+    if (change) return edit('MISSING_VIEWPORT', message, 'critical', htmlPath, change, 'Added viewport meta tag for mobile responsiveness');
+  }
+  return skip(
+    'MISSING_VIEWPORT', message, 'critical', htmlPath,
+    `Add the viewport meta tag using ${framework.name} patterns`, 'Add viewport meta tag for mobile-first indexing', viewportTag,
+  );
+}
 
-  return {
-    issue: { code: 'MISSING_VIEWPORT', message: 'Missing viewport meta tag', severity: 'critical' },
-    file: htmlPath,
-    before: null,
-    after: viewportTag,
-    explanation: 'Add viewport meta tag for mobile-first indexing',
-  };
+/** Where to put new social tags: after the last tag of the same family, else at the end of <head>. */
+function socialInsert(html: string, prefixes: string[], lines: string[]): HeadEdit | null {
+  for (const prefix of prefixes) {
+    const anchor = lastMetaWithPrefix(html, prefix);
+    if (anchor) {
+      const change = insertAfterTag(html, anchor, lines);
+      if (change) return change;
+    }
+  }
+  return insertBeforeHeadClose(html, lines);
+}
+
+function frameworkSuggestion(context: FixContext, siteName: string) {
+  const { htmlContent, fullUrl, framework, socialImage } = context;
+  const text = pageText(htmlContent);
+  return getFrameworkSpecificFix(framework, {
+    siteName,
+    siteUrl: siteOriginOf(fullUrl),
+    title: text.title ?? siteName,
+    description: text.description ?? undefined,
+    image: socialImage ?? undefined,
+  });
 }
 
 function generateOGFix(context: FixContext, siteName: string, url: string): GeneratedFix {
-  const { htmlPath, htmlContent, framework, headManager } = context;
+  const { htmlPath, htmlContent, framework, headManager, sharedShell, socialImage, servedDir } = context;
+  const code = 'MISSING_OG_TAGS';
+  const message = 'Missing Open Graph tags';
 
   if (headManager.managed) {
-    const fwFix = getFrameworkSpecificFix(framework, {
-      siteName,
-      siteUrl: url,
-      title: `${siteName} - Your tagline here`,
-      description: `${siteName} - A compelling description of your product or service.`,
-      image: `${url.replace(/\/$/, '')}/og-image.png`,
-    });
+    const fwFix = frameworkSuggestion(context, siteName);
     return {
-      issue: { code: 'MISSING_OG_TAGS', message: 'Missing Open Graph tags', severity: 'warning' },
-      file: fwFix.file,
-      before: null,
-      after: fwFix.code,
-      explanation: `Add Open Graph tags in your per-page ${headManager.manager || framework.name} head component instead of splicing static tags into ${htmlPath}`,
-      skipped: true,
-      skipReason: headManager.reason,
+      ...skip(
+        code, message, 'warning', fwFix.file, headManager.reason ?? '',
+        `Add Open Graph tags in your per-page ${headManager.manager || framework.name} head component instead of splicing static tags into ${htmlPath}`,
+        fwFix.code,
+      ),
     };
   }
 
-  // Check which OG tags are missing
-  const missingTags: string[] = [];
-  if (!htmlContent.includes('og:image')) {
-    missingTags.push(`<meta property="og:image" content="${url}/og-image.png" />`);
+  const text = pageText(htmlContent);
+  const tags: string[] = [];
+  const notes: string[] = [];
+  const has = (key: string) => metaContent(htmlContent, key) !== null;
+
+  if (!has('og:title')) {
+    if (text.title) tags.push(`<meta property="og:title" content="${attr(text.title)}" />`);
+    else notes.push('og:title left out: the page has no title to use.');
   }
-  if (!htmlContent.includes('og:url')) {
-    missingTags.push(`<meta property="og:url" content="${url}" />`);
+  if (!has('og:description')) {
+    if (text.description) tags.push(`<meta property="og:description" content="${attr(text.description)}" />`);
+    else notes.push('og:description left out: the page has no description to use.');
+  }
+  if (!has('og:type')) tags.push('<meta property="og:type" content="website" />');
+  if (!has('og:image')) {
+    if (socialImage) tags.push(`<meta property="og:image" content="${attr(socialImage)}" />`);
+    else notes.push(noImageReason(servedDir));
+  }
+  if (!has('og:url')) {
+    if (sharedShell) notes.push(`og:url left out: ${SHELL_REASON}`);
+    else tags.push(`<meta property="og:url" content="${attr(url)}" />`);
   }
 
-  if (missingTags.length === 0) {
-    return {
-      issue: { code: 'MISSING_OG_TAGS', message: 'Missing Open Graph tags', severity: 'warning' },
-      file: htmlPath,
-      before: null,
-      after: '',
-      explanation: 'All essential OG tags are present',
-      skipped: true,
-      skipReason: 'OG tags already exist',
-    };
+  if (tags.length === 0) {
+    const reason = notes.length ? notes.join(' ') : 'OG tags already exist';
+    return skip(code, message, 'warning', htmlPath, reason);
   }
-
-  const ogTags = `<!-- RankCLI: Missing OG tags -->\n    ${missingTags.join('\n    ')}`;
-
-  return {
-    issue: { code: 'MISSING_OG_TAGS', message: 'Missing Open Graph tags', severity: 'warning' },
-    file: htmlPath,
-    before: '</head>',
-    after: `    ${ogTags}\n  </head>`,
-    explanation: `Added missing Open Graph meta tags: ${missingTags.length} tag(s)`,
-  };
+  const change = socialInsert(htmlContent, ['og:'], tags);
+  if (!change) return skip(code, message, 'warning', htmlPath, `${htmlPath} has no <head>`);
+  return edit(
+    code, message, 'warning', htmlPath, change,
+    [`Added ${tags.length} Open Graph tag(s) using the page's own title and description.`, ...notes].join(' '),
+  );
 }
 
 function generateTwitterFix(context: FixContext, siteName: string): GeneratedFix {
-  const { htmlPath, framework, headManager, url } = context;
+  const { htmlPath, htmlContent, framework, headManager, socialImage, servedDir, url } = context;
+  const code = 'MISSING_TWITTER_CARD';
+  const message = 'Missing Twitter Card meta tags';
 
   if (headManager.managed) {
-    const fullUrl = url || 'https://example.com';
-    const fwFix = getFrameworkSpecificFix(framework, {
-      siteName,
-      siteUrl: fullUrl,
-      title: `${siteName} - Your tagline here`,
-      description: `${siteName} - A compelling description of your product or service.`,
-      image: `${fullUrl.replace(/\/$/, '')}/og-image.png`,
-    });
-    return {
-      issue: { code: 'MISSING_TWITTER_CARD', message: 'Missing Twitter Card meta tags', severity: 'info' },
-      file: fwFix.file,
-      before: null,
-      after: fwFix.code,
-      explanation: `Add Twitter Card tags in your per-page ${headManager.manager || framework.name} head component instead of splicing static tags into ${htmlPath}`,
-      skipped: true,
-      skipReason: headManager.reason,
-    };
+    const fwFix = frameworkSuggestion(context, siteName);
+    return skip(
+      code, message, 'info', fwFix.file, headManager.reason ?? '',
+      `Add Twitter Card tags in your per-page ${headManager.manager || framework.name} head component instead of splicing static tags into ${htmlPath}`,
+      fwFix.code,
+    );
   }
 
-  const twitterTags = `<!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="${siteName} - Your Product Tagline" />
-    <meta name="twitter:description" content="A compelling description for Twitter sharing." />
-    <meta name="twitter:image" content="/og-image.png" />`;
+  const has = (key: string) => metaContent(htmlContent, key) !== null;
+  const existingImage = metaContent(htmlContent, 'twitter:image') || metaContent(htmlContent, 'og:image');
+  const image = (existingImage && absoluteUrl(existingImage, url)) || socialImage;
+  const title = metaContent(htmlContent, 'og:title') || titleOf(htmlContent);
+  const description = metaContent(htmlContent, 'og:description') || metaContent(htmlContent, 'description');
+  const tags: string[] = [];
+  const notes: string[] = [];
 
-  return {
-    issue: { code: 'MISSING_TWITTER_CARD', message: 'Missing Twitter Card meta tags', severity: 'info' },
-    file: htmlPath,
-    before: '</head>',
-    after: `    ${twitterTags}\n  </head>`,
-    explanation: 'Added Twitter Card meta tags for better X/Twitter sharing',
-  };
+  // Tags already on the page are the site's own choice and stay as they are; only the
+  // missing ones are added, next to them.
+  if (!has('twitter:card')) tags.push(`<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}" />`);
+  if (!has('twitter:title')) {
+    if (title) tags.push(`<meta name="twitter:title" content="${attr(title)}" />`);
+    else notes.push('twitter:title left out: the page has no title to use.');
+  }
+  if (!has('twitter:description')) {
+    if (description) tags.push(`<meta name="twitter:description" content="${attr(description)}" />`);
+    else notes.push('twitter:description left out: the page has no description to use.');
+  }
+  if (!has('twitter:image')) {
+    if (image) tags.push(`<meta name="twitter:image" content="${attr(image)}" />`);
+    else notes.push(noImageReason(servedDir));
+  }
+
+  if (tags.length === 0) {
+    return skip(code, message, 'info', htmlPath, notes.length ? notes.join(' ') : 'Twitter Card tags already exist');
+  }
+  const change = socialInsert(htmlContent, ['twitter:', 'og:'], tags);
+  if (!change) return skip(code, message, 'info', htmlPath, `${htmlPath} has no <head>`);
+  return edit(
+    code, message, 'info', htmlPath, change,
+    [`Added ${tags.length} Twitter Card tag(s) using the page's own title and description; existing tags are unchanged.`, ...notes].join(' '),
+  );
 }
 
 function generateSchemaFix(context: FixContext, siteName: string, url: string): GeneratedFix {
-  const { htmlPath, htmlContent, framework, headManager } = context;
+  const { htmlPath, htmlContent, framework, headManager, sharedShell } = context;
+  const code = 'MISSING_SCHEMA';
+  const message = 'No JSON-LD structured data found';
 
   // Shared with the deterministic fixer via pageSchemaGraph so both paths emit the same
   // thing (rankcli #20). The Organization matters: NO_ORGANIZATION_SCHEMA and
   // NO_ENTITY_SCHEMA are dispatched here, and neither is satisfied by a WebSite or
   // WebPage alone.
-  const $ = cheerio.load(htmlContent || '');
-  const title = $('title').first().text().trim();
-  const description = ($('meta[name="description"]').attr('content') || '').trim();
-  let origin = url;
-  try {
-    origin = new URL(url).origin;
-  } catch {
-    // keep the url as given
-  }
-
+  const text = pageText(htmlContent);
+  const origin = siteOriginOf(url);
   const graph = pageSchemaGraph({
     siteName,
     siteUrl: origin,
-    pageUrl: url,
-    pageTitle: title,
-    description,
+    // A shell serves every route, so it can only describe the site, not one page.
+    pageUrl: sharedShell ? origin : url,
+    pageTitle: titleOf(htmlContent),
+    description: text.description,
   });
   const types = graph.map(node => node['@type']).join(' + ');
-
-  const schemaScript = `<script type="application/ld+json">
-${JSON.stringify(graph, null, 2)}
-    </script>`;
+  const json = JSON.stringify(graph, null, 2).split('\n');
 
   if (headManager.managed) {
-    return {
-      issue: { code: 'MISSING_SCHEMA', message: 'No JSON-LD structured data found', severity: 'warning' },
-      file: htmlPath,
-      before: null,
-      after: schemaScript,
-      explanation: `Emit ${types} JSON-LD from your per-page ${headManager.manager || framework.name} head component instead of splicing static JSON-LD into ${htmlPath}`,
-      skipped: true,
-      skipReason: headManager.reason,
-    };
+    return skip(
+      code, message, 'warning', htmlPath, headManager.reason ?? '',
+      `Emit ${types} JSON-LD from your per-page ${headManager.manager || framework.name} head component instead of splicing static JSON-LD into ${htmlPath}`,
+      ['<script type="application/ld+json">', ...json, '</script>'].join('\n'),
+    );
+  }
+  if (htmlContent.includes('application/ld+json')) {
+    return skip(code, message, 'warning', htmlPath, 'The page already has JSON-LD. Merging structured data is left to you.');
   }
 
-  return {
-    issue: { code: 'MISSING_SCHEMA', message: 'No JSON-LD structured data found', severity: 'warning' },
-    file: htmlPath,
-    before: '</head>',
-    after: `    ${schemaScript}\n  </head>`,
-    explanation: `Added ${types} JSON-LD built from the page's own title and description`,
-  };
+  const step = headChildIndent(htmlContent).includes('\t') ? '\t' : '  ';
+  const change = insertBeforeHeadClose(htmlContent, [
+    '<script type="application/ld+json">',
+    ...json.map((line) => `${step}${line}`),
+    '</script>',
+  ]);
+  if (!change) return skip(code, message, 'warning', htmlPath, `${htmlPath} has no <head>`);
+  return edit(code, message, 'warning', htmlPath, change, `Added ${types} JSON-LD built from the page's own title and description`);
 }
 
 function generateRobotsFix(context: FixContext, url: string): GeneratedFix {
+  const file = `${context.servedDir}robots.txt`;
+  const origin = siteOriginOf(url);
+  if (context.readFile(file) !== null) {
+    return skip(
+      'MISSING_ROBOTS', 'robots.txt needs attention', 'warning', file,
+      `${file} already exists. RankCLI does not overwrite it; fix the rules the audit names by hand.`,
+    );
+  }
   const robotsTxt = `# robots.txt for ${new URL(url).hostname}
 User-agent: *
 Allow: /
 
 # Sitemap
-Sitemap: ${url}/sitemap.xml`;
+Sitemap: ${origin}/sitemap.xml
+`;
 
   return {
     issue: { code: 'MISSING_ROBOTS', message: 'No robots.txt file found', severity: 'warning' },
-    file: 'public/robots.txt',
+    file,
     before: null,
     after: robotsTxt,
     explanation: 'Created robots.txt to provide crawling instructions to search engines',
   };
 }
 
-function generateSitemapFix(context: FixContext, url: string): GeneratedFix {
-  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>${url}</loc>
-    <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>
-    <priority>1.0</priority>
-  </url>
-</urlset>`;
-
+/** Add a Sitemap: line to an existing robots.txt that has none. */
+function generateRobotsSitemapLineFix(context: FixContext, url: string, standalone: boolean): GeneratedFix | null {
+  const file = `${context.servedDir}robots.txt`;
+  const robots = context.readFile(file);
+  const code = 'SITEMAP_NOT_IN_ROBOTS';
+  const message = 'robots.txt does not list the sitemap';
+  if (robots === null) {
+    return standalone ? skip(code, message, 'info', file, `${file} does not exist yet.`) : null;
+  }
+  if (/^\s*sitemap\s*:/im.test(robots)) {
+    return standalone ? skip(code, message, 'info', file, `${file} already has a Sitemap line.`) : null;
+  }
+  const line = `Sitemap: ${siteOriginOf(url)}/sitemap.xml`;
+  const trimmed = robots.replace(/\s+$/, '');
   return {
-    issue: { code: 'MISSING_SITEMAP', message: 'No sitemap.xml found', severity: 'warning' },
-    file: 'public/sitemap.xml',
-    before: null,
-    after: sitemap,
-    explanation: 'Created sitemap.xml to help search engines discover all pages',
+    issue: { code, message, severity: 'info' },
+    file,
+    before: robots,
+    after: `${trimmed}${trimmed ? '\n\n' : ''}${line}\n`,
+    explanation: `Added "${line}" to ${file} so crawlers find the sitemap`,
   };
 }
 
-function generateSPAMetaFix(context: FixContext, framework: FrameworkInfo): GeneratedFix {
-  const { url } = context;
-  const fullUrl = url || 'https://example.com';
-  const siteName = new URL(fullUrl).hostname.replace('www.', '').split('.')[0];
-  const capitalizedName = siteName.charAt(0).toUpperCase() + siteName.slice(1);
-  
-  const generatedCode = getFrameworkSpecificFix(framework, {
-    siteName: capitalizedName,
-    siteUrl: fullUrl,
-    title: `${capitalizedName} - Your tagline here`,
-    description: `${capitalizedName} - A compelling description of your product or service.`,
-    image: `${fullUrl}/og-image.png`,
-  });
+function generateSitemapFix(context: FixContext, url: string): GeneratedFix[] {
+  const file = `${context.servedDir}sitemap.xml`;
+  const code = 'MISSING_SITEMAP';
+  const message = 'No sitemap.xml found';
+  if (context.readFile(file) !== null) {
+    return [skip(code, message, 'warning', file, `${file} already exists. RankCLI does not overwrite it.`)];
+  }
+  const origin = siteOriginOf(url);
+  const routes = discoverStaticRoutes(context.cwd);
+  const today = new Date().toISOString().split('T')[0];
+  const entries = routes
+    .map((route) => `  <url>
+    <loc>${route === '/' ? `${origin}/` : `${origin}${route}`}</loc>
+    <lastmod>${today}</lastmod>
+  </url>`)
+    .join('\n');
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${entries}
+</urlset>
+`;
 
-  const installInstructions = generatedCode.installCommands 
-    ? `\n\nInstall: ${generatedCode.installCommands.join(' && ')}`
-    : '';
+  const fixes: GeneratedFix[] = [{
+    issue: { code, message, severity: 'warning' },
+    file,
+    before: null,
+    after: sitemap,
+    explanation: routes.length > 1
+      ? `Created sitemap.xml with ${routes.length} public routes found in the app's router. Routes with parameters, login-only routes and account pages are left out.`
+      : 'Created sitemap.xml with the homepage. Add your other public pages to it.',
+  }];
+  const robotsLine = generateRobotsSitemapLineFix(context, url, false);
+  if (robotsLine) fixes.push(robotsLine);
+  return fixes;
+}
+
+function generateSPAMetaFix(context: FixContext, framework: FrameworkInfo, siteName: string): GeneratedFix {
+  const { cwd, headManager } = context;
+  const code = 'SPA_NO_META_MANAGEMENT';
+  const message = 'SPA without dynamic meta tag management';
+  const generatedCode = frameworkSuggestion(context, siteName);
+  const prerender = prerenderTool(cwd);
+  const install = generatedCode.installCommands?.join(' && ');
+
+  if (headManager.managed) {
+    return skip(
+      code, message, 'warning', generatedCode.file,
+      `The project already uses ${headManager.manager} for per-page tags.${prerender ? '' : ' Crawlers that do not run JavaScript still see only index.html; prerendering each route fixes that.'}`,
+    );
+  }
+
+  const missing = missingImports(generatedCode.code, readPackageDeps(cwd));
+  if (missing.length > 0) {
+    return skip(
+      code, message, 'warning', generatedCode.file,
+      `Not written: ${generatedCode.file} would import ${missing.join(', ')}, which package.json does not list, so it would not compile. Install it first${install ? ` (${install})` : ''}, then re-run rankcli fix.`,
+      generatedCode.explanation,
+      generatedCode.code,
+    );
+  }
 
   return {
-    issue: { code: 'SPA_NO_META_MANAGEMENT', message: 'SPA without dynamic meta tag management', severity: 'warning' },
+    issue: { code, message, severity: 'warning' },
     file: generatedCode.file,
     before: null,
     after: generatedCode.code,
-    explanation: generatedCode.explanation + installInstructions,
+    explanation: generatedCode.explanation,
   };
 }
 
 function generatePreconnectFix(context: FixContext): GeneratedFix {
-  const { htmlPath, htmlContent } = context;
+  const { htmlPath, htmlContent, url } = context;
+  const code = 'MISSING_PRECONNECT';
+  const message = 'Missing preconnect hints';
+  const hinted = hintedOrigins(htmlContent);
+  const origins = thirdPartyOrigins(htmlContent, url ? siteOriginOf(url) : undefined).filter((o) => !hinted.has(o));
 
-  const preconnects = `<!-- Preconnect to external origins -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />`;
-
-  return {
-    issue: { code: 'MISSING_PRECONNECT', message: 'Missing preconnect hints', severity: 'info' },
-    file: htmlPath,
-    before: '<head>',
-    after: `<head>\n    ${preconnects}`,
-    explanation: 'Added preconnect hints to speed up loading of external resources',
-  };
+  if (origins.length === 0) {
+    return skip(code, message, 'info', htmlPath, `Every third-party origin ${htmlPath} loads from already has a preconnect hint.`);
+  }
+  const change = insertAfterHeadEssentials(htmlContent, origins.map(preconnectTag));
+  if (!change) return skip(code, message, 'info', htmlPath, `${htmlPath} has no <head>`);
+  return edit(code, message, 'info', htmlPath, change, `Added preconnect hints for ${origins.join(', ')}`);
 }
 
 function generateFaviconFix(context: FixContext): GeneratedFix {
-  const { htmlPath } = context;
-
-  const faviconTags = `<!-- Favicons -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />`;
-
-  return {
-    issue: { code: 'HTML_NO_FAVICON', message: 'Missing favicon', severity: 'info' },
-    file: htmlPath,
-    before: '<head>',
-    after: `<head>\n    ${faviconTags}`,
-    explanation: 'Added favicon links. Create favicon files in public/ directory.',
-  };
+  const { htmlPath, htmlContent, servedDir, readFile, cwd } = context;
+  const code = 'HTML_NO_FAVICON';
+  const message = 'Missing favicon';
+  const exists = (name: string) => readFile(`${servedDir}${name}`) !== null || existsSync(join(cwd, servedDir, name));
+  const tags: string[] = [];
+  if (!/<link\b[^>]*rel=["'](?:shortcut )?icon["']/i.test(htmlContent)) {
+    if (exists('favicon.svg')) tags.push('<link rel="icon" type="image/svg+xml" href="/favicon.svg" />');
+    else if (exists('favicon.ico')) tags.push('<link rel="icon" href="/favicon.ico" sizes="any" />');
+    else if (exists('favicon.png')) tags.push('<link rel="icon" type="image/png" href="/favicon.png" />');
+  }
+  if (!/<link\b[^>]*rel=["']apple-touch-icon["']/i.test(htmlContent) && exists('apple-touch-icon.png')) {
+    tags.push('<link rel="apple-touch-icon" href="/apple-touch-icon.png" />');
+  }
+  if (tags.length === 0) {
+    return skip(
+      code, message, 'info', htmlPath,
+      `No icon file to link. Add ${servedDir}favicon.svg (or favicon.ico) and ${servedDir}apple-touch-icon.png (180x180), then re-run rankcli fix.`,
+    );
+  }
+  const change = insertBeforeHeadClose(htmlContent, tags);
+  if (!change) return skip(code, message, 'info', htmlPath, `${htmlPath} has no <head>`);
+  return edit(code, message, 'info', htmlPath, change, 'Linked the icon files already in the served directory');
 }
 
 function generateCharsetFix(context: FixContext): GeneratedFix {
   const { htmlPath, htmlContent } = context;
 
-  if (htmlContent.includes('charset')) {
-    return {
-      issue: { code: 'HTML_NO_CHARSET', message: 'Missing charset', severity: 'warning' },
-      file: htmlPath,
-      before: null,
-      after: '<meta charset="UTF-8" />',
-      skipped: true,
-      skipReason: 'Charset already defined',
-      explanation: 'Charset is already present',
-    };
+  if (/<meta\b[^>]*charset/i.test(htmlContent)) {
+    return skip('HTML_NO_CHARSET', 'Missing charset', 'warning', htmlPath, 'Charset already defined', 'Charset is already present');
   }
-
-  return {
-    issue: { code: 'HTML_NO_CHARSET', message: 'Missing charset declaration', severity: 'warning' },
-    file: htmlPath,
-    before: '<head>',
-    after: '<head>\n    <meta charset="UTF-8" />',
-    explanation: 'Added UTF-8 charset declaration as first element in head',
-  };
+  const open = htmlContent.match(/<head\b[^>]*>/i)?.[0];
+  const change = open ? insertAfterTag(htmlContent, open, ['<meta charset="UTF-8" />']) : null;
+  if (!change) return skip('HTML_NO_CHARSET', 'Missing charset declaration', 'warning', htmlPath, `${htmlPath} has no <head>`);
+  return edit('HTML_NO_CHARSET', 'Missing charset declaration', 'warning', htmlPath, change, 'Added UTF-8 charset declaration as first element in head');
 }
 
 function generateLangFix(context: FixContext): GeneratedFix {
   const { htmlPath, htmlContent } = context;
-
-  if (htmlContent.includes('<html') && !htmlContent.includes('lang=')) {
-    return {
-      issue: { code: 'HTML_NO_LANG', message: 'Missing lang attribute', severity: 'warning' },
-      file: htmlPath,
-      before: '<html>',
-      after: '<html lang="en">',
-      explanation: 'Added lang attribute for accessibility and SEO',
-    };
+  const htmlTag = htmlContent.match(/<html\b[^>]*>/i)?.[0];
+  if (!htmlTag || /\blang\s*=/i.test(htmlTag)) {
+    return skip('HTML_NO_LANG', 'Missing lang attribute', 'warning', htmlPath, htmlTag ? 'The <html> tag already has a lang attribute.' : `${htmlPath} has no <html> tag`);
   }
-
   return {
     issue: { code: 'HTML_NO_LANG', message: 'Missing lang attribute', severity: 'warning' },
     file: htmlPath,
-    before: '<html',
-    after: '<html lang="en"',
-    explanation: 'Added lang attribute for accessibility and SEO',
+    before: htmlTag,
+    after: htmlTag.replace(/^<html\b/i, '<html lang="en"'),
+    explanation: 'Added lang="en" to the <html> tag. Change it if the site is not in English.',
   };
 }
 
 function generateLlmsTxtFix(context: FixContext, siteName: string, url: string): GeneratedFix {
-  const llmsTxt = `# ${siteName}
-> ${siteName} - A brief description of your product/service
-
-## About
-${siteName} is... [Add your description here]
-
-## Features
-- Feature 1
-- Feature 2
-- Feature 3
-
-## Links
-- Homepage: ${url}
-- Documentation: ${url}/docs
-- API: ${url}/api
-
-## Contact
-- Email: hello@${new URL(url).hostname}
-`;
-
+  const file = `${context.servedDir}llms.txt`;
+  const code = 'AI_NO_LLMS_TXT';
+  const message = 'No llms.txt file for AI crawlers';
+  if (context.readFile(file) !== null) {
+    return skip(code, message, 'info', file, `${file} already exists. RankCLI does not overwrite it.`);
+  }
+  const origin = siteOriginOf(url);
+  const pages = discoverStaticRoutes(context.cwd).map((route) => (route === '/' ? `${origin}/` : `${origin}${route}`));
+  const description = pageText(context.htmlContent).description;
   return {
-    issue: { code: 'AI_NO_LLMS_TXT', message: 'No llms.txt file for AI crawlers', severity: 'info' },
-    file: 'public/llms.txt',
+    issue: { code, message, severity: 'info' },
+    file,
     before: null,
-    after: llmsTxt,
-    explanation: 'Created llms.txt to help AI systems understand your site. Customize the content.',
+    after: llmsTxt(siteName, origin, description, pages),
+    explanation: 'Created llms.txt from the page\'s own description and the public routes in the app\'s router. Add a line on what each page covers.',
   };
 }
 
@@ -803,7 +971,11 @@ export async function applyFixes(
         continue;
       }
 
-      if (fix.before === null) {
+      if (fix.before === null && existsSync(filePath)) {
+        // A fix that creates a file never replaces one: robots.txt, sitemap.xml and
+        // components are the site's own once they exist.
+        skipped.push({ ...fix, skipped: true, skipReason: `${fix.file} already exists` });
+      } else if (fix.before === null) {
         // Create new file
         const dir = join(cwd, fix.file.split('/').slice(0, -1).join('/'));
         if (dir !== cwd && !existsSync(dir)) {

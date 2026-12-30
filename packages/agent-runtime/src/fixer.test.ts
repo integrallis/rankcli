@@ -79,7 +79,8 @@ describe('generateFixes', () => {
 
       const fixes = await generateFixes([issue('OG_IMAGE_MISSING', 'Missing og:image')], {
         cwd: dir,
-        url: 'https://example.com',
+        // Not example.com: the safety check refuses a placeholder domain in written tags.
+        url: 'https://plain-site.dev',
         framework: { name: 'Static HTML', metaPattern: 'html-head' },
       });
 

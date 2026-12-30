@@ -140,6 +140,7 @@ export async function apply(options: ApplyOptions): Promise<void> {
     cwd,
     url,
     framework,
+    fetch: globalThis.fetch?.bind(globalThis),
   });
 
   const actionableFixes = fixes.filter(f => !f.skipped);

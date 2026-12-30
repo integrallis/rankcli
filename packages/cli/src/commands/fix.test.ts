@@ -73,6 +73,15 @@ vi.mock('@rankcli/agent-runtime', () => ({
     success: true,
     data: { name: 'Vite', metaPattern: 'html-head' },
   })),
+  // The real table lives in the runtime (FIX_FAMILIES); two families are enough here.
+  fixCodeAliases: vi.fn((code: string) => {
+    const families = [
+      ['MISSING_TITLE', 'TITLE_MISSING'],
+      ['MISSING_META_DESC', 'META_DESC_MISSING'],
+      ['MISSING_SITEMAP', 'SITEMAP_MISSING'],
+    ];
+    return families.find(f => f.includes(code.toUpperCase())) ?? [code.toUpperCase()];
+  }),
 }));
 
 // Import after mocks
@@ -233,7 +242,64 @@ describe('rankcli fix command', () => {
       });
 
       expect(result.success).toBe(true);
-      // The mock returns issues and generateFixes is called with filtered issues
+      const runtime = await import('@rankcli/agent-runtime');
+      const passed = vi.mocked(runtime.generateFixes).mock.calls[0][0];
+      expect(passed.map(i => i.code)).toEqual(['TITLE_MISSING']);
+    });
+
+    it('accepts the fix codes a dry run prints, not only audit codes', async () => {
+      const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+      try {
+        await fix({ url: 'https://example.com', only: ['MISSING_META_DESC'], dryRun: true, output: 'json' });
+        const runtime = await import('@rankcli/agent-runtime');
+        const passed = vi.mocked(runtime.generateFixes).mock.calls[0][0];
+        expect(passed.map(i => i.code)).toEqual(['META_DESC_MISSING']);
+        expect(err).not.toHaveBeenCalled();
+      } finally {
+        err.mockRestore();
+      }
+    });
+
+    it('says on stderr when an --only code matches nothing', async () => {
+      const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+      try {
+        await fix({ url: 'https://example.com', only: ['MISSING_TITLE', 'MISSING_SITEMAP'], dryRun: true, output: 'json' });
+        expect(err).toHaveBeenCalledTimes(1);
+        expect(String(err.mock.calls[0][0])).toContain('--only MISSING_SITEMAP matched no issue');
+      } finally {
+        err.mockRestore();
+      }
+    });
+  });
+
+  describe('dry run JSON', () => {
+    it('includes the proposed change so it can be reviewed', async () => {
+      const runtime = await import('@rankcli/agent-runtime');
+      vi.mocked(runtime.generateFixes).mockResolvedValueOnce([
+        {
+          issue: { code: 'MISSING_PRECONNECT', severity: 'info', message: 'Missing preconnect hints' },
+          file: 'index.html',
+          before: '<meta charset="UTF-8" />',
+          after: '<meta charset="UTF-8" />\n    <link rel="preconnect" href="https://cdn.test" />',
+          explanation: 'Added preconnect hints for https://cdn.test',
+        },
+        {
+          issue: { code: 'MISSING_SITEMAP', severity: 'warning', message: 'No sitemap.xml found' },
+          file: 'public/sitemap.xml',
+          before: null,
+          after: '<urlset></urlset>',
+          explanation: 'Created sitemap.xml',
+        },
+      ]);
+      const result = await fix({ url: 'https://example.com', dryRun: true, output: 'json' });
+      const out = JSON.parse(result.json!);
+      expect(out.fixes[0]).toMatchObject({
+        code: 'MISSING_PRECONNECT',
+        before: '<meta charset="UTF-8" />',
+        after: expect.stringContaining('preconnect'),
+        explanation: expect.stringContaining('cdn.test'),
+      });
+      expect(out.fixes[1]).toMatchObject({ file: 'public/sitemap.xml', newFile: true, content: '<urlset></urlset>' });
     });
   });
 });

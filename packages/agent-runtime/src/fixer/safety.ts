@@ -167,6 +167,10 @@ const PLACEHOLDERS: { pattern: RegExp; what: string }[] = [
   { pattern: /\b(yourdomain|your-domain|example)\.(com|org|net)\b/i, what: 'a placeholder domain' },
   { pattern: /\blorem ipsum\b/i, what: 'lorem ipsum' },
   { pattern: /\bXXX-XXX-XXXX\b/i, what: 'an unfilled phone template' },
+  { pattern: /\byour (product )?tagline\b/i, what: 'a "Your tagline" placeholder' },
+  { pattern: /\ba (brief, )?compelling description\b/i, what: 'a "compelling description" placeholder' },
+  { pattern: /\[add your [^\]]*\]/i, what: 'an "[Add your ...]" placeholder' },
+  { pattern: /^- Feature \d+$/m, what: 'a "Feature 1" placeholder list' },
 ];
 
 /**
@@ -217,7 +221,7 @@ function inventedFacts(original: string | null, replacement: string): string[] {
 }
 
 /** An SPA shell: one file that serves many routes. */
-function isSharedShell(html: string): boolean {
+export function isSharedShell(html: string): boolean {
   return /<div[^>]+id=["'](root|app|__next|__nuxt)["']/i.test(html);
 }
 
