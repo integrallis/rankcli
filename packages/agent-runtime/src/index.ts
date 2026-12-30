@@ -32,7 +32,7 @@ export { executeAgent, runDirectAnalysis } from './executor.js';
 export type { ExecuteOptions, ExecutionResult } from './executor.js';
 
 // Fix generator
-export { generateFixes, applyFixes } from './fixer.js';
+export { generateFixes, applyFixes, fixCodeFor, fixCodeAliases, FIX_FAMILIES } from './fixer.js';
 export type { FixGeneratorOptions, GeneratedFix } from './fixer.js';
 export * from './fixer/framework-fixes.js';
 export { buildDeterministicFixes } from './fixer/deterministic.js';

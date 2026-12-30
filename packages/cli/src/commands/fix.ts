@@ -4,6 +4,7 @@ import {
   generateFixes,
   applyFixes,
   detectFramework,
+  fixCodeAliases,
   type SEOAnalysisResult,
   type GeneratedFix,
   type FrameworkInfo,
@@ -135,6 +136,43 @@ async function executeGitCommit(
   }
 }
 
+/**
+ * Keep the issues --only names, by audit code or fix code. Returns the codes that matched
+ * nothing, so a typo or a code with no open issue is reported instead of silently fixing
+ * nothing.
+ */
+export function filterByOnly<T extends { code: string }>(
+  issues: T[],
+  only: string[],
+): { issues: T[]; unmatched: string[] } {
+  const wanted = only.map(c => c.trim()).filter(Boolean);
+  const families = wanted.map(code => new Set(fixCodeAliases(code).map(c => c.toUpperCase())));
+  const kept = issues.filter(i => families.some(family => family.has(i.code.toUpperCase())));
+  const unmatched = wanted.filter((_, n) => !issues.some(i => families[n].has(i.code.toUpperCase())));
+  return { issues: kept, unmatched };
+}
+
+/**
+ * One fix in JSON output, with the change itself so a dry run can be reviewed: for an edit,
+ * the text replaced (`before`) and its replacement (`after`); for a new file, its content
+ * (`content`, with `newFile: true`).
+ */
+export function fixJson(f: GeneratedFix, applied?: boolean): Record<string, unknown> {
+  const change = f.before === null
+    ? { newFile: true, content: f.after }
+    : { before: f.before, after: f.after };
+  return {
+    code: f.issue.code,
+    message: f.issue.message,
+    file: f.file,
+    ...(applied !== undefined && { applied }),
+    skipped: f.skipped,
+    skipReason: f.skipReason,
+    explanation: f.explanation,
+    ...(f.skipped ? (f.after ? { suggestion: f.after } : {}) : change),
+  };
+}
+
 function truncate(str: string, maxLen: number): string {
   const oneLine = str.replace(/\n/g, ' ').trim();
   if (oneLine.length <= maxLen) return oneLine;
@@ -178,14 +216,7 @@ export async function fix(options: FixOptions): Promise<FixResult> {
       success: result.success,
       ...(result.error && { error: result.error }),
       dryRun: !!result.dryRun,
-      fixes: (result.fixes || []).map(f => ({
-        code: f.issue.code,
-        message: f.issue.message,
-        file: f.file,
-        applied: !!f.applied,
-        skipped: f.skipped,
-        skipReason: f.skipReason,
-      })),
+      fixes: (result.fixes || []).map(f => fixJson(f, !!f.applied)),
       appliedCount: result.appliedCount ?? 0,
       skippedCount: result.skippedCount ?? 0,
       ...(result.durationMs !== undefined && { durationMs: result.durationMs }),
@@ -274,11 +305,15 @@ async function runFix(options: FixOptions): Promise<FixResult> {
     console.log(`   Issues found: ${issues.length}`);
   }
 
-  // Filter issues if --only flag is used
+  // Filter issues if --only flag is used. Audit codes (SITEMAP_MISSING) and the fix codes a
+  // dry run prints (MISSING_SITEMAP) both work: each names the same fix.
   if (options.only && options.only.length > 0) {
-    const onlyCodes = new Set(options.only.map(c => c.toUpperCase()));
-    issues = issues.filter(i => onlyCodes.has(i.code.toUpperCase()));
-    
+    const filtered = filterByOnly(issues, options.only);
+    issues = filtered.issues;
+    if (filtered.unmatched.length > 0) {
+      console.error(`rankcli fix: --only ${filtered.unmatched.join(', ')} matched no issue on ${url}. Codes from \`rankcli audit\` and from \`rankcli fix --dry-run\` both work.`);
+    }
+
     if (options.output !== 'json') {
       console.log(chalk.dim(`   Filtered to ${issues.length} issue(s) matching: ${options.only.join(', ')}`));
     }
@@ -286,7 +321,9 @@ async function runFix(options: FixOptions): Promise<FixResult> {
 
   if (issues.length === 0) {
     if (options.output !== 'json') {
-      console.log('\n✅ No issues found! Your site looks great.\n');
+      console.log(options.only?.length
+        ? '\nNothing to fix: no open issue matches --only.\n'
+        : '\n✅ No issues found! Your site looks great.\n');
     }
     return {
       success: true,
@@ -306,6 +343,8 @@ async function runFix(options: FixOptions): Promise<FixResult> {
     cwd,
     url,
     framework,
+    // Lets the fixer confirm a share image exists on the live site before pointing a tag at it.
+    fetch: globalThis.fetch?.bind(globalThis),
   });
 
   const actionableFixes = fixes.filter(f => !f.skipped);
@@ -343,13 +382,7 @@ async function runFix(options: FixOptions): Promise<FixResult> {
       result.json = JSON.stringify({
         url,
         dryRun: true,
-        fixes: fixes.map(f => ({
-          code: f.issue.code,
-          message: f.issue.message,
-          file: f.file,
-          skipped: f.skipped,
-          skipReason: f.skipReason,
-        })),
+        fixes: fixes.map(f => fixJson(f)),
         appliedCount: 0,
         skippedCount: skippedFixes.length,
         durationMs: result.durationMs,
@@ -507,14 +540,7 @@ async function runFix(options: FixOptions): Promise<FixResult> {
   if (options.output === 'json') {
     result.json = JSON.stringify({
       url,
-      fixes: fixes.map(f => ({
-        code: f.issue.code,
-        message: f.issue.message,
-        file: f.file,
-        applied: f.applied,
-        skipped: f.skipped,
-        skipReason: f.skipReason,
-      })),
+      fixes: fixes.map(f => fixJson(f, applied.some(a => a.issue.code === f.issue.code && a.file === f.file))),
       appliedCount: applied.length,
       skippedCount: skipped.length,
       durationMs: result.durationMs,

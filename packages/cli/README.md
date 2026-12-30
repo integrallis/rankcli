@@ -108,6 +108,10 @@ rankcli fix --url https://mysite.com --auto      # apply
 
 `fix` and `apply` run the same audit as `rankcli audit`, so all three report the same score for a URL. RankCLI detects 32 frameworks and has fix recipes for 11 of them (React, Next.js, Vue, Nuxt, Angular, SvelteKit, Astro, Django, Rails, Laravel, WordPress); on the others the fixes are shown for you to apply by hand.
 
+`--only` takes the codes `rankcli audit` prints (`SITEMAP_MISSING`) or the ones a dry run prints (`MISSING_SITEMAP`). A code that matches nothing is reported on stderr. `fix --dry-run -o json` includes each proposed change: `before` and `after` for an edit, `content` for a new file.
+
+Some fixes are skipped. RankCLI says why when it has no real text or image to use, or when a generated file would import a package the project lacks. On a single-page app whose index.html serves every route, the canonical and og:url stay out of that file.
+
 ### 📊 Deep Analyzers
 
 | Analyzer | What It Does |

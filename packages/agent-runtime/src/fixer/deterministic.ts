@@ -91,7 +91,7 @@ ${entries}
 
 // llms.txt (llmstxt.org): what the site is and where to read it, for AI assistants. Only
 // the facts we hold - no invented feature list, no invented description.
-function llmsTxt(siteName: string, siteUrl: string, description: string | null | undefined, pages: string[]): string {
+export function llmsTxt(siteName: string, siteUrl: string, description: string | null | undefined, pages: string[]): string {
   const base = siteUrl.replace(/\/$/, '');
   const trim = (url: string) => url.replace(/\/$/, '');
   const links = pages
