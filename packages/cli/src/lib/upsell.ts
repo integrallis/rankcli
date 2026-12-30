@@ -66,14 +66,41 @@ interface UpsellContext {
 
 /** The signup page with the audited site pre-filled and the CLI named as the source. */
 export function signupUrl(site?: string): string {
-  let origin: string | undefined;
+  const origin = publicOrigin(site);
+  return `${WEB_APP_URL}/signup?${origin ? `site=${encodeURIComponent(origin)}&` : ''}utm_source=cli&utm_medium=audit`;
+}
+
+/** A public http(s) origin, or undefined for a dev server, a private address or a bad URL. */
+function publicOrigin(site?: string): string | undefined {
   try {
     const u = site ? new URL(site) : undefined;
-    if (u && /^https?:$/.test(u.protocol) && u.hostname.includes('.') && !/^(localhost|127\.|10\.|192\.168\.)/.test(u.hostname)) origin = u.origin;
+    if (u && /^https?:$/.test(u.protocol) && u.hostname.includes('.') && !/^(localhost|127\.|10\.|192\.168\.)/.test(u.hostname)) return u.origin;
   } catch {
-    origin = undefined;
+    return undefined;
   }
-  return `${WEB_APP_URL}/signup?${origin ? `site=${encodeURIComponent(origin)}&` : ''}utm_source=cli&utm_medium=audit`;
+  return undefined;
+}
+
+export interface WatchHintContext {
+  /** The audited URL. */
+  site?: string;
+  /** A build directory was audited instead of the live site. */
+  dir?: boolean;
+  /** Where the hint would be printed: a person at a terminal, or not. */
+  isTTY?: boolean;
+  env?: Record<string, string | undefined>;
+}
+
+/**
+ * One line pointing at the email-only watch page, for a person who audited a live site:
+ * not for a build directory, a dev server, CI, piped output, or with RANKCLI_NO_HINTS=1.
+ */
+export function watchHintLine(ctx: WatchHintContext): string | null {
+  const env = ctx.env ?? process.env;
+  if (ctx.dir || !ctx.isTTY || env.CI || env.RANKCLI_NO_HINTS === '1') return null;
+  const origin = publicOrigin(ctx.site);
+  if (!origin) return null;
+  return `Get an email if this site breaks: ${WEB_APP_URL}/watch?url=${encodeURIComponent(origin)}&from=cli`;
 }
 
 const UPSELL_MESSAGES: Record<string, (ctx: UpsellContext) => string[]> = {

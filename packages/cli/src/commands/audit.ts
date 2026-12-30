@@ -29,7 +29,7 @@ import { existsSync, statSync } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 
 import { isLoggedIn, WEB_APP_URL, isApiKeyAuth, getApiKey, getSession, getApiUrl, ensureApiKeyPlan } from '../lib/config.js';
-import { showUpsell } from '../lib/upsell.js';
+import { showUpsell, watchHintLine } from '../lib/upsell.js';
 import { VERSION } from '../version.js';
 import { runSiteAudit } from '../lib/site-audit.js';
 import { resolveAuditSettings, loadBaselineFile, PROJECT_CONFIG_FILE, type AuditSettings } from '../lib/project-config.js';
@@ -740,6 +740,12 @@ export async function audit(options: AuditOptions): Promise<number> {
       } else if (!gated && !process.env.CI) {
         // The account box, for a person at a terminal: not under a CI gate, not in CI.
         showUpsell('free_audit_complete', { site: url });
+      }
+
+      // One line for the email-only watch page, for a person who audited a live site.
+      if (!loggedIn && !gated) {
+        const hint = watchHintLine({ site: url, dir: Boolean(settings.dir), isTTY: Boolean(process.stdout.isTTY) });
+        if (hint) console.log(chalk.dim(`  ${hint}\n`));
       }
 
       if (pageFailure) {
