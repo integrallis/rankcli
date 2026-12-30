@@ -399,7 +399,7 @@ rankcli audit --url "$SITE_URL" --fail-on error,score<80 --baseline .rankcli/bas
 |----------|-------------|
 | `RANKCLI_API_KEY` | API key for authentication (plan resolved automatically) |
 | `RANKCLI_CONFIG_DIR` | Store login/config here instead of the per-user config dir |
-| `RANKCLI_NO_HINTS` | Set to `1` to hide the one-line watch-page hint after a console audit (never shown in CI, piped output or machine formats) |
+| `RANKCLI_NO_HINTS` | Set it to `1` to hide the watch-page hint. It never shows in CI. Piped output and machine formats skip it too, so scripts that read the report see no extra line. |
 
 | `OPENROUTER_API_KEY`, `GROQ_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `CEREBRAS_API_KEY`, `MISTRAL_API_KEY`, `TOGETHER_API_KEY`, `FIREWORKS_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | AI analysis keys (see "AI analysis") |
 | `OLLAMA_HOST` | Where a local Ollama listens (default `localhost:11434`) |
