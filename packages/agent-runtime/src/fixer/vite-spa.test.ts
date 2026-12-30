@@ -129,8 +129,6 @@ describe('rankcli fix on a client-rendered Vite SPA', () => {
     const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
     expect(locs).toEqual([
       'https://animerm.ai/',
-      'https://animerm.ai/login',
-      'https://animerm.ai/signup',
       'https://animerm.ai/pricing',
       'https://animerm.ai/privacy',
       'https://animerm.ai/terms',
@@ -196,7 +194,7 @@ describe('rankcli fix on a client-rendered Vite SPA', () => {
     const llms = read('public/llms.txt');
     expect(llms).toContain('> Create animated Mermaid diagrams with Keynote-style animation controls');
     expect(llms).toContain('- [/pricing](https://animerm.ai/pricing)');
-    expect(llms).not.toMatch(/\/dashboard|\/editor|:slug/);
+    expect(llms).not.toMatch(/\/dashboard|\/editor|:slug|\/login|\/signup|\/auth/);
   });
 
   it('says what is wrong instead of writing when a head manager is installed', async () => {
@@ -261,6 +259,8 @@ export const App = () => (
         <Route path=":page" element={<Page />} />
       </Route>
       <Route path="settings/profile" element={<Settings />} />
+      <Route path="login" element={<Login />} />
+      <Route path="sign-up" element={<SignUp />} />
       <Route element={<RequireAuth><Outlet /></RequireAuth>}>
         <Route path="billing-history" element={<History />} />
       </Route>
@@ -271,7 +271,7 @@ export const App = () => (
     writeFileSync(
       join(dir, 'src/router.ts'),
       `import { createBrowserRouter } from 'react-router-dom';
-export const router = createBrowserRouter([{ path: '/changelog' }, { path: '/posts/:id' }, { path: '/admin' }]);`,
+export const router = createBrowserRouter([{ path: '/changelog' }, { path: '/posts/:id' }, { path: '/admin' }, { path: '/sign-in' }, { path: '/register' }, { path: '/auth/verify' }]);`,
     );
     expect(discoverStaticRoutes(dir).sort()).toEqual(['/', '/about', '/changelog', '/docs', '/docs/getting-started']);
   });

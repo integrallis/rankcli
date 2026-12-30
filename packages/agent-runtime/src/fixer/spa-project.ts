@@ -165,8 +165,8 @@ export function missingImports(code: string, deps: Record<string, string> | null
 // Routes declared in a react-router (or similar) config
 // ---------------------------------------------------------------------------------------
 
-/** Path segments that mean a page is private or a step in a flow, not something to index. */
-const PRIVATE_SEGMENT = /^(auth|oauth|callback|sso|dashboard|account|accounts|settings|preferences|admin|editor|edit|new|checkout|billing|payment|payments|cart|logout|log-out|signout|sign-out|forgot-password|reset-password|password-reset|verify|verify-email|confirm|confirm-email|profile|me|my|inbox|messages|notifications|onboarding|invite|invites|internal|preview|draft|drafts|api|success|cancel)$/i;
+/** Path segments that mean a page is private, a login or signup step, or part of another flow; none belong in a sitemap. */
+const PRIVATE_SEGMENT = /^(auth|oauth|callback|sso|login|log-in|signin|sign-in|signup|sign-up|register|dashboard|account|accounts|settings|preferences|admin|editor|edit|new|checkout|billing|payment|payments|cart|logout|log-out|signout|sign-out|forgot-password|reset-password|password-reset|verify|verify-email|confirm|confirm-email|profile|me|my|inbox|messages|notifications|onboarding|invite|invites|internal|preview|draft|drafts|api|success|cancel)$/i;
 
 /** An element that guards its children behind a login, or redirects. */
 const GUARD_ELEMENT = /\b(Protected|Private|RequireAuth|RequiresAuth|AuthGuard|AuthRoute|Authenticated|RequireUser|SignedIn|AdminRoute|Navigate|Redirect)\w*/;

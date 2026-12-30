@@ -820,7 +820,7 @@ ${entries}
     before: null,
     after: sitemap,
     explanation: routes.length > 1
-      ? `Created sitemap.xml with ${routes.length} public routes found in the app's router. Routes with parameters, login-only routes and account pages are left out.`
+      ? `Created sitemap.xml with ${routes.length} public routes found in the app's router. It leaves out routes with parameters and every login, signup or account page.`
       : 'Created sitemap.xml with the homepage. Add your other public pages to it.',
   }];
   const robotsLine = generateRobotsSitemapLineFix(context, url, false);
